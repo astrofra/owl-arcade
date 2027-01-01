@@ -1,0 +1,883 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 6291,
+      "max": [
+        0.14623180031776428,
+        0.06519199907779694,
+        0.07393164932727814
+      ],
+      "min": [
+        -0.17143318057060242,
+        0.002056427299976349,
+        -0.07378152012825012
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 6291,
+      "max": [
+        1.0,
+        0.9969373941421509,
+        0.9976163506507874
+      ],
+      "min": [
+        -1.0,
+        -0.997539758682251,
+        -0.9999978542327881
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 6291,
+      "max": [
+        0.9990234375,
+        0.9977039694786072
+      ],
+      "min": [
+        0.0009765625,
+        0.0009765625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 15843,
+      "max": [
+        6290
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 16300,
+      "max": [
+        0.09509618580341339,
+        0.061092451214790344,
+        0.06321484595537186
+      ],
+      "min": [
+        -0.15906183421611786,
+        0.04054376482963562,
+        -0.029218250885605812
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 16300,
+      "max": [
+        1.0,
+        0.999998927116394,
+        0.993965208530426
+      ],
+      "min": [
+        -1.0,
+        -0.18330566585063934,
+        -0.9831074476242065
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 16300,
+      "max": [
+        0.9990234375,
+        0.9955430626869202
+      ],
+      "min": [
+        0.002618672326207161,
+        0.0026186704635620117
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5125,
+      "count": 68418,
+      "max": [
+        16299
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 34612,
+      "max": [
+        0.17143318057060242,
+        0.06490463018417358,
+        0.07368190586566925
+      ],
+      "min": [
+        -0.16702622175216675,
+        0.0,
+        -0.07393164932727814
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 34612,
+      "max": [
+        1.0,
+        0.9999680519104004,
+        0.9999256134033203
+      ],
+      "min": [
+        -1.0,
+        -0.9999955892562866,
+        -0.9999948740005493
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 34612,
+      "max": [
+        0.9990234375,
+        0.9924210906028748
+      ],
+      "min": [
+        0.0009765625,
+        0.0009765625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5125,
+      "count": 111132,
+      "max": [
+        34611
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 376,
+      "max": [
+        0.12471769005060196,
+        0.034283313900232315,
+        -0.051923494786024094
+      ],
+      "min": [
+        -0.1499190777540207,
+        3.78098338842392E-05,
+        -0.07237380743026733
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 376,
+      "max": [
+        1.0,
+        0.936378538608551,
+        0.936378538608551
+      ],
+      "min": [
+        -1.0,
+        -0.9999622106552124,
+        -0.9612139463424683
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 376,
+      "max": [
+        0.9747865200042725,
+        0.9762083888053894
+      ],
+      "min": [
+        0.08337227255105972,
+        0.0009765625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5125,
+      "count": 1116,
+      "max": [
+        375
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 461,
+      "max": [
+        54.97210693359375,
+        79.99173736572266,
+        38.72110366821289
+      ],
+      "min": [
+        -54.97210693359375,
+        0.0,
+        -38.72110366821289
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5126,
+      "count": 461,
+      "max": [
+        1.0,
+        0.9999909996986389,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 461,
+      "max": [
+        0.994687020778656,
+        0.9958379864692688
+      ],
+      "min": [
+        -0.45238301157951355,
+        0.004333972930908203
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5125,
+      "count": 1284,
+      "max": [
+        460
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "generator": "Harfang Exporter",
+    "version": "2.0",
+    "copyright": "Zx Spectrum 128K || Computer by dark_igorek (https://sketchfab.com/dark_igorek). https://sketchfab.com/3d-models/zx-spectrum-128k-computer-e9431d5bc4a84ff789b9553cbc3f9f3b Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Owl Arcade removed the presentation panel, merged identical UV sets, resized the texture maps, converted the materials to OpenPBR and added a separate TV."
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 75492,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 75492,
+      "byteOffset": 75492,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 50328,
+      "byteOffset": 150984,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 63372,
+      "byteOffset": 201312,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 195600,
+      "byteOffset": 264684,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 195600,
+      "byteOffset": 460284,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 130400,
+      "byteOffset": 655884,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 273672,
+      "byteOffset": 786284,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 415344,
+      "byteOffset": 1059956,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 415344,
+      "byteOffset": 1475300,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 276896,
+      "byteOffset": 1890644,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 444528,
+      "byteOffset": 2167540,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4512,
+      "byteOffset": 2612068,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4512,
+      "byteOffset": 2616580,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3008,
+      "byteOffset": 2621092,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4464,
+      "byteOffset": 2624100,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5532,
+      "byteOffset": 2628564,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5532,
+      "byteOffset": 2634096,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3688,
+      "byteOffset": 2639628,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5136,
+      "byteOffset": 2643316,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2648452,
+      "uri": "machine.bin"
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/body_color",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/body_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/body_orm",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/body_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/body_normal",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/body_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/key_color",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/key_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/key_orm",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/key_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/key_normal",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/key_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/details_color",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/details_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/details_orm",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/details_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sinclair_zx_spectrum_128k/details_normal",
+      "uri": "../../../project/resources/props/sinclair_zx_spectrum_128k/details_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_medium_size/T_MediumTV_01_BaseColor",
+      "uri": "../../../project/resources/props/tv_medium_size/T_MediumTV_01_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_medium_size/T_MediumTV_01_ORM",
+      "uri": "../../../project/resources/props/tv_medium_size/T_MediumTV_01_ORM.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_medium_size/T_MediumTV_01_Normal",
+      "uri": "../../../project/resources/props/tv_medium_size/T_MediumTV_01_Normal.png"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "zx_toastrack_body_mat",
+      "normalTexture": {
+        "index": 2
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "zx_toastrack_key_mat",
+      "normalTexture": {
+        "index": 5
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicRoughnessTexture": {
+          "index": 4
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "zx_toastrack_details_mat",
+      "normalTexture": {
+        "index": 8
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 6
+        },
+        "metallicRoughnessTexture": {
+          "index": 7
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "zx_toastrack_details_mat",
+      "normalTexture": {
+        "index": 8
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 6
+        },
+        "metallicRoughnessTexture": {
+          "index": 7
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "MT_MediumTV_01",
+      "normalTexture": {
+        "index": 11
+      },
+      "occlusionTexture": {
+        "index": 10
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 9
+        },
+        "metallicRoughnessTexture": {
+          "index": 10
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "props/sinclair_zx_spectrum_128k/ZX_Case.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sinclair_zx_spectrum_128k/ZX_Keyboard.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 5,
+            "POSITION": 4,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sinclair_zx_spectrum_128k/ZX_Details.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 9,
+            "POSITION": 8,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sinclair_zx_spectrum_128k/ZX_Feet.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 13,
+            "POSITION": 12,
+            "TEXCOORD_0": 14
+          },
+          "indices": 15,
+          "material": 3,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/tv_medium_size/SM_MediumTV_01_LOD0_41.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 17,
+            "POSITION": 16,
+            "TEXCOORD_0": 18
+          },
+          "indices": 19,
+          "material": 4,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "ZX_Case",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ZX_Keyboard",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "ZX_Details",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "ZX_Feet",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "children": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "name": "sinclair_zx_spectrum_128k",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        -0.01600000075995922,
+        0.0,
+        0.19900000095367432
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "SM_MediumTV_01_LOD0",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "children": [
+        5
+      ],
+      "name": "tv_medium_size",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        0.4399999976158142,
+        0.4399999976158142,
+        0.4399999976158142
+      ],
+      "translation": [
+        0.017999999225139618,
+        0.0,
+        -0.1459999978542328
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        4,
+        6
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    },
+    {
+      "source": 2
+    },
+    {
+      "source": 3
+    },
+    {
+      "source": 4
+    },
+    {
+      "source": 5
+    },
+    {
+      "source": 6
+    },
+    {
+      "source": 7
+    },
+    {
+      "source": 8
+    },
+    {
+      "source": 9
+    },
+    {
+      "source": 10
+    },
+    {
+      "source": 11
+    }
+  ],
+  "scene": 0
+}

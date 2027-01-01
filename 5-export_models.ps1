@@ -74,6 +74,10 @@ function Set-MaterialFactors($gltf, $scene) {
 
 # Reuse tracked PNGs. Compact HARFANG's embedded geometry into one aligned buffer.
 function Write-Machine($gltf, $directory) {
+    $credit = Join-Path $directory 'attribution.txt'
+    if (Test-Path -LiteralPath $credit -PathType Leaf) {
+        $gltf.asset.copyright = (Get-Content -LiteralPath $credit -Raw).Trim().ReplaceLineEndings(" ")
+    }
     foreach ($image in $gltf.images) {
         $file = "$($image.name).png"
         if ($image.mimeType -ne 'image/png' -or !(Test-Path -LiteralPath "$resources\$file" -PathType Leaf)) {

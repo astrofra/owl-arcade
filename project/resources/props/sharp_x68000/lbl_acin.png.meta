@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "default": {
+      "compression": "BC7",
+      "srgb": 0,
+      "generate-mips": true,
+      "wrap-U": "Clamp",
+      "wrap-V": "Clamp"
+    }
+  }
+}

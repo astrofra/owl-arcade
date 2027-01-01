@@ -1,0 +1,5 @@
+Atari 800 XL by devilmarkus (https://sketchfab.com/devilmarkus).
+https://sketchfab.com/3d-models/atari-800-xl-4c13f37ab16a4bf7b5fee746cbe3634d
+Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+The artist adapted an untextured STL. The listing does not identify its original author.
+Owl Arcade scaled and grounded the OBJ, beveled the keys and front panel, applied weighted normals in Blender, resized the textures, converted the materials to OpenPBR and paired the computer with a separate TV.

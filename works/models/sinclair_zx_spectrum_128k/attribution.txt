@@ -1,0 +1,4 @@
+Zx Spectrum 128K || Computer by dark_igorek (https://sketchfab.com/dark_igorek).
+https://sketchfab.com/3d-models/zx-spectrum-128k-computer-e9431d5bc4a84ff789b9553cbc3f9f3b
+Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+Owl Arcade removed the presentation panel, merged identical UV sets, resized the texture maps, converted the materials to OpenPBR and added a separate TV.

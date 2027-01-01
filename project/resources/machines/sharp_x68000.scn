@@ -1,0 +1,107 @@
+{
+  "canvas": {
+    "clear_color": true,
+    "clear_z": true,
+    "color": [
+      0,
+      0,
+      0,
+      255
+    ]
+  },
+  "environment": {
+    "ambient": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "brdf_map": "core/pbr/brdf.dds",
+    "current_camera": null,
+    "fog_color": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "fog_far": 0,
+    "fog_near": 0,
+    "irradiance_map": "core/pbr/probe.hdr.irradiance",
+    "radiance_map": "core/pbr/probe.hdr.radiance"
+  },
+  "instances": [
+    {
+      "name": "props/sharp_x68000/sharp_x68000.scn"
+    },
+    {
+      "name": "props/monitor_cctv/monitor_cctv.scn"
+    }
+  ],
+  "key_values": null,
+  "nodes": [
+    {
+      "components": [
+        0,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 0,
+      "instance": 0,
+      "name": "sharp_x68000"
+    },
+    {
+      "components": [
+        1,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 2,
+      "instance": 1,
+      "name": "monitor_cctv"
+    }
+  ],
+  "transforms": [
+    {
+      "parent": null,
+      "pos": [
+        0.206,
+        0,
+        -0.041
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        -0.091,
+        0,
+        0.019
+      ],
+      "rot": [
+        0,
+        -86.21456909179688,
+        0
+      ],
+      "scl": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  ]
+}
