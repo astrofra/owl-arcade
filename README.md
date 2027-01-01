@@ -2,6 +2,8 @@
 
 A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse nine machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
 
+[Version](version.txt) · [Changelog](CHANGELOG.md)
+
 ![Owl Arcade carousel](img/hero-animation.gif)
 
 ## Install and run
@@ -38,6 +40,8 @@ tests\run.bat
 - `install/lua_bullet/hg_lua/` supplies the interpreter, launcher and runtime DLLs. The installed launcher reads `data/launcher.json` and runs `data/main.lua`.
 
 ## Build and test the installer
+
+For a release, update `version.txt` in the repository root using `MAJOR.MINOR.PATCH`, then record the changes in `CHANGELOG.md`. The app adds the `v` prefix when displaying the version.
 
 Use PowerShell 7 and Inno Setup 6.3+ or 7. Set `ISCC` to the compiler path if discovery fails. The script accepts `-Compiler`, `-CrtDir`, `-HarfangRoot` and `-DepsRoot` overrides.
 

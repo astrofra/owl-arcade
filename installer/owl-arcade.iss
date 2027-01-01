@@ -52,6 +52,7 @@ Source: "project\assets_compiled\*"; Excludes: "*.meta,*.editor,*.cab,*.db,*.txt
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "version.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "img\hero-animation.gif"; DestDir: "{app}\img"; Flags: ignoreversion
 Source: "build\licenses\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 

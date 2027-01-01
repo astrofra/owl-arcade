@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.1 — 2027-01-01
+
+- Display the version in the bottom-right corner of the museum window.
+- Use the root `version.txt` for the Lua interface, HTTP user agent and Inno Setup metadata.
+- Check that the installer, Windows app registration and running application report the same version.
+
+## 1.0.0 — 2027-01-01
+
+- Ported the museum, emulator launchers and Pouët cache to Lua 5.4 and HARFANG 4.0.0.
+- Converted 169 materials to OpenPBR and adjusted the camera framing.
+- Added a native Windows module for process control, HTTP, JSON, compressed archives and MAME XML.
+- Moved Pouët updates to a background process and added offline mode.
+- Added an x64 Inno Setup installer with Caprice32, WinUAE and optional firmware import.

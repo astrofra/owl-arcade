@@ -5,7 +5,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $setup = "$root\dist\OwlArcade-Setup-x64.exe"
 $version = (Get-Content -LiteralPath "$root\version.txt" -Raw).Trim()
-if ((Get-Item -LiteralPath $setup).VersionInfo.ProductVersion -ne $version) {
+# Inno Setup pads the text version in the Windows version resource.
+if ((Get-Item -LiteralPath $setup).VersionInfo.ProductVersion.Trim() -ne $version) {
     throw "Installer version differs from version.txt ($version)."
 }
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B191B12-E9C7-41A6-8663-14017F5344B5}_is1'
@@ -45,7 +46,7 @@ try {
         (Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion) -ne $version) {
         throw "Installed version differs from version.txt ($version)."
     }
-    foreach ($path in 'OwlArcade.exe','owl_native.dll','data\assets_compiled\background.scn',
+    foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
         'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
     }
