@@ -10,11 +10,14 @@ function M.machines()
 		{name = "Amstrad CPC 464", scene = "amstrad_cpc_464", folder = "amstrad_cpc", launcher = true},
 		{name = "Apple //e", scene = "apple_2_e", folder = "apple_2"},
 		{name = "Arcade", scene = "arcade", folder = "mame", launcher = true},
+		{name = "Atari 800 XL", scene = "atari_800_xl"},
 		{name = "Atari VCS 2600", scene = "atari_vcs_2600"},
 		{name = "Commodore 64", scene = "commodore_64"},
 		{name = "Commodore Amiga", scene = "commodore_amiga_500", folder = "amiga", launcher = true},
 		{name = "Nec PC/FX", scene = "nec_pcfx"},
 		{name = "Sega Mega Drive", scene = "sega_megadrive"},
+		{name = "Sharp X68000", scene = "sharp_x68000"},
+		{name = "Sinclair ZX Spectrum 128K", scene = "sinclair_zx_spectrum_128k"},
 		{name = "Super Nintendo", scene = "nintendo_snes"},
 		{name = "Tandy TRS-80 III", scene = "tandy_trs_80", folder = "tandy_trs_80"}
 	}

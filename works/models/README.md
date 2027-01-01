@@ -21,6 +21,22 @@ The [Sega Mega Drive II](sega_megadrive) adapts the original 3D model by [sisene
 
 ![Sega Mega Drive II in the HARFANG carousel](sega_megadrive/preview.jpg)
 
+## Atari, Sharp and Sinclair
+
+The three [credited models](../../README.md#credits-and-license) are display-only entries. Each `machine.gltf` comes from the compiled HARFANG assembly and uses the same PNGs as its OpenPBR materials.
+
+| Model | Source | Display |
+| --- | --- | --- |
+| [Atari 800 XL](atari_800_xl) | OBJ scaled to 376 mm wide | Atari VCS vintage TV with BASIC prompt |
+| [Sharp X68000](sharp_x68000) | GLB tower without keyboard | Commodore 64 monitor with Sharp wordmark |
+| [Sinclair ZX Spectrum 128K](sinclair_zx_spectrum_128k) | glTF with one UV set and the presentation card removed | Mega Drive TV with Tape Loader menu |
+
+Open [computer.blend](atari_800_xl/computer.blend) to adjust the Atari shading. The keys and front panel have two-segment bevels. Edges above 59° stay sharp. Each Weighted Normal modifier uses Face Area and Angle, weight 75 and Keep Sharp.
+
+To update the Atari, export the eight objects as GLB with Apply Modifiers, normals, UVs and +Y up. Import at scale 1 in an empty directory with HARFANG's `gltf_importer`. Copy the matching `.geo` files to [the Atari prop](../../project/resources/props/atari_800_xl), keeping its OpenPBR scene. Run `pwsh -File .\5-export_models.ps1 -Machine atari_800_xl` from the repository root.
+
+![Atari 800 XL, Sharp X68000 and ZX Spectrum 128K in the carousel](selected.jpg)
+
 ## Overlay
 
 Import `machine.gltf` and `screen.glb` at the same origin and scale. The overlay contains one mesh and one emissive material named `Screen`. Bind the display texture to `TEXCOORD_0` using the glTF top-left origin. Rounded corners and the bezel can mask the outermost pixels.

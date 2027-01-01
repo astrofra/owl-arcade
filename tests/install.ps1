@@ -63,6 +63,13 @@ try {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
     }
     if (Test-Path -LiteralPath "$app\data\assets_compiled\props\a500_cpu\contact.png") { throw 'Obsolete A500 floor mask.' }
+    foreach ($id in 'atari_800_xl', 'sharp_x68000', 'sinclair_zx_spectrum_128k') {
+        foreach ($path in "licenses\$id.txt", "data\assets_compiled\machines\$id.scn",
+            "data\assets_compiled\props\$id\$id.scn", "data\assets_compiled\screens\$id\boot.png",
+            "data\assets_compiled\screens\$id\Screen.geo") {
+            if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
+        }
+    }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
         Where-Object { $_.Name -match '\.py[cw]?$|\.rom$|\.cpr$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {

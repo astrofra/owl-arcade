@@ -13,6 +13,8 @@ local pouet = require("pouet")
 local root = paths.absolute("build/test library " .. math.random(10000000, 99999999))
 local p = paths.new(root .. "/project", root)
 local machines = catalog.machines()
+local by_scene = {}
+for _, machine in ipairs(machines) do by_scene[machine.scene] = machine end
 local passed = 0
 
 local function test(name, fn)
@@ -162,7 +164,7 @@ test("Amiga 500 runtime and glTF include the complete computer", function()
 end)
 
 test("Arcade uses the MAME library and exports a backlit marquee", function()
-	local arcade = machines[3]
+	local arcade = by_scene.arcade
 	assert(arcade.scene == "arcade" and arcade.folder == "mame" and arcade.launcher)
 	local resources = "project/resources/"
 	local assembly = native.decode(native.read(resources .. "machines/arcade.scn"))
@@ -183,10 +185,7 @@ end)
 
 test("Mega Drive II assembly keeps one cartridge and two wired controllers", function()
 	local id = "sega_megadrive"
-	local entry
-	for _, machine in ipairs(machines) do
-		if machine.scene == id then entry = machine end
-	end
+	local entry = by_scene[id]
 	assert(entry and entry.name == "Sega Mega Drive" and not entry.launcher)
 	local resources = "project/resources/"
 	local assembly = native.decode(native.read(resources .. "machines/" .. id .. ".scn"))
@@ -208,6 +207,40 @@ test("Mega Drive II assembly keeps one cartridge and two wired controllers", fun
 	assert(math.abs(bounds.max[1] - bounds.min[1] - 0.220) < 0.001)
 	assert(math.abs(bounds.max[3] - bounds.min[3] - 0.212) < 0.001)
 	assert(math.abs(bounds.max[2] - 0.059) < 0.001)
+end)
+
+test("Atari, Sharp and Sinclair exports retain the runtime meshes, displays and credits", function()
+	local displays = {
+		atari_800_xl = "tv_vintage",
+		sharp_x68000 = "monitor_cctv",
+		sinclair_zx_spectrum_128k = "tv_medium_size"
+	}
+	local resources = "project/resources/"
+	for id, display in pairs(displays) do
+		assert(by_scene[id] and not by_scene[id].launcher, id)
+		local assembly = native.decode(native.read(resources .. "machines/" .. id .. ".scn"))
+		assert(#assembly.instances == 2 and assembly.instances[1].name == "props/" .. id .. "/" .. id .. ".scn")
+		assert(assembly.instances[2].name == "props/" .. display .. "/" .. display .. ".scn")
+		local dir = "works/models/" .. id .. "/"
+		local gltf = native.decode(native.read(dir .. "machine.gltf"))
+		local credit = native.read(dir .. "attribution.txt"):gsub("%s+", " "):gsub(" $", "")
+		assert(credit:find("https://creativecommons.org/licenses/by/4.0/", 1, true))
+		assert(gltf.asset.copyright == credit, id)
+		assert(gltf.buffers[1].byteLength == #native.read(dir .. "machine.bin"))
+		local meshes = {}
+		for _, mesh in ipairs(gltf.meshes) do meshes[mesh.name] = mesh end
+		for _, instance in ipairs(assembly.instances) do
+			local prop = native.decode(native.read(resources .. instance.name))
+			for _, object in ipairs(prop.objects) do
+				assert(meshes[object.name] and hg.IsFile(resources .. object.name), object.name)
+				meshes[object.name] = nil
+			end
+		end
+		assert(not next(meshes), id)
+		for _, image in ipairs(gltf.images) do
+			assert(hg.IsFile(dir .. image.uri), image.uri)
+		end
+	end
 end)
 
 test("CRT overlays share the runtime boot textures", function()
@@ -296,7 +329,7 @@ test("preflight and isolated paths", function()
 	local errors, warnings = catalog.preflight(p, machines)
 	assert(#errors >= 5 and #warnings >= 5)
 	assert(hg.IsDir(p.roms .. "mame") and hg.IsDir(p.roms .. "amiga"))
-	assert(#machines == 10)
+	assert(#machines == 13)
 	for i = 2, #machines do
 		assert(machines[i - 1].name < machines[i].name)
 	end
@@ -321,11 +354,12 @@ test("cache loading, natural order, grouped Amiga disks and MAME XML", function(
 	}}}))
 	local counts = catalog.load(p, machines, pouet.load(p))
 	assert(counts.amstrad_cpc == 1 and counts.amiga == 0)
-	assert(#machines[1].entries == 2 and machines[1].entries[1].title == "Demo 2")
-	assert(machines[3].entries[1].title == "A & B")
-	local amiga = machines[6].entries[1]
+	local cpc_entries = by_scene.amstrad_cpc_464.entries
+	assert(#cpc_entries == 2 and cpc_entries[1].title == "Demo 2")
+	assert(by_scene.arcade.entries[1].title == "A & B")
+	local amiga = by_scene.commodore_amiga_500.entries[1]
 	assert(amiga.title == "Owl" and #amiga.filename == 2)
-	local process, err = commands.start(p, machines[3], machines[3].entries[1])
+	local process, err = commands.start(p, by_scene.arcade, by_scene.arcade.entries[1])
 	assert(not process and err:find("mame.exe", 1, true))
 end)
 
@@ -348,7 +382,7 @@ test("WinUAE, MAME, Caprice32 and Plus arguments", function()
 		"caprice/cap32.exe", "caprice/cap32.cfg"}) do
 		native.write(p.emulators .. name, "[system]\nmodel=2\n")
 	end
-	local amiga = commands.build(p, "amiga", machines[6].entries[1].filename)
+	local amiga = commands.build(p, "amiga", by_scene.commodore_amiga_500.entries[1].filename)
 	assert(amiga[4]:find("Kickstart 1.3", 1, true) and amiga[#amiga - 1] == "-1")
 	local mame = commands.build(p, "mame", {"abc.zip"})
 	assert(mame[3] == p.roms .. "mame" and mame[4] == "abc")

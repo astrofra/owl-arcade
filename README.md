@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse ten machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse thirteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -59,6 +59,8 @@ Run `pwsh -File .\5-export_models.ps1` with PowerShell 7.3+ and HARFANG's `insta
 The script compiles assets and exports each visible machine assembly from `project/resources/machines`. Each [model folder](works/models) uses the lowercase scene name with punctuation normalized to underscores. `machine.gltf` references `machine.bin` and the existing PNGs under `project/resources/props`. Keep that layout when moving files. The script restores OpenPBR material factors and writes intermediate files and logs to `build/models`. These editing assets stay outside the installer.
 
 The [screen overlays](works/models/README.md) are edited separately in Blender. Re-exporting the machines leaves `screen.blend` and `screen.glb` untouched.
+
+When a model folder contains `attribution.txt`, the exporter copies the credit into `asset.copyright`. Setup ships the three [Sketchfab credits](#credits-and-license) in `licenses/<scene>.txt`.
 
 ### Arcade cabinet
 
@@ -142,11 +144,14 @@ The carousel loads each machine's `Screen.geo` and `boot.png` from `project/reso
 | Amstrad CPC 464 | Captured locally in Caprice32 with the 64 KB model and Locomotive BASIC 1.0. |
 | Apple //e | [Applesoft BASIC](https://commons.wikimedia.org/wiki/File:Applesoft_BASIC.png) example at the green prompt. |
 | Arcade | Static *Ghosts ’n Goblins* frame by Capcom from `demo-shadow-2026/src/assets/props/arcade/arcade_screen/arcade_gng_screen.png`. |
+| Atari 800 XL | BASIC `READY` prompt and cursor based on the [Atari XL User’s Handbook](https://www.atarimania.com/documents/Atari_XL_User_s_Handbook.pdf#page=61). |
 | Atari VCS 2600 | [Fuji](https://commons.wikimedia.org/wiki/File:AtariFuji.svg) and [2600](https://commons.wikimedia.org/wiki/File:Logo_Atari_2600.svg) marks by Atari, vector by Perhelion. |
 | Commodore 64 | Cursor-on frame of [C64 startup](https://commons.wikimedia.org/wiki/File:C64_startup_animiert.gif) by Gedeon. |
 | Amiga 500 | [Kickstart 1.3 Workbench disk prompt](https://commons.wikimedia.org/wiki/File:Kickstart1_3.png) by Perhelion, centered on a white 320 × 200 raster and doubled with nearest-neighbor sampling. The adapted artwork retains the [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. |
 | NEC PC-FX | NEC [PC-FX wordmark](https://commons.wikimedia.org/wiki/File:PC-FX_textlogo.svg). |
 | Sega Mega Drive | [SEGA wordmark](https://commons.wikimedia.org/wiki/File:SEGA_logo.svg) on a white screen. The same mark appears on the console, controllers and cartridge. |
+| Sharp X68000 | Sharp Corporation [X68000 wordmark](https://commons.wikimedia.org/wiki/File:Logo_X68000.png) via Fredscare. |
+| Sinclair ZX Spectrum 128K | Start menu with Tape Loader selected, typeset from the [Spectrum 128 Introduction](https://www.retromaniek.pl/wp-content/uploads/2019/01/Spectrum-128-Introduction.pdf#page=6). |
 | Super Nintendo | Nintendo [four-color symbol](https://commons.wikimedia.org/wiki/File:Super_Famicom_logo.svg) and [wordmark](https://commons.wikimedia.org/wiki/File:Super_Nintendo_Entertainment_System_logo.svg) by Apollolux. |
 | Tandy TRS-80 III | BASIC prompt typeset from [Getting Started, Models III and IV](https://files.eric.ed.gov/fulltext/ED297689.pdf#page=41). |
 
@@ -157,5 +162,13 @@ The logo layouts are custom title cards. The other images from Wikimedia Commons
 GPLv3. Concept, code and layout by [Astrofra](https://github.com/astrofra). NEC PC-FX by [Mindtrust](https://sketchfab.com/mindrust). Amstrad CPC by [ebanimations](https://sketchfab.com/ebanimations).
 
 Original Sega Mega Drive 3D model by [siseneg-ages](https://www.cgtrader.com/designers/siseneg-ages), adapted for Owl Arcade.
+
+These Sketchfab models use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Owl Arcade converts their materials to OpenPBR and adds displays from the project.
+
+| Model | Artist | Changes |
+| --- | --- | --- |
+| [Atari 800 XL](https://sketchfab.com/3d-models/atari-800-xl-4c13f37ab16a4bf7b5fee746cbe3634d) | [devilmarkus](https://sketchfab.com/devilmarkus) | Scaled the case, beveled the keys and front panel, applied weighted normals and resized textures. The artist credits an earlier STL without naming its author. |
+| [Sharp X68000](https://sketchfab.com/3d-models/sharp-x68000-6f3785f6d89b4907a1830d4ec921cbcd) | [MATT (hendanagugar)](https://sketchfab.com/hendanagugar) | Baked the tower transforms and extracted the embedded maps. |
+| [ZX Spectrum 128K](https://sketchfab.com/3d-models/zx-spectrum-128k-computer-e9431d5bc4a84ff789b9553cbc3f9f3b) | [dark_igorek](https://sketchfab.com/dark_igorek) | Removed the presentation card, merged identical UV sets and resized maps. |
 
 Additional models by Georg Klein, Darren.Hogan, Dekogon, kotkozyrkov, pbr3d, Gamereadyassets, cggoor, Shrednector, Tornado Studio, Attilad and abramsdesign. Sounds by DWOBoyle, neezen, schluppipuppie and Speedenza.

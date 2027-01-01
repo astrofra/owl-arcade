@@ -41,9 +41,12 @@ end
 -- Frame the upright cabinet, wide A500 keyboard and taller televisions.
 local machine_views = {
 	arcade = {fov = 30, pitch = 5.5, yaw = -30.5},
+	atari_800_xl = {fov = 25.5, pitch = 14.8, yaw = -28.8},
 	commodore_amiga_500 = {fov = 30.5, pitch = 17, yaw = -34.5, spot_yaw = 7},
 	nec_pcfx = {fov = 38, pitch = 7.5, yaw = -22},
 	sega_megadrive = {fov = 25.8, pitch = 16, yaw = -29.8, spot_yaw = 4},
+	sharp_x68000 = {fov = 25.5, pitch = 14.1, yaw = -28.3, spot_yaw = 6},
+	sinclair_zx_spectrum_128k = {fov = 24, pitch = 15, yaw = -29.2},
 	nintendo_snes = {fov = 34, pitch = 8.5, yaw = -22}
 }
 

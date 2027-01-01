@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the Atari 800 XL, Sharp X68000 and Sinclair ZX Spectrum 128K to the carousel with static CRT screens. Include model credits in glTF exports and Setup.
+- Bevel the Atari keys and front panel and apply weighted normals in Blender to remove diagonal highlights.
 - Add a display-only Sega Mega Drive II with a SEGA logo screen, two six-button pads and an inserted cartridge. Include the standalone GLB and the full glTF assembly.
 - Show the Kickstart 1.3 hand and Workbench disk on the Amiga 500 CRT in the carousel and the glTF overlay.
 - Tighten the spotlight shadow range to 0.70–4.50 m. Replace the Amiga floor mask with real-time shadows by lifting the chassis 6 mm and easing the light 7° towards the keyboard. Ground the monitor and its CRT overlay.
