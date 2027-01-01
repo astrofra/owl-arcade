@@ -219,6 +219,11 @@ function View:select(machine, direction)
 			path, self.res, hg.GetForwardPipelineInfo())
 		if ok then
 			self.current = node
+			-- Keep the optional floor shadow out of the glTF assembly and scoped to this instance.
+			local contact = node:GetInstanceSceneView():GetNode(self.scene, "floor_contact")
+			if contact:IsValid() then
+				contact:Enable()
+			end
 			if not self:attach_screen(node, machine.scene) then
 				return false
 			end

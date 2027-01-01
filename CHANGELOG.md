@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ground the Amiga monitor and its CRT overlay. Add a soft contact shadow under the computer, monitor and joystick in the carousel.
 - Deepen Amiga 500 contact shadows and use surface curvature to weather the plastic, darken recesses and polish raised edges in OpenPBR and glTF.
 - Add the *Ghosts ’n Goblins* cabinet to the MAME entry with a backlit marquee, curved CRT and dedicated camera framing.
 - Bake contact shadows across the 23 Amiga 500 parts with HARFANG's `geo_ao`. Share the UV1 occlusion atlas between OpenPBR and glTF.

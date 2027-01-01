@@ -84,6 +84,17 @@ test("Amiga 500 runtime and glTF include the complete computer", function()
 	for _, mesh in ipairs(gltf.meshes) do
 		meshes[mesh.name] = mesh
 	end
+	local contact
+	for _, node in ipairs(assembly.nodes) do
+		if node.name == "floor_contact" then
+			assert(node.disabled, "Keep the carousel shadow out of the glTF assembly")
+			contact = assembly.objects[node.components[3] + 1]
+		end
+	end
+	assert(contact and hg.IsFile(resources .. contact.name) and not meshes[contact.name])
+	local shadow = contact.materials[1]
+	assert(shadow.blend_mode == "alpha" and shadow.write_z == false)
+	assert(shadow.textures[1].path == "props/a500_cpu/contact.png")
 	local atlas = "props/a500_cpu/a500_ao.png"
 	local profile = native.decode(native.read(resources .. atlas .. ".meta")).profiles.default
 	assert(profile.compression == "BC4" and profile.srgb == 0 and profile["generate-mips"])

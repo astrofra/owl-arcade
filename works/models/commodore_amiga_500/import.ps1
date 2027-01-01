@@ -137,6 +137,8 @@ try {
     if ($LASTEXITCODE) { throw 'Cannot distribute A500 ambient occlusion UVs.' }
     & $Python "$PSScriptRoot\patina.py" $work
     if ($LASTEXITCODE) { throw 'A500 surface texture generation failed.' }
+    & "$runtime\lua.exe" "$PSScriptRoot\bake-contact.lua" "$root\project\resources\machines\commodore_amiga_500.scn" "$out\contact.png"
+    if ($LASTEXITCODE) { throw 'A500 floor contact mask failed.' }
     foreach ($file in 'amiga_case_grey-light','case_orm','a500_ao') {
         $compression = if ($file -eq 'a500_ao') { 'BC4' } else { 'BC7' }
         Write-AssetJson "$out\$file.png.meta" @{profiles = @{default = [ordered]@{

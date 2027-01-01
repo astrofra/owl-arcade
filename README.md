@@ -83,6 +83,8 @@ The importer converts the FBX in `build/a500`, removes collapsed cover triangles
 
 OpenPBR samples `uAmbientMap` on stage 6 using UV1 for indirect light. On both shell materials, `uOpenPBRSurface.z = 1` also routes base color and ORM to UV1. Key legends and the embossed logo normal map stay on UV0. The glTF export preserves these assignments and leaves tangent generation to the viewer.
 
+`bake-contact.lua` combines the A500, monitor and joystick footprints into one 1024² alpha mask. It reads placement from the machine scene. Update the footprint dimensions in the script if a model changes size. The carousel enables the `floor_contact` plane 0.15 mm above the floor with depth writes disabled. The glTF exporter skips this disabled scene node.
+
 ## Build and test the installer
 
 For a release, update `version.txt` in the repository root using `MAJOR.MINOR.PATCH`, then record the changes in `CHANGELOG.md`. The app adds the `v` prefix when displaying the version.
