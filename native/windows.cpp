@@ -47,7 +47,7 @@ static std::wstring quote(const std::wstring &arg) {
 	return result.append(2 * slashes, L'\\') + L'"';
 }
 
-static Handle start(lua_State *L, HANDLE output, bool background = false) {
+static Handle start(lua_State *L, HANDLE output, bool background = false, bool binary = false) {
 	check(lua_istable(L, 1) && lua_rawlen(L, 1), "expected a command array");
 	std::wstring exe, command;
 	for (size_t i = 1; i <= lua_rawlen(L, 1); ++i) {
@@ -67,7 +67,8 @@ static Handle start(lua_State *L, HANDLE output, bool background = false) {
 	if (output) {
 		info.dwFlags = STARTF_USESTDHANDLES;
 		info.hStdOutput = output;
-		info.hStdError = output;
+		// Diagnostic text must never become part of a cartridge image.
+		info.hStdError = binary ? nullptr : output;
 	}
 	PROCESS_INFORMATION process{};
 	win_check(CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, output != nullptr,
@@ -192,20 +193,22 @@ int cancel_worker(lua_State *L) {
 	return 0; // poll() reaps the process before the library is reopened.
 }
 
-// Only the optional CPC directory tools use synchronous, bounded capture.
+// Bounded capture for disk listings and individual archive members.
 int capture(lua_State *L) {
+	const bool binary = lua_toboolean(L, 3) != 0;
+	const size_t max_size = (binary ? 32 : 1) * 1024 * 1024;
 	SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
 	HANDLE r, w;
 	win_check(CreatePipe(&r, &w, &sa, 0), "CreatePipe");
 	Handle reader(r, CloseHandle), writer(w, CloseHandle);
 	win_check(SetHandleInformation(r, HANDLE_FLAG_INHERIT, 0), "SetHandleInformation");
-	auto process = start(L, w);
+	auto process = start(L, w, false, binary);
 	writer.reset();
 	std::string output;
 	auto deadline = GetTickCount64() + 4000;
 	for (;;) {
 		DWORD count = 0;
-		if (GetTickCount64() > deadline || output.size() > 1024 * 1024) {
+		if (GetTickCount64() > deadline || output.size() > max_size) {
 			TerminateProcess(process.get(), 1);
 			throw std::runtime_error("catalog tool exceeded its limit");
 		}

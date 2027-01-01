@@ -4,7 +4,7 @@ local media = require("media")
 local M = {}
 
 local archives = {}
-for ext in ("zip dsk cpr adf adz ipf dms lha lzh rar 7z gz"):gmatch("%w+") do
+for ext in ("zip dsk cpr adf adz ipf dms lha lzh rar 7z gz tgz bin gen md smd rom"):gmatch("%w+") do
 	archives[ext] = true
 end
 

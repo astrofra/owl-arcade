@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga, Sega Mega Drive or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -8,7 +8,7 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eigh
 
 ## Install and run
 
-Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32 and WinUAE for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no firmware, disks or downloaded productions.
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE and BlastEm for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
@@ -20,6 +20,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | --- | --- | --- |
 | Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
+| Sega Mega Drive | `sega_megadrive\` BIN, GEN, MD, SMD, ROM or [archives](#blastem) | `blastem\blastem.exe` included. No extra firmware required. |
 | Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
 Apple II and TRS-80 folders are indexed for browsing. The other models are display-only.
@@ -76,7 +77,7 @@ Run `pwsh -File .\5-export_models.ps1 -Machine arcade` to update the cabinet. If
 
 ### Sega Mega Drive II
 
-The [Mega Drive](works/models/sega_megadrive) is a display-only carousel entry. `console.glb` contains the edited console, one inserted cartridge and two wired controllers. The shell follows the [PAL model's dimensions](https://segaretro.org/images/a/af/Sega_Service_Manual_-_Genesis_II_-_Mega_Drive_II_%28PAL%29_-_001_-_June_1993.pdf#page=3) of 220 × 212 × 59 mm. The red switches and markings follow this [reference photo](https://commons.wikimedia.org/wiki/File:SegaMegadrive2.jpg).
+The [Mega Drive model](works/models/sega_megadrive/console.glb) contains the edited console, one inserted cartridge and two wired controllers. The shell follows the [PAL model's dimensions](https://segaretro.org/images/a/af/Sega_Service_Manual_-_Genesis_II_-_Mega_Drive_II_%28PAL%29_-_001_-_June_1993.pdf#page=3) of 220 × 212 × 59 mm. The red switches and markings follow this [reference photo](https://commons.wikimedia.org/wiki/File:SegaMegadrive2.jpg).
 
 Edit `console.glb` in Blender and keep the embedded `markings.png` texture. Rebuild the OpenPBR prop and export the complete assembly with the shared TV.
 
@@ -123,7 +124,7 @@ The build compiles the module and assets, runs offline tests and renders the mus
 Press **F10** from the carousel. Use Up and Down to select a row, Left and Right to adjust it and Enter to confirm. Hold Left or Right to change the count faster.
 
 1. **Update Pouët dump** checks the [official feed](https://data.pouet.net/) and indexes the latest productions locally.
-2. Select Amstrad CPC, Amiga OCS/ECS, CPC + Amiga or **Arcade (MAME)**. CPC and Amiga accept 1 to 999 productions per platform (default 50). Arcade uses a fixed selection and preserves the other platforms' settings.
+2. Select Amstrad CPC, Amiga OCS/ECS, CPC + Amiga, **Sega Mega Drive** or **Arcade (MAME)**. Choose 1 to 999 productions per platform (default 50). Arcade uses a fixed selection and preserves the other platforms' settings.
 3. **Most thumbs up** sorts by positive votes, then Pouët rank. **Party top 4** keeps the best recorded place from 1 to 4, then breaks ties by positive votes and Pouët rank.
 4. **Download / resume** uses the local index or fetches one if missing. The carousel pauses during the batch. Escape cancels the current job. Press Escape or F10 again to return.
 
@@ -131,7 +132,7 @@ Press **F10** from the carousel. Use Up and Down to select a row, Left and Right
 
 Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
 
-The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. The saved count includes archives without supported media. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
+The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Mega Drive skips archives without a usable cartridge and continues down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
 
 The CLI also supports the original Pouët rank order by default.
 
@@ -139,11 +140,20 @@ The CLI also supports the original Pouët rank order by default.
 3-fetch_pouet.bat --dump-only
 3-fetch_pouet.bat --resume --ranking party --platform amiga --platform amstrad_cpc --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
+3-fetch_pouet.bat --resume --ranking thumbs --platform sega_megadrive --limit 50
 3-fetch_pouet.bat --resume --platform mame
 3-fetch_pouet.bat --dump C:\dumps\prods.json.gz --metadata-only --limit 10
 ```
 
 The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads. Errors are logged to `last-error.log` in the library root.
+
+### BlastEm
+
+Select **F10 → Platform → Sega Mega Drive → Download / resume** to import Pouët's `SEGA Genesis/Mega Drive` entries. You can also drop cartridges or archives into `roms\sega_megadrive\`. ZIP extraction is built in. Other archives (7z, TAR.GZ, TGZ and RAR) depend on the formats supported by Windows `tar.exe`. Rebuild the native module with `0-build_native.bat` when updating a development checkout.
+
+The importer prefers hardware or BlastEm builds, then 50 Hz variants. It preserves the original download and decodes interleaved SMD cartridges into raw BIN files for BlastEm 1.0.0. Sega CD, 32X and split SMD images are unsupported.
+
+Owl Arcade runs `blastem.exe -m gen` with the selected cartridge. It adds `-f` only when full screen is off in BlastEm's configuration. [BlastEm 1.0.0 for Windows x64](https://www.retrodev.com/blastem/downloads.html), its licenses and the [matching source archive](https://www.retrodev.com/repos/blastem/archive/2b2a182f4522.tar.gz) ship in [bin/emulators/blastem](bin/emulators/blastem).
 
 ### Cruisin 5
 

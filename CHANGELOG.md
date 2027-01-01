@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bundle BlastEm 1.0.0 for Windows x64 in the repository and installer. Launch Sega Mega Drive cartridges in full screen and press Escape to return to the carousel.
+- Add Sega Mega Drive to F10 and `--platform sega_megadrive` to the Pouët importer. Rank by votes or party results, resume downloads and prefer hardware ROMs in multi-build archives.
 - Tighten spotlight contact shadows with a 2048² D32 map, lower depth bias and a two-texel normal offset in OpenPBR.
 - Show release years beside demo titles. Update existing libraries from the local Pouët dump and read local arcade years from MAME XML.
 - Add **Arcade (MAME)** to F10 and `--platform mame` to the Pouët importer. Import [Cruisin 5 by Abyss](https://www.pouet.net/prod.php?which=94113) by ID, verify the demo ROMs and load the three colour PROMs from a local `arkanoid.zip` or `cruisin5.zip`.

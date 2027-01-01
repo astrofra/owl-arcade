@@ -1,9 +1,9 @@
 # Run in a separate PowerShell process after building the installer.
-param([switch]$ImportFirmware)
+param([switch]$ImportFirmware, [string]$SetupPath)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$setup = "$root\dist\OwlArcade-Setup-x64.exe"
+$setup = if ($SetupPath) { (Resolve-Path -LiteralPath $SetupPath).Path } else { "$root\dist\OwlArcade-Setup-x64.exe" }
 $version = (Get-Content -LiteralPath "$root\version.txt" -Raw).Trim()
 # Inno Setup pads the text version in the Windows version resource.
 if ((Get-Item -LiteralPath $setup).VersionInfo.ProductVersion.Trim() -ne $version) {
@@ -60,7 +60,7 @@ try {
         'data\assets_compiled\props\a500_cpu\case_normal.png','data\assets_compiled\props\a500_cpu\keys_light.png',
         'data\settings.lua','data\splash.lua','data\assets_compiled\core\shader\splash.fsb','data\assets_compiled\core\shader\splash.vsb',
         'data\library_menu.lua','data\assets_compiled\core\shader\library.fsb','data\assets_compiled\core\shader\library.vsb',
-        'data\emulator.lua','data\assets_compiled\core\shader\fade.fsb','data\assets_compiled\core\shader\fade.vsb',
+        'data\emulator.lua','data\megadrive.lua','data\assets_compiled\core\shader\fade.fsb','data\assets_compiled\core\shader\fade.vsb',
         'data\assets_compiled\fonts\ROBOTO-BLACK.TTF','data\assets_compiled\fonts\ROBOTO-LIGHT.TTF',
         'data\assets_compiled\fonts\ROBOTO-MEDIUMITALIC.TTF',
         'bin\emulators\blastem\blastem.exe','bin\emulators\blastem\SDL2.dll','bin\emulators\blastem\rom.db',
@@ -91,6 +91,7 @@ try {
     } elseif ($unwanted) { throw "Unexpected payload. $unwanted" }
     Invoke-TestProcess "$app\OwlArcade.exe" $app
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_megadrive")) { throw 'Mega Drive library was not initialized.' }
     $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"
     if (!(Select-String -LiteralPath $ini -Pattern '^fullscreen\s*=\s*true$')) { throw 'Missing fullscreen default.' }
     $windowed = "[display]`r`nfullscreen = false`r`n"

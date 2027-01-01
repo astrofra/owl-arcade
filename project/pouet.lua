@@ -6,7 +6,7 @@ local arcade = require("arcade")
 local download = require("download")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
 local cache_version = 2
-local indexed_keys = {"amstrad_cpc", "amiga", "mame"}
+local indexed_keys = {"amstrad_cpc", "amiga", "sega_megadrive", "mame"}
 
 local function read_manifest(p)
 	if hg.IsFile(p.manifest) then
@@ -117,6 +117,8 @@ local function collect(file, keys, on_index)
 		if key ~= "mame" then platforms[media.platforms[key].name] = key end
 	end
 	local function add(key, prod)
+		-- The Genesis category also lists a video-only 32X demo tape.
+		if key == "sega_megadrive" and media.ext(download.filename(prod.download) or "") == "wmv" then return end
 		table.insert(selected[key], {
 			id = tostring(prod.id), name = prod.name, year = release_year(prod), download = prod.download,
 			rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
@@ -182,14 +184,14 @@ local function candidates(p, options)
 		local ok, index = pcall(function() return native.decode(native.read(cache)) end)
 		if ok and type(index) == "table" and index.version == cache_version
 			and type(index.amstrad_cpc) == "table" and type(index.amiga) == "table"
-			and type(index.mame) == "table" then
+			and type(index.mame) == "table" and type(index.sega_megadrive) == "table" then
 			return index, info
 		end
 	end
 	notify(options, {phase = "Indexing productions", title = info.filename})
 	local index = collect(file, indexed_keys, options.on_index)
 	index.version = cache_version
-	assert(#index.amiga + #index.amstrad_cpc + #index.mame > 0, "Empty Pouet database")
+	assert(#index.amiga + #index.amstrad_cpc + #index.sega_megadrive + #index.mame > 0, "Empty Pouet database")
 	if pending then
 		native.write(dest, pending)
 		os.remove(file)
@@ -267,8 +269,8 @@ local function prepare(p, key, prod, options, refresh)
 		entry.filename = {entry.launch.media}
 	else
 		entry.launch.status = ready and reason or prepared
-		if key == "mame" then
-			-- A readable ZIP can still contain a broken or outdated nested ROM set.
+		if key == "mame" or key == "sega_megadrive" then
+			-- A readable archive can still lack a usable ROM.
 			if ready and status == "cached" then return prepare(p, key, prod, options, true) end
 			return entry, false
 		end
@@ -308,7 +310,7 @@ function M.update(p, options)
 	local total, lists = 0, {}
 	for _, key in ipairs(keys) do
 		lists[key] = ranked(key, index[key], ranking)
-		total = total + (key == "mame" and math.min(limit, #lists[key]) or limit)
+		total = total + ((key == "mame" or key == "sega_megadrive") and math.min(limit, #lists[key]) or limit)
 	end
 	local state = {phase = "Downloading", total = total, done = 0, failed = 0, cached = 0, ready = 0}
 	local function save()

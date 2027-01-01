@@ -222,7 +222,7 @@ end)
 test("Mega Drive II assembly keeps one cartridge and two wired controllers", function()
 	local id = "sega_megadrive"
 	local entry = by_scene[id]
-	assert(entry and entry.name == "Sega Mega Drive" and not entry.launcher)
+	assert(entry and entry.name == "Sega Mega Drive" and entry.launcher and entry.folder == id)
 	local resources = "project/resources/"
 	local assembly = native.decode(native.read(resources .. "machines/" .. id .. ".scn"))
 	local console = native.decode(native.read(resources .. assembly.instances[1].name))
@@ -631,6 +631,82 @@ local function zip(files)
 	return data .. directory .. "PK\5\6" .. string.pack("<I2I2I2I2I4I4I2", 0, 0, count, count, #directory, #data, 0)
 end
 
+test("Mega Drive ranks Pouet downloads, skips invalid archives and launches hardware ROMs", function()
+	local key = "sega_megadrive"
+	local home = paths.new(p.project, root .. "/Mega Drive library")
+	local folder, dir = home.roms .. key, home.emulators .. "blastem"
+	local filename = "pouetdatadump-prods-20261230.json"
+	local dump = home.cache .. filename
+	local function prod(id, file, votes, place, system)
+		return {id = id, name = "Demo " .. id, releaseDate = "2017-01-01",
+			platforms = {{name = system or "SEGA Genesis/Mega Drive"}}, voteup = votes,
+			party_place = place, download = "https://example.invalid/" .. file}
+	end
+	native.write(dump, native.encode({prods = {
+		prod(1, "other.bin", 99, 1, "SEGA Master System"), prod(2, "video.wmv", 80, 2),
+		prod(3, "bad.zip", 70, 5), prod(4, "demo.zip", 60, 4), prod(5, "direct.GEN", 35, 1)
+	}}))
+	native.write(home.dump, native.encode({filename = filename}))
+	native.write(dump .. ".index.json", native.encode({version = 2, amstrad_cpc = {}, amiga = {}, mame = {}}))
+	local rom = string.rep("\0", 256) .. "SEGA MEGA DRIVE " .. string.rep("\0", 256)
+	local archive = zip({["README.md"] = "# Notes", ["A Emulator.bin"] = rom .. "patch",
+		["folder name/Real Hardware.bin"] = rom, ["../evil.exe"] = "ignored"})
+	local data = {["bad.zip"] = zip({["docs.md"] = "read me please", ["data.bin"] = "bad",
+		["expansion.bin"] = rom:gsub("SEGA MEGA", "SEGA 32X")}), ["demo.zip"] = archive, ["direct.GEN"] = rom}
+	local calls, status = 0
+	local opts = {resume = true, keys = {key}, limit = 2, ranking = "thumbs",
+		progress = function(s) status = s end,
+		get = function(url)
+			calls = calls + 1
+			return assert(data[download.filename(url)]), "application/octet-stream", "", url
+		end}
+	local list = pouet.update(home, opts).platforms[key]
+	assert(#list == 2 and list[1].id == "4" and list[2].id == "5")
+	assert(calls == 3 and status.failed == 1 and status.ready == 2)
+	assert(list[1].launchable and list[1].year == "2017" and list[1].filename[1] == "_pouet/4-demo-4/media/Real Hardware.bin")
+	assert(native.read(folder .. "/" .. list[1].filename[1]) == rom)
+	assert(list[2].launchable and list[2].filename[1] == "_pouet/5-demo-5/direct.GEN")
+	opts.ranking = "party"
+	list = pouet.update(home, opts).platforms[key]
+	assert(calls == 3 and status.cached == 2 and list[1].id == "5" and list[2].id == "4")
+	native.write(dir .. "/blastem.exe", "")
+	native.write(folder .. "/Local test.zip", archive)
+	native.write(folder .. "/README.md", "notes")
+	local machine = {name = "Sega Mega Drive", folder = key, launcher = true}
+	assert(catalog.load(home, {machine}, pouet.load(home))[key] == 2 and #machine.entries == 3)
+	local args, cwd = commands.build(home, key, {"Local test.zip"})
+	assert(cwd == dir and args[1] == dir .. "/blastem.exe" and args[2] == "-m" and args[3] == "gen")
+	assert(args[#args] == home.cache .. "sega_megadrive/Real Hardware.bin" and native.read(args[#args]) == rom)
+	local md = require("megadrive")
+	native.write(dir .. "/default.cfg", "video {\n\tfullscreen off\n}")
+	assert(not md.fullscreen(dir, home.home))
+	native.write(home.home .. "/blastem/blastem.cfg", "video {\n\tfullscreen on\n}")
+	assert(md.fullscreen(dir, home.home))
+end)
+
+test("Mega Drive keeps raw intros and decodes each SMD block on a copy", function()
+	local dir = root .. "/cartridges"
+	local function prepare(name, bytes)
+		native.write(dir .. "/" .. name, bytes)
+		return media.prepare("sega_megadrive", dir .. "/" .. name, dir .. "/media")
+	end
+	assert(prepare("intro.md", string.pack(">I4I4", 0xff0000, 8) .. "\x60\xfe") == dir .. "/intro.md")
+	assert(not prepare("bad.bin", string.rep("\0", 512)))
+	local header = "\1\0\0" .. string.rep("\0", 5) .. "\xaa\xbb\6" .. string.rep("\0", 501)
+	local function half(signature)
+		return string.rep("\0", 128) .. signature .. string.rep("\0", 0x2000 - 130)
+	end
+	local old = header .. half("EA") .. half("SG") .. half("24") .. half("13")
+	local current = "\1\3" .. old:sub(3)
+	assert(prepare("demo.smd", current) == dir .. "/media/demo.bin")
+	assert(prepare("legacy.SMD", old) == dir .. "/media/legacy.bin")
+	local bin = native.read(dir .. "/media/legacy.bin")
+	assert(#bin == 0x8000 and bin:sub(257, 260) == "SEGA" and bin:sub(0x4101, 0x4104) == "1234")
+	assert(native.read(dir .. "/legacy.SMD") == old and native.read(dir .. "/media/demo.bin") == bin)
+	assert(native.read(prepare("test.zip", zip({["sub/sample.smd"] = current}))) == bin)
+	assert(not prepare("split.smd", "\1\3\1" .. old:sub(4)))
+end)
+
 test("Arcade imports only curated IDs, upgrades old indices and checks local colour PROMs", function()
 	local arcade = require("arcade")
 	assert(native.crc32("123456789") == 0xcbf43926)
@@ -732,6 +808,10 @@ test("Pouet settings preserve other INI options and handle keyboard input", func
 	assert(m.row == 2 and m.config.limit == 49 and m.config.ranking == "thumbs")
 	m:save()
 	assert(settings.load(home).pouet.platform == "mame")
+	press(hg.K_Left)
+	assert(m.config.platform == "sega_megadrive" and m:rows()[2][2] == "Sega Mega Drive")
+	m:save()
+	assert(settings.load(home).pouet.platform == "sega_megadrive")
 	press(hg.K_Left)
 	press(hg.K_Down)
 	press(hg.K_Right)
@@ -850,6 +930,13 @@ test("only managed downloads can be cancelled", function()
 		code = native.poll(process)
 	until code or hg.time_now() > deadline
 	assert(code and code ~= 0 and not pcall(native.cancel_worker, process))
+end)
+
+test("Binary capture keeps large cartridge images separate from diagnostics", function()
+	local exe = paths.absolute(arg[-1])
+	local script = root .. "/binary output.lua"
+	native.write(script, [[io.stderr:write("diagnostic") io.write(string.rep("\0\xff", 1024 * 1024))]])
+	assert(native.capture({exe, script}, root, true) == string.rep("\0\xff", 1024 * 1024))
 end)
 
 test("Windows argv quoting and nonblocking exit status", function()

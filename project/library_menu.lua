@@ -7,8 +7,9 @@ local arcade = require("arcade")
 
 local Menu = {}
 Menu.__index = Menu
-local platforms = {"both", "amstrad_cpc", "amiga", "mame"}
-local targets = {mame = "Arcade (MAME)", both = "CPC + Amiga", amstrad_cpc = "Amstrad CPC", amiga = "Amiga OCS/ECS"}
+local platforms = {"both", "amstrad_cpc", "amiga", "sega_megadrive", "mame"}
+local targets = {mame = "Arcade (MAME)", both = "CPC + Amiga", amstrad_cpc = "Amstrad CPC",
+	amiga = "Amiga OCS/ECS", sega_megadrive = "Sega Mega Drive"}
 
 function Menu.new(p, offline)
 	local self = setmetatable({p = p, offline = offline, row = 1, elapsed = 0, held = 0,

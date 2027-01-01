@@ -3,6 +3,7 @@ local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
 local arcade = require("arcade")
+local megadrive = require("megadrive")
 local cpc = require("cpc")
 local M = {}
 
@@ -56,6 +57,16 @@ function M.build(p, key, files)
 			table.insert(args, "-" .. (i - 1))
 			table.insert(args, required(paths.media_path(roms, files[i])))
 		end
+		return args, dir
+	elseif key == "sega_megadrive" then
+		local dir = p.emulators .. "blastem"
+		local args = {required(dir .. "/blastem.exe"), "-m", "gen"}
+		local rom, message = media.prepare(key, disk, p.cache .. "sega_megadrive")
+		if not rom then error(message, 0) end
+		if not megadrive.fullscreen(dir, native.env("LOCALAPPDATA")) then
+			args[#args + 1] = "-f"
+		end
+		args[#args + 1] = rom
 		return args, dir
 	elseif key == "mame" then
 		local dir = p.emulators .. "mame"

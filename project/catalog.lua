@@ -3,6 +3,7 @@ local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
 local commands = require("commands")
+local megadrive = require("megadrive")
 local M = {}
 
 -- Chassis measurements and projection method in documentation/lineup.md.
@@ -79,7 +80,7 @@ function M.machines()
 			tv = {node = "tv_medium_size", scale = 0.902}
 		},
 		{
-			name = "Sega Mega Drive", scene = "sega_megadrive",
+			name = "Sega Mega Drive", scene = "sega_megadrive", folder = "sega_megadrive", launcher = true,
 			width_mm = 220, mesh_mm = 220, scale = 1.000000,
 			x = -0.013, z = 0.200
 		},
@@ -139,6 +140,7 @@ function M.preflight(p, machines)
 	end
 	optional(p.xml)
 	optional(p.emulators .. "mame/mame.exe")
+	optional(p.emulators .. "blastem/blastem.exe")
 	optional(p.emulators .. "winuae/winuae64.exe")
 	optional(commands.kickstart(p))
 	optional(p.emulators .. "caprice/cap32.exe")
@@ -206,7 +208,7 @@ local function local_entries(p, key)
 			local last = entries[#entries]
 			if key == "amiga" and last and same_set(last.filename[1], file) then
 				table.insert(last.filename, file)
-			else
+			elseif key ~= "sega_megadrive" or megadrive.supports(file) then
 				table.insert(entries, {title = M.title(file), filename = {file}})
 			end
 		end

@@ -1,5 +1,6 @@
 local hg = require("harfang")
 local native = require("owl_native")
+local media = require("media")
 local M = {}
 
 local defaults = [[
@@ -65,7 +66,7 @@ function M.load(p)
 	return {
 		display = {fullscreen = fullscreen ~= false},
 		pouet = {
-			platform = (target == "mame" or target == "amiga" or target == "amstrad_cpc") and target or "both",
+			platform = media.platforms[target] and target or "both",
 			ranking = (config.ranking or ""):lower() == "party" and "party" or "thumbs",
 			limit = count and math.min(999, math.max(1, count)) or 50
 		}
