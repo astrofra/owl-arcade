@@ -1,0 +1,63 @@
+local native = require("owl_native")
+local paths = require("paths")
+local M = {}
+
+M.platforms = {
+	amiga = {name = "Amiga OCS/ECS", extensions = {adf = true, adz = true, ipf = true, dms = true}},
+	amstrad_cpc = {name = "Amstrad CPC", extensions = {dsk = true, cpr = true}}
+}
+
+function M.ext(name)
+	return name:lower():match("%.([%w]+)$") or ""
+end
+
+local function priority(name)
+	local score = 0
+	name = name:lower()
+	if name:match("dis[ck] 1") or name:find("dsk1") then
+		score = score - 10
+	end
+	if name:find("side a") or name:find("face a") then
+		score = score - 5
+	elseif name:find("side b") or name:find("face b") then
+		score = score + 5
+	end
+	if name:find("loader") or name:find("boot") then
+		score = score - 3
+	end
+	return score
+end
+
+-- Extract bytes into a controlled directory, never using a ZIP path as a destination.
+function M.prepare(key, archive, destination)
+	local extensions = M.platforms[key].extensions
+	local ext = M.ext(archive)
+	if extensions[ext] then
+		return archive
+	end
+	if ext ~= "zip" then
+		return nil, "unsupported archive type: " .. ext
+	end
+	local candidates = {}
+	for _, member in ipairs(native.zip(archive)) do
+		local name = member:match("[^/\\]+$")
+		if paths.safe_name(name) and extensions[M.ext(name)] then
+			candidates[#candidates + 1] = {member = member, name = name, score = priority(name)}
+		end
+	end
+	table.sort(candidates, function(a, b)
+		if a.score ~= b.score then
+			return a.score < b.score
+		end
+		return a.name:lower() < b.name:lower()
+	end)
+	local best = candidates[1]
+	if not best then
+		return nil, "zip does not contain launchable media"
+	end
+	local output = destination .. "/" .. best.name
+	native.write(output, native.zip(archive, best.member))
+	return output
+end
+
+return M

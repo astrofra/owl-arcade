@@ -72,7 +72,8 @@ static Handle start(lua_State *L, HANDLE output) {
 	}
 	PROCESS_INFORMATION process{};
 	win_check(CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, output != nullptr,
-		output ? CREATE_NO_WINDOW : 0, nullptr, cwd.c_str(), &info, &process), "CreateProcess");
+		(output || (lua_isboolean(L, 3) && lua_toboolean(L, 3))) ? CREATE_NO_WINDOW : 0,
+		nullptr, cwd.c_str(), &info, &process), "CreateProcess");
 	CloseHandle(process.hThread);
 	return Handle(process.hProcess, CloseHandle);
 }

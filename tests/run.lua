@@ -1,0 +1,160 @@
+package.path = "project/?.lua;" .. package.path
+
+local hg = require("harfang")
+local native = require("owl_native")
+local paths = require("paths")
+local catalog = require("catalog")
+local commands = require("commands")
+local cpc = require("cpc")
+local media = require("media")
+local download = require("download")
+local pouet = require("pouet")
+
+local root = paths.absolute("build/test library " .. math.random(10000000, 99999999))
+local p = paths.new(root .. "/project", root)
+local machines = catalog.machines()
+local passed = 0
+
+local function test(name, fn)
+	fn()
+	passed = passed + 1
+	print("OK", name)
+end
+
+test("preflight and isolated paths", function()
+	assert(hg.IsPathAbsolute(p.home) and p.assets == root .. "/project/assets_compiled")
+	local errors, warnings = catalog.preflight(p, machines)
+	assert(#errors >= 5 and #warnings >= 5)
+	assert(hg.IsDir(p.roms .. "mame") and hg.IsDir(p.roms .. "amiga"))
+	assert(#machines == 9)
+	for i = 2, #machines do
+		assert(machines[i - 1].name < machines[i].name)
+	end
+	assert(catalog.wrap(0, 3) == 3 and catalog.wrap(4, 3) == 1 and catalog.wrap(-1, 0) == 1)
+	assert(paths.media_path(root, "sub/file.dsk"))
+	for _, name in ipairs({"../test", "C:/bad", "sub/../test", "foo\\bad", "/absolute", "sub/NUL.txt"}) do
+		assert(not paths.media_path(root, name))
+	end
+end)
+
+test("cache loading, natural order, grouped Amiga disks and MAME XML", function()
+	native.write(p.xml, '<menu><game name="abc"><description>A &amp; B</description></game></menu>')
+	native.write(p.roms .. "mame/abc.zip", "")
+	native.write(p.roms .. "amstrad_cpc/.gitkeep", "")
+	native.write(p.roms .. "amstrad_cpc/Demo 10.dsk", "")
+	native.write(p.roms .. "amstrad_cpc/_pouet/demo/Demo 2.dsk", "")
+	native.write(p.roms .. "amiga/Owl (Disk 1 of 2).adf", "")
+	native.write(p.roms .. "amiga/Owl (Disk 2 of 2).adf", "")
+	native.write(p.manifest, native.encode({platforms = {amstrad_cpc = {
+		{title = "Demo 2", filename = {"_pouet/demo/Demo 2.dsk"}},
+		{title = "Missing", filename = {"unknown.dsk"}}
+	}}}))
+	local counts = catalog.load(p, machines, pouet.load(p))
+	assert(counts.amstrad_cpc == 1 and counts.amiga == 0)
+	assert(#machines[1].entries == 2 and machines[1].entries[1].title == "Demo 2")
+	assert(machines[3].entries[1].title == "A & B")
+	local amiga = machines[6].entries[1]
+	assert(amiga.title == "Owl" and #amiga.filename == 2)
+	local process, err = commands.start(p, machines[3], machines[3].entries[1])
+	assert(not process and err:find("mame.exe", 1, true))
+end)
+
+test("standard and extended CPC disks, CP/M and BASIC loaders", function()
+	local record = "\0PHX        \0\0\0\16\2\3" .. string.rep("\0", 14)
+	local function pad(value, size)
+		return value .. string.rep("\0", size - #value)
+	end
+	for _, header in ipairs({"EXTENDED CPC DSK File", "MV - CPCEMU Disk-File"}) do
+		local data = pad(pad(header, 48) .. string.pack("<BBI2B", 1, 1, 768, 3), 512)
+		local names = cpc.directory(data .. pad(record, 512))
+		assert(#names == 1 and cpc.autocmd(names, "phX.dsk") == 'run"PHX')
+	end
+	assert(cpc.autocmd({"DISC.BIN"}, "Gryzor.dsk") == "|cpm")
+	assert(cpc.autocmd({"DISC.BIN", "DEMO.BAS"}, "Demo.dsk") == 'run"DEMO')
+end)
+
+test("WinUAE, MAME, Caprice32 and Plus arguments", function()
+	for _, name in ipairs({"winuae/winuae64.exe", "winuae/roms/Kickstart 1.3 (34.5).rom", "mame/mame.exe",
+		"caprice/cap32.exe", "caprice/cap32.cfg"}) do
+		native.write(p.emulators .. name, "[system]\nmodel=2\n")
+	end
+	local amiga = commands.build(p, "amiga", machines[6].entries[1].filename)
+	assert(amiga[4]:find("Kickstart 1.3", 1, true) and amiga[#amiga - 1] == "-1")
+	local mame = commands.build(p, "mame", {"abc.zip"})
+	assert(mame[3] == p.roms .. "mame" and mame[4] == "abc")
+	local args, dir = commands.build(p, "amstrad_cpc", {"Demo 10.dsk"})
+	assert(dir == p.emulators .. "caprice" and args[4] == "|cpm")
+	native.write(p.roms .. "amstrad_cpc/demo.cpr", "cartridge")
+	local plus = commands.build(p, "amstrad_cpc", {"demo.cpr"})
+	assert(#plus == 3 and native.read(plus[2]:match("=(.+)")):find("model=3"))
+end)
+
+test("compressed dumps and invalid archives", function()
+	for _, ext in ipairs({"gz", "xz"}) do
+		local total = 0
+		native.visit_dump("tests/fixtures/dump.json." .. ext, function(prod)
+			assert(prod.name == "Sample")
+			total = total + 1
+		end)
+		assert(total == 1)
+	end
+	assert(not pcall(native.zip, p.roms .. "mame/abc.zip"))
+	assert(not media.prepare("amiga", "tests/fixtures/disks.zip", root))
+	local path = media.prepare("amstrad_cpc", "tests/fixtures/disks.zip", root)
+	assert(path == root .. "/Demo (Disk 1 Side A).dsk" and native.read(path) == "test media A")
+end)
+
+test("rank, retry, recursive links, mirror fallback, partial refresh and ZIP cache", function()
+	local dump = root .. "/local.json"
+	local function prod(id, name, platform, rank, uri)
+		return {id = id, name = name, platforms = {{name = platform}}, rank = rank, download = uri}
+	end
+	local base = "https://example.invalid/"
+	native.write(dump, native.encode({prods = {
+		prod("1", "Other", "Amiga AGA", 1, base .. "other.adf"),
+		prod("2", "Second", "Amstrad CPC", 20, base .. "page"),
+		prod("3", "First", "Amstrad CPC", 10, base .. "fail.dsk"),
+		prod("4", "Amiga", "Amiga OCS/ECS", 1, base .. "first.adf"),
+		prod("5", "Missing", "Amstrad CPC", 1)
+	}}))
+	local data = pouet.update(p, {dump = dump, metadata = true, limit = 1})
+	assert(data.platforms.amstrad_cpc[1].title == "First" and data.platforms.amiga[1].id == "4")
+	local calls = {}
+	local function get(url)
+		table.insert(calls, url)
+		if url == base .. "page" then
+			return '<a href="level2">Next</a>', "text/html", "", url
+		elseif url == base .. "level2" then
+			return "<a href='https://files.scene.org/view/demo.zip'>Zip</a>", "text/html", "", url
+		elseif url == "https://files.scene.org/get:de-https/demo.zip" then
+			return native.read("tests/fixtures/disks.zip"), "application/zip", 'filename="../demo.zip"', url
+		end
+		error("unavailable")
+	end
+	local opts = {dump = dump, keys = {"amstrad_cpc"}, limit = 1, get = get}
+	local result = pouet.update(p, opts)
+	local entry = result.platforms.amstrad_cpc[1]
+	assert(entry.title == "Second" and entry.launchable and #calls == 5)
+	assert(entry.download.local_archive == "_pouet/2-second/demo.zip")
+	assert(native.read(p.roms .. "amstrad_cpc/" .. entry.filename[1]) == "test media A")
+	assert(result.platforms.amiga[1].title == "Amiga")
+	assert(download.filename(base .. "fetch.php?media=tmp%3Ademo.zip") == "demo.zip")
+	assert(pouet.update(p, opts).platforms.amstrad_cpc[1].download.status == "cached")
+end)
+
+test("Windows argv quoting and nonblocking exit status", function()
+	local exe = paths.absolute(arg[-1])
+	local script = root .. "/test command.lua"
+	native.write(script, "io.write(arg[1])")
+	local text = 'run"PHX test & space\\'
+	assert(native.capture({exe, script, text}, root) == text)
+	local process = native.spawn({exe, "-e", "os.exit(17)"}, root, true)
+	local code
+	repeat
+		hg.Sleep(hg.time_from_ms(5))
+		code = native.poll(process)
+	until code
+	assert(code == 17)
+end)
+
+print("Passed", passed, "test groups")

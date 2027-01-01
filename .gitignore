@@ -9,3 +9,4 @@ __pycache__/
 /build/
 /dist/
 /project/assets_compiled/
+/last-error.log
