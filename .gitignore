@@ -6,6 +6,9 @@ __pycache__/
 /db/*.json
 /roms/*/_pouet/
 /roms/mame/*.zip
+/roms/sega_megadrive/
+/bin/emulators/blastem/blastem.cfg
+/bin/emulators/blastem/sticky_path
 /bin/emulators/mame/*
 !/bin/emulators/mame/.gitkeep
 

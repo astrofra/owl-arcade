@@ -63,6 +63,9 @@ try {
         'data\emulator.lua','data\assets_compiled\core\shader\fade.fsb','data\assets_compiled\core\shader\fade.vsb',
         'data\assets_compiled\fonts\ROBOTO-BLACK.TTF','data\assets_compiled\fonts\ROBOTO-LIGHT.TTF',
         'data\assets_compiled\fonts\ROBOTO-MEDIUMITALIC.TTF',
+        'bin\emulators\blastem\blastem.exe','bin\emulators\blastem\SDL2.dll','bin\emulators\blastem\rom.db',
+        'bin\emulators\blastem\default.cfg','bin\emulators\blastem\systems.cfg','bin\emulators\blastem\COPYING.txt',
+        'bin\emulators\blastem\shaders\default.v.glsl','bin\emulators\blastem\blastem-src-2b2a182f4522.tar.gz',
         'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
     }

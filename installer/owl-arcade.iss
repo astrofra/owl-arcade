@@ -67,6 +67,17 @@ Source: "works\models\sharp_x68000\attribution.txt"; DestDir: "{app}\licenses"; 
 Source: "works\models\sinclair_zx_spectrum_128k\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sinclair_zx_spectrum_128k.txt"; Flags: ignoreversion
 
 ; Bundle emulator programs only. Firmware and the user library are provisioned separately.
+Source: "bin\emulators\blastem\blastem.exe"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\SDL2.dll"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\default.cfg"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\systems.cfg"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\rom.db"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\menu.bin"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\tmss.md"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\*.txt"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\blastem\images\*.png"; DestDir: "{app}\bin\emulators\blastem\images"; Flags: ignoreversion
+Source: "bin\emulators\blastem\shaders\*.glsl"; DestDir: "{app}\bin\emulators\blastem\shaders"; Flags: ignoreversion
+Source: "bin\emulators\blastem\blastem-src-2b2a182f4522.tar.gz"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
 Source: "bin\emulators\winuae\winuae64.exe"; DestDir: "{app}\bin\emulators\winuae"; Flags: ignoreversion
 Source: "bin\emulators\caprice\cap32.exe"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
 Source: "bin\emulators\caprice\*.dll"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
