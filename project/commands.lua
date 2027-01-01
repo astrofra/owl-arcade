@@ -32,7 +32,8 @@ local function required(file)
 end
 
 local amiga_settings = {
-	"gfx_fullscreen_amiga=true", "chipset=ecs_agnus", "chipmem_size=2", "bogomem_size=4",
+	"gfx_fullscreen_amiga=fullwindow", "gfx_fullscreen_picasso=fullwindow",
+	"chipset=ecs_agnus", "chipmem_size=2", "bogomem_size=4",
 	"cpu_speed=real", "cpu_multiplier=4", "cpu_cycle_exact=true", "cpu_memory_cycle_exact=true",
 	"blitter_cycle_exact=true", "cycle_exact=true"
 }
@@ -57,7 +58,8 @@ function M.build(p, key, files)
 		return args, dir
 	elseif key == "mame" then
 		local dir = p.emulators .. "mame"
-		return {required(dir .. "/mame.exe"), "-rompath", roms, files[1]:gsub("%.[^.]+$", ""):lower()}, dir
+		return {required(dir .. "/mame.exe"), "-rompath", roms, "-nowindow", "-noswitchres",
+			files[1]:gsub("%.[^.]+$", ""):lower()}, dir
 	elseif key == "amstrad_cpc" then
 		local dir = p.emulators .. "caprice"
 		local exe = required(dir .. "/cap32.exe")
@@ -81,24 +83,32 @@ function M.build(p, key, files)
 			args[3] = "--autocmd"
 			args[4] = cpc.loader(dir, prepared, files[1])
 		end
+		table.insert(args, "--override=video.scr_window=0")
 		table.insert(args, prepared)
 		return args, dir
 	end
 	error("No launcher for this machine", 0)
 end
 
-function M.start(p, machine, entry)
+function M.unavailable(machine, entry)
 	if not machine.launcher then
-		return nil, "No launcher for this machine"
+		return "No launcher for this machine"
 	elseif not entry then
-		return nil, "No media selected"
+		return "No media selected"
 	elseif entry.launchable == false then
-		return nil, entry.launch and entry.launch.status or "Media not prepared"
+		return entry.launch and entry.launch.status or "Media not prepared"
+	end
+end
+
+function M.start(p, machine, entry)
+	local reason = M.unavailable(machine, entry)
+	if reason then
+		return nil, reason
 	end
 	local ok, result = pcall(function()
 		local args, dir = M.build(p, machine.folder, entry.filename)
 		print("Launching", args[1], args[#args])
-		return native.spawn(args, dir)
+		return native.spawn_emulator(args, dir)
 	end)
 	if ok then
 		return result

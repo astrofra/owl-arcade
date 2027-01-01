@@ -80,10 +80,15 @@ static Handle start(lua_State *L, HANDLE output, bool background = false) {
 struct Process {
 	HANDLE handle;
 	HANDLE job;
+	DWORD emulator_pid;
+	ULONGLONG close_deadline;
+	bool escape_armed;
 };
 
-int spawn(lua_State *L) {
-	const bool worker = lua_toboolean(L, 3) != 0;
+enum class Launch { normal, worker, emulator };
+
+static int spawn_process(lua_State *L, Launch mode) {
+	const bool worker = mode == Launch::worker;
 	auto process = static_cast<Process *>(lua_newuserdatauv(L, sizeof(Process), 0));
 	*process = {};
 	luaL_setmetatable(L, "owl.process");
@@ -95,12 +100,22 @@ int spawn(lua_State *L) {
 		limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
 		win_check(SetInformationJobObject(process->job, JobObjectExtendedLimitInformation, &limits, sizeof(limits)), "SetInformationJobObject");
 	}
-	process->handle = start(L, nullptr, worker).release();
+	process->handle = start(L, nullptr, mode != Launch::normal).release();
+	if (mode == Launch::emulator)
+		process->emulator_pid = GetProcessId(process->handle);
 	if (worker && !AssignProcessToJobObject(process->job, process->handle)) {
 		TerminateProcess(process->handle, 1);
 		throw std::runtime_error("could not attach background worker");
 	}
 	return 1;
+}
+
+int spawn(lua_State *L) {
+	return spawn_process(L, lua_toboolean(L, 3) ? Launch::worker : Launch::normal);
+}
+
+int spawn_emulator(lua_State *L) {
+	return spawn_process(L, Launch::emulator);
 }
 
 int close_process(lua_State *L) {
@@ -113,14 +128,59 @@ int close_process(lua_State *L) {
 	return 0;
 }
 
+static bool owns_window(DWORD pid, HWND window) {
+	DWORD owner = 0;
+	return window && GetWindowThreadProcessId(window, &owner) && owner == pid;
+}
+
+static void check_emulator_exit(Process &process) {
+	if (process.close_deadline) {
+		if (GetTickCount64() >= process.close_deadline) {
+			// TerminateProcess is asynchronous. A process already exiting can
+			// return ERROR_ACCESS_DENIED before its handle becomes signalled.
+			process.close_deadline = MAXULONGLONG;
+			if (!TerminateProcess(process.handle, ERROR_CANCELLED) && GetLastError() != ERROR_ACCESS_DENIED)
+				win_check(false, "stop emulator");
+		}
+		return;
+	}
+	// No global hook or hotkey. Leave Escape alone after Alt+Tab.
+	HWND window = GetForegroundWindow();
+	if (!owns_window(process.emulator_pid, window)) {
+		process.escape_armed = false;
+		return;
+	}
+	// A held Escape may have just dismissed a different foreground window.
+	if (!(GetAsyncKeyState(VK_ESCAPE) & 0x8000)) {
+		process.escape_armed = true;
+		return;
+	}
+	if (!process.escape_armed)
+		return;
+	HWND root = GetAncestor(window, GA_ROOTOWNER);
+	if (owns_window(process.emulator_pid, root))
+		window = root;
+	PostMessageW(window, WM_CLOSE, 0, 0);
+	process.close_deadline = GetTickCount64() + 1500;
+}
+
 int poll(lua_State *L) {
-	auto handle = static_cast<Process *>(luaL_checkudata(L, 1, "owl.process"))->handle;
-	if (WaitForSingleObject(handle, 0) == WAIT_TIMEOUT)
+	auto process = static_cast<Process *>(luaL_checkudata(L, 1, "owl.process"));
+	auto handle = process->handle;
+	if (WaitForSingleObject(handle, 0) == WAIT_TIMEOUT) {
+		if (process->emulator_pid)
+			check_emulator_exit(*process);
 		return 0;
+	}
 	DWORD code;
 	win_check(GetExitCodeProcess(handle, &code), "GetExitCodeProcess");
+	const bool emulator = process->emulator_pid != 0, stopped = process->close_deadline != 0;
 	close_process(L);
 	lua_pushinteger(L, code);
+	if (emulator) {
+		lua_pushboolean(L, stopped);
+		return 2;
+	}
 	return 1;
 }
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fade to black before launching Caprice32, WinUAE or MAME in full screen. Escape returns to the selected title with a fade-in. Shift+Escape quits Owl Arcade.
 - Align the F10 Settings shortcut and the version number along the bottom of the carousel in Roboto Medium Italic.
 - Open Pouët settings with F10. Choose CPC, Amiga or both, a per-platform target and a ranking by positive votes or top-four party results. Replace automatic startup downloads with explicit, cancellable batches that preserve existing media and resume by production ID.
 - Seat the Super Nintendo cartridge in the open slot. Keep it independently movable in Blender, HARFANG and glTF.

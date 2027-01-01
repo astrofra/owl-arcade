@@ -23,6 +23,7 @@ inline std::string string_arg(lua_State *L, int index) {
 }
 
 int spawn(lua_State *);
+int spawn_emulator(lua_State *);
 int capture(lua_State *);
 int poll(lua_State *);
 int cancel_worker(lua_State *);

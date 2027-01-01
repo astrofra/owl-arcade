@@ -12,7 +12,7 @@ Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtim
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
-Left and Right change machines. Up and Down scroll through titles. Space launches the highlighted title. Close the emulator to resume. F10 opens [Pouët settings](#pouët-cache). Escape exits the carousel.
+Left and Right change machines. Up and Down scroll through titles. **Space** fades to black and launches the selection in full screen. **Escape** exits the active emulator and fades back to the same title. **F10** opens [Pouët settings](#pouët-cache). **Shift+Escape** quits Owl Arcade from the carousel or settings.
 
 | Platform | Media under `roms\` | Required files under the installation's `bin\emulators\` |
 | --- | --- | --- |
@@ -21,6 +21,8 @@ Left and Right change machines. Up and Down scroll through titles. Space launche
 | Arcade | `mame\` ZIP sets | Supply `mame\mame.exe` and its dependencies. Titles come from `mame.xml`. |
 
 Apple II and TRS-80 folders are indexed for browsing. The other models are display-only.
+
+Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
 
 The installed library lives in `%LOCALAPPDATA%\Owl Arcade`. Development builds use the checkout. Set `OWL_ARCADE_HOME` to override the library root. Setup preserves user media and imported firmware on uninstall.
 

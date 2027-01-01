@@ -316,6 +316,26 @@ test("logo stays opaque for three seconds after loading", function()
 	assert(splash:fade(0, nil, 0.35))
 end)
 
+test("only Shift+Escape requests an Owl Arcade exit", function()
+	local down, pressed = {}, {}
+	local view = setmetatable({keyboard = {
+		Down = function(_, key) return down[key] end,
+		Pressed = function(_, key) return pressed[key] end
+	}}, require("view"))
+	pressed[hg.K_Escape] = true
+	assert(not view:quit_requested())
+	down[hg.K_LCtrl] = true
+	assert(not view:quit_requested())
+	down[hg.K_LCtrl] = nil
+	for _, shift in ipairs({hg.K_LShift, hg.K_RShift}) do
+		down[shift] = true
+		assert(view:quit_requested())
+		down[shift] = nil
+	end
+	pressed[hg.K_Escape], down[hg.K_LShift] = nil, true
+	assert(not view:quit_requested())
+end)
+
 test("carousel footer aligns the settings shortcut and version", function()
 	local view = setmetatable({version = "v1.0.1", footer_font = {}}, require("view"))
 	local labels
@@ -425,20 +445,60 @@ test("standard and extended CPC disks, CP/M and BASIC loaders", function()
 	assert(cpc.autocmd({"DISC.BIN", "DEMO.BAS"}, "Demo.dsk") == 'run"DEMO')
 end)
 
-test("WinUAE, MAME, Caprice32 and Plus arguments", function()
+test("fullscreen WinUAE, MAME, Caprice32 and Plus arguments", function()
 	for _, name in ipairs({"winuae/winuae64.exe", "winuae/roms/Kickstart 1.3 (34.5).rom", "mame/mame.exe",
 		"caprice/cap32.exe", "caprice/cap32.cfg"}) do
 		native.write(p.emulators .. name, "[system]\nmodel=2\n")
 	end
 	local amiga = commands.build(p, "amiga", by_scene.commodore_amiga_500.entries[1].filename)
 	assert(amiga[4]:find("Kickstart 1.3", 1, true) and amiga[#amiga - 1] == "-1")
+	assert(amiga[6] == "gfx_fullscreen_amiga=fullwindow" and amiga[8] == "gfx_fullscreen_picasso=fullwindow")
 	local mame = commands.build(p, "mame", {"abc.zip"})
-	assert(mame[3] == p.roms .. "mame" and mame[4] == "abc")
+	assert(mame[3] == p.roms .. "mame" and mame[4] == "-nowindow" and mame[5] == "-noswitchres" and mame[6] == "abc")
 	local args, dir = commands.build(p, "amstrad_cpc", {"Demo 10.dsk"})
 	assert(dir == p.emulators .. "caprice" and args[4] == "|cpm")
+	assert(args[5] == "--override=video.scr_window=0" and args[6]:match("Demo 10.dsk$"))
 	native.write(p.roms .. "amstrad_cpc/demo.cpr", "cartridge")
 	local plus = commands.build(p, "amstrad_cpc", {"demo.cpr"})
-	assert(#plus == 3 and native.read(plus[2]:match("=(.+)")):find("model=3"))
+	assert(#plus == 4 and plus[3] == "--override=video.scr_window=0")
+	assert(native.read(plus[2]:match("=(.+)")):find("model=3"))
+	assert(native.read(dir .. "/cap32.cfg") == "[system]\nmodel=2\n")
+end)
+
+test("emulator launch waits for black and fades back to the same selection", function()
+	local play = require("emulator").play
+	local machine = {launcher = true, entries = {{}, {filename = {"demo.adf"}}}}
+	local view = {keyboard = {Update = function() end}, win = {}}
+	local is_open, tick, update, start = hg.IsWindowOpen, hg.TickClock, hg.UpdateWindow, commands.start
+	hg.IsWindowOpen = function(win) return win == view.win end
+	hg.TickClock = function() return hg.time_from_ms(25) end
+	hg.UpdateWindow = function() end
+	local phase, last, frames, failure
+	function view:draw(selected, index, message, _, alpha)
+		assert(selected == machine and index == 2 and alpha >= 0 and alpha <= 1)
+		assert(phase == 0 and alpha >= last or phase == 2 and alpha <= last)
+		assert(message == (phase == 2 and failure or nil))
+		last, frames = alpha, frames + 1
+	end
+	function view:black()
+		assert(last == 1 and (phase == 1 or frames > 5))
+		phase, frames = phase + 1, 0
+	end
+	commands.start = function(_, selected, entry)
+		assert(phase == 1 and selected == machine and entry == machine.entries[2])
+		if failure then return nil, failure end
+		local child = native.spawn_emulator({paths.absolute(arg[-1]), "-e", "os.exit(0)"}, root)
+		assert(not pcall(native.cancel_worker, child))
+		return child
+	end
+	assert(play(view, p, machine, 3) == "No media selected")
+	for attempt = 1, 2 do
+		phase, last, frames = 0, 0, 0
+		failure = attempt == 2 and "Missing emulator" or nil
+		assert(play(view, p, machine, 2) == failure)
+		assert(phase == 2 and last == 0 and frames > 5)
+	end
+	hg.IsWindowOpen, hg.TickClock, hg.UpdateWindow, commands.start = is_open, tick, update, start
 end)
 
 test("compressed dumps and invalid archives", function()

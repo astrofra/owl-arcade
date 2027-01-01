@@ -5,7 +5,7 @@ local hg = require("harfang")
 local native = require("owl_native")
 local paths = require("paths")
 local catalog = require("catalog")
-local commands = require("commands")
+local emulator = require("emulator")
 local pouet = require("pouet")
 local View = require("view")
 local LibraryMenu = require("library_menu")
@@ -68,6 +68,10 @@ local function open_library(view, machines, offline)
 		local dt = math.min(0.1, hg.time_to_sec_f(hg.TickClock()))
 		view:draw_library(menu, dt)
 		view.keyboard:Update()
+		if view:quit_requested() then
+			menu:save()
+			return "quit"
+		end
 		local action = menu:update(view.keyboard, dt)
 		if action == "reload" then
 			catalog.load(p, machines, pouet.load(p))
@@ -79,7 +83,7 @@ end
 
 local function run(view, machines, options)
 	local current, selection, held, delay = 1, 1, 0, 0
-	local active, message, ready
+	local message, ready
 	local keyboard = view.keyboard
 	local function select_machine(step)
 		current = catalog.wrap(current + step, #machines)
@@ -96,14 +100,13 @@ local function run(view, machines, options)
 	local tick, smoke_frames = 0, 16
 	while hg.IsWindowOpen(view.win) do
 		keyboard:Update()
-		if keyboard:Pressed(hg.K_Escape) then
+		if view:quit_requested() then
 			break
 		end
-		if not active and not options.smoke and keyboard:Pressed(hg.K_F10) then
+		if not options.smoke and keyboard:Pressed(hg.K_F10) then
 			local list = machines[current].entries
 			local entry = list[selection]
-			open_library(view, machines, options.offline)
-			if not hg.IsWindowOpen(view.win) then break end
+			if open_library(view, machines, options.offline) == "quit" or not hg.IsWindowOpen(view.win) then break end
 			if entry then
 				for i, item in ipairs(machines[current].entries) do
 					if item.filename[1] == entry.filename[1] then selection = i break end
@@ -118,10 +121,6 @@ local function run(view, machines, options)
 			launch = false
 		end
 		local dt = math.min(0.1, hg.time_to_sec_f(hg.TickClock()))
-		if active and native.poll(active) then
-			active = nil
-		end
-
 		if options.smoke then
 			-- Exercise the full intro and camera transitions with a fixed time step.
 			dt = 0.25
@@ -129,7 +128,7 @@ local function run(view, machines, options)
 				assert(ready and not view.splash, "Carousel transition did not finish")
 				select_machine(1)
 			end
-		elseif not active then
+		else
 			if keyboard:Pressed(hg.K_Right) then
 				select_machine(1)
 			elseif keyboard:Pressed(hg.K_Left) then
@@ -149,22 +148,24 @@ local function run(view, machines, options)
 
 		local machine = machines[current]
 		selection = catalog.wrap(selection, #machine.entries)
-		if not options.smoke and not active and ready and launch then
-			active, message = commands.start(p, machine, machine.entries[selection])
-			delay = 4
+		if not options.smoke and ready and launch then
+			message = emulator.play(view, p, machine, selection)
+			if not hg.IsWindowOpen(view.win) then break end
+			held, delay = 0, 4
 			if message then
 				print(message)
 			end
 		end
 		delay = delay - dt
-		local status = active and "Emulator running - close it to return to Owl Arcade"
-			or (delay > 0 and message)
+		local status = delay > 0 and message
 		ready = view:draw(machine, selection, status, dt)
 		tick = tick + 1
 		if options.smoke and tick >= #machines * smoke_frames + 3 then
 			view:draw_library(LibraryMenu.new(p, true), dt)
+			view:draw(machine, selection, nil, dt, 0.5)
+			view:black()
 			view:draw(machine, selection, nil, dt)
-			print("Smoke OK", #machines, "machines", tick + 2, "frames")
+			print("Smoke OK", #machines, "machines", tick + 4, "frames")
 			return
 		end
 	end

@@ -109,6 +109,7 @@ function View.open(p)
 	print("Owl Arcade " .. self.version)
 	self.splash = Splash.new(self)
 	self.triangle = self.splash.triangle
+	self.fade_shader = hg.LoadProgramFromAssets("core/shader/fade")
 	self.library_shader = hg.LoadProgramFromAssets("core/shader/library")
 	self.muted = tint(0.64, 0.73, 0.81, 1)
 	self.heading = hg.LoadFontFromAssets("fonts/ROBOTO-LIGHT.TTF", 54 * scale, 1024, 1, "Pouët library")
@@ -321,6 +322,11 @@ local function short_text(value, max)
 	return text:sub(1, utf8.offset(text, max) - 1) .. "..."
 end
 
+function View:quit_requested()
+	return self.keyboard:Pressed(hg.K_Escape) and
+		(self.keyboard:Down(hg.K_LShift) or self.keyboard:Down(hg.K_RShift))
+end
+
 function View:draw_library(menu, dt)
 	local reset
 	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
@@ -388,7 +394,18 @@ function View:draw_library(menu, dt)
 	hg.UpdateWindow(self.win)
 end
 
-function View:draw(machine, selection, message, seconds)
+function View:black()
+	local _, w, h = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
+	self.x, self.y = w, h
+	if w > 0 and h > 0 then
+		hg.SetView2D(240, 0, 0, w, h, -1, 1, hg.CF_Color | hg.CF_Depth, hg.Color.Black, 1, 0)
+		hg.Touch(240)
+	end
+	self.frame = hg.Frame()
+	hg.UpdateWindow(self.win)
+end
+
+function View:draw(machine, selection, message, seconds, blackout)
 	local reset
 	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
 	local transform = self.rig:GetTransform()
@@ -418,6 +435,9 @@ function View:draw(machine, selection, message, seconds)
 			self:skip_intro()
 		end
 		self:draw_footer(id, not self.splash)
+		if blackout and blackout > 0 then
+			hg.DrawTriangles(id, self.triangle, self.fade_shader, tint(0, 0, 0, blackout), {}, self.state)
+		end
 	end
 	self.frame = hg.Frame()
 	hg.UpdateWindow(self.win)
@@ -434,6 +454,7 @@ function View:close()
 		hg.AudioShutdown()
 	end
 	hg.DestroyProgram(self.library_shader)
+	hg.DestroyProgram(self.fade_shader)
 	hg.DestroyForwardPipelineAAA(self.aaa)
 	hg.DestroyForwardPipeline(self.pipeline)
 	hg.RenderShutdown()
