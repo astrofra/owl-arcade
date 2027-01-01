@@ -1,0 +1,218 @@
+#include "bridge.h"
+#include <windows.h>
+#include <winhttp.h>
+#include <shlwapi.h>
+#include <array>
+#include <fstream>
+#include <memory>
+#include <vector>
+
+using Handle = std::unique_ptr<void, decltype(&CloseHandle)>;
+using Http = std::unique_ptr<void, decltype(&WinHttpCloseHandle)>;
+
+static void win_check(bool ok, const char *context) {
+	if (!ok)
+		throw std::system_error(GetLastError(), std::system_category(), context);
+}
+
+static std::wstring wide(const std::string &value) {
+	check(value.find('\0') == std::string::npos, "embedded NUL");
+	return fs::u8path(value).wstring();
+}
+
+static std::string utf8(const std::wstring &value) {
+	return fs::path(value).u8string();
+}
+
+int env(lua_State *L) {
+	auto value = _wgetenv(wide(string_arg(L, 1)).c_str());
+	if (!value)
+		return 0;
+	push(L, utf8(value));
+	return 1;
+}
+
+// Quote one argument according to the Microsoft C runtime argv rules.
+static std::wstring quote(const std::wstring &arg) {
+	std::wstring result = L"\"";
+	size_t slashes = 0;
+	for (wchar_t c : arg) {
+		if (c == L'\\') {
+			++slashes;
+			continue;
+		}
+		result.append(c == L'"' ? 2 * slashes + 1 : slashes, L'\\');
+		result += c;
+		slashes = 0;
+	}
+	return result.append(2 * slashes, L'\\') + L'"';
+}
+
+static Handle start(lua_State *L, HANDLE output) {
+	check(lua_istable(L, 1) && lua_rawlen(L, 1), "expected a command array");
+	std::wstring exe, command;
+	for (size_t i = 1; i <= lua_rawlen(L, 1); ++i) {
+		lua_rawgeti(L, 1, i);
+		auto arg = wide(string_arg(L, -1));
+		lua_pop(L, 1);
+		if (i == 1)
+			exe = fs::path(arg).make_preferred().wstring();
+		else
+			command += L' ';
+		command += quote(i == 1 ? exe : arg);
+	}
+	const auto cwd = fs::path(wide(string_arg(L, 2))).make_preferred();
+	check(fs::path(exe).is_absolute() && cwd.is_absolute(), "absolute executable and working directory required");
+	STARTUPINFOW info{};
+	info.cb = sizeof(info);
+	if (output) {
+		info.dwFlags = STARTF_USESTDHANDLES;
+		info.hStdOutput = output;
+		info.hStdError = output;
+	}
+	PROCESS_INFORMATION process{};
+	win_check(CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, output != nullptr,
+		output ? CREATE_NO_WINDOW : 0, nullptr, cwd.c_str(), &info, &process), "CreateProcess");
+	CloseHandle(process.hThread);
+	return Handle(process.hProcess, CloseHandle);
+}
+
+int spawn(lua_State *L) {
+	auto handle = static_cast<HANDLE *>(lua_newuserdatauv(L, sizeof(HANDLE), 0));
+	*handle = nullptr;
+	luaL_setmetatable(L, "owl.process");
+	*handle = start(L, nullptr).release();
+	return 1;
+}
+
+int close_process(lua_State *L) {
+	auto handle = static_cast<HANDLE *>(luaL_checkudata(L, 1, "owl.process"));
+	if (*handle)
+		CloseHandle(*handle);
+	*handle = nullptr;
+	return 0;
+}
+
+int poll(lua_State *L) {
+	auto handle = *static_cast<HANDLE *>(luaL_checkudata(L, 1, "owl.process"));
+	if (WaitForSingleObject(handle, 0) == WAIT_TIMEOUT)
+		return 0;
+	DWORD code;
+	win_check(GetExitCodeProcess(handle, &code), "GetExitCodeProcess");
+	close_process(L);
+	lua_pushinteger(L, code);
+	return 1;
+}
+
+// Only the optional CPC directory tools use synchronous, bounded capture.
+int capture(lua_State *L) {
+	SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
+	HANDLE r, w;
+	win_check(CreatePipe(&r, &w, &sa, 0), "CreatePipe");
+	Handle reader(r, CloseHandle), writer(w, CloseHandle);
+	win_check(SetHandleInformation(r, HANDLE_FLAG_INHERIT, 0), "SetHandleInformation");
+	auto process = start(L, w);
+	writer.reset();
+	std::string output;
+	auto deadline = GetTickCount64() + 4000;
+	for (;;) {
+		DWORD count = 0;
+		if (GetTickCount64() > deadline || output.size() > 1024 * 1024) {
+			TerminateProcess(process.get(), 1);
+			throw std::runtime_error("catalog tool exceeded its limit");
+		}
+		if (PeekNamedPipe(r, nullptr, 0, nullptr, &count, nullptr) && count) {
+			char buf[4096];
+			win_check(ReadFile(r, buf, sizeof(buf), &count, nullptr), "catalog read");
+			output.append(buf, count);
+		} else if (WaitForSingleObject(process.get(), 10) == WAIT_OBJECT_0) {
+			if (!PeekNamedPipe(r, nullptr, 0, nullptr, &count, nullptr) || !count)
+				break;
+		}
+	}
+	DWORD code;
+	win_check(GetExitCodeProcess(process.get(), &code), "catalog exit");
+	check(code == 0, "catalog tool failed");
+	push(L, output);
+	return 1;
+}
+
+int join_url(lua_State *L) {
+	std::array<wchar_t, 8192> url{};
+	DWORD size = DWORD(url.size());
+	check(SUCCEEDED(UrlCombineW(wide(string_arg(L, 1)).c_str(), wide(string_arg(L, 2)).c_str(),
+		url.data(), &size, 0)), "invalid URL");
+	push(L, utf8(url.data()));
+	return 1;
+}
+
+static std::string header(HINTERNET request, DWORD key) {
+	wchar_t buf[4096]{};
+	DWORD bytes = sizeof(buf);
+	if (!WinHttpQueryHeaders(request, key, nullptr, buf, &bytes, nullptr))
+		return {};
+	return utf8(buf);
+}
+
+int get_url(lua_State *L) {
+	auto url = wide(string_arg(L, 1));
+	URL_COMPONENTS u{};
+	u.dwStructSize = sizeof(u);
+	u.dwHostNameLength = u.dwUrlPathLength = u.dwExtraInfoLength = DWORD(-1);
+	win_check(WinHttpCrackUrl(url.c_str(), 0, 0, &u), "invalid URL");
+	check(u.nScheme == INTERNET_SCHEME_HTTP || u.nScheme == INTERNET_SCHEME_HTTPS, "HTTP(S) required");
+	const auto host = std::wstring(u.lpszHostName, u.dwHostNameLength);
+	std::wstring path(u.lpszUrlPath, u.dwUrlPathLength);
+	if (u.dwExtraInfoLength)
+		path.append(u.lpszExtraInfo, u.dwExtraInfoLength);
+	Http session(WinHttpOpen(L"OwlArcade/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, 0), WinHttpCloseHandle);
+	win_check(session != nullptr, "WinHttpOpen");
+	WinHttpSetTimeouts(session.get(), 10000, 10000, 15000, 30000);
+	Http conn(WinHttpConnect(session.get(), host.c_str(), u.nPort, 0), WinHttpCloseHandle);
+	win_check(conn != nullptr, "WinHttpConnect");
+	Http req(WinHttpOpenRequest(conn.get(), L"GET", path.c_str(), nullptr, nullptr, nullptr,
+		u.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0), WinHttpCloseHandle);
+	win_check(req != nullptr, "WinHttpOpenRequest");
+	win_check(WinHttpSendRequest(req.get(), nullptr, 0, nullptr, 0, 0, 0) && WinHttpReceiveResponse(req.get(), nullptr), "HTTP request");
+	auto status = header(req.get(), WINHTTP_QUERY_STATUS_CODE);
+	check(status == "200", "HTTP " + status);
+	auto type = header(req.get(), WINHTTP_QUERY_CONTENT_TYPE);
+	auto disposition = header(req.get(), WINHTTP_QUERY_CONTENT_DISPOSITION);
+	wchar_t final_url[8192]{};
+	DWORD bytes = sizeof(final_url);
+	win_check(WinHttpQueryOption(req.get(), WINHTTP_OPTION_URL, final_url, &bytes), "redirect URL");
+	const size_t max_size = type.find("text/html") != std::string::npos ? 512 * 1024 : 128 * 1024 * 1024;
+	std::string body;
+	char buf[32768];
+	do {
+		win_check(WinHttpReadData(req.get(), buf, sizeof(buf), &bytes), "HTTP read");
+		check(body.size() + bytes <= max_size, "HTTP response too large");
+		body.append(buf, bytes);
+	} while (bytes);
+	check(!body.empty(), "empty HTTP response");
+	push(L, body);
+	push(L, type);
+	push(L, disposition);
+	push(L, utf8(final_url));
+	return 4;
+}
+
+int write_file(lua_State *L) {
+	auto path = fs::u8path(string_arg(L, 1));
+	fs::create_directories(path.parent_path());
+	auto tmp = path.wstring() + L"." + std::to_wstring(GetCurrentProcessId()) + L".part";
+	size_t len;
+	auto data = lua_tolstring(L, 2, &len);
+	check(data != nullptr, "bytes expected");
+	try {
+		std::ofstream out(tmp, std::ios::binary);
+		out.exceptions(std::ios::failbit | std::ios::badbit);
+		out.write(data, len);
+		out.close();
+		win_check(MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING), "replace file");
+	} catch (...) {
+		DeleteFileW(tmp.c_str());
+		throw;
+	}
+	return 0;
+}
