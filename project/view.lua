@@ -6,6 +6,12 @@ View.__index = View
 
 local flags = hg.RF_VSync | hg.RF_MSAA4X | hg.RF_MaxAnisotropy
 
+-- These two televisions extend above the usual desktop framing.
+local tv_views = {
+	nec_pcfx = {fov = 38, pitch = 7.5, yaw = -22},
+	nintendo_snes = {fov = 34, pitch = 8.5, yaw = -22}
+}
+
 local function glyphs()
 	local chars = {}
 	for i = 32, 255 do
@@ -34,6 +40,7 @@ function View.open(p)
 
 	self.pipeline = hg.CreateForwardPipeline()
 	self.res = hg.PipelineResources()
+	self.displays = {}
 	self.scene = hg.Scene()
 	if not hg.LoadSceneFromAssets("background.scn", self.scene, self.res, hg.GetForwardPipelineInfo()) then
 		error("Cannot load background.scn")
@@ -50,6 +57,9 @@ function View.open(p)
 	light:GetTransform():SetParent(self.rig)
 	camera:GetCamera():SetFov(hg.Deg(28))
 	self.scene:SetCurrentCamera(camera)
+	self.camera = camera
+	self.default_rot = camera:GetTransform():GetRot()
+	self.fov = 28
 
 	local config = hg.ForwardPipelineAAAConfig()
 	self.aaa = hg.CreateForwardPipelineAAAFromAssets("core", config, hg.BR_Equal, hg.BR_Equal)
@@ -74,6 +84,32 @@ function View.open(p)
 	return self
 end
 
+function View:attach_screen(node, name)
+	local display = self.displays[name]
+	if not display then
+		local dir = "screens/" .. name .. "/"
+		local geo, image = dir .. "Screen.geo", dir .. "boot.png"
+		if not hg.IsAssetFile(geo) or not hg.IsAssetFile(image) then
+			print("Missing screen assets in " .. dir)
+			return false
+		end
+		local shader = hg.LoadPipelineProgramRefFromAssets("core/shader/openpbr.hps", self.res, hg.GetForwardPipelineInfo())
+		local mat = hg.CreateMaterial(shader, "uOpenPBRBaseColor", hg.Vec4(0.008, 0.008, 0.01, 1))
+		hg.SetMaterialValue(mat, "uOpenPBRBase", hg.Vec4(1, 0, 0, 1))
+		hg.SetMaterialValue(mat, "uOpenPBRSpecularColor", hg.Vec4(0.25, 0.25, 0.25, 1))
+		hg.SetMaterialValue(mat, "uOpenPBRSpecular", hg.Vec4(0.16, 0.27, 1.5, 200))
+		hg.SetMaterialValue(mat, "uOpenPBREmission", hg.Vec4(1, 1, 1, 150))
+		local texture = hg.LoadTextureFromAssets(image, hg.TF_UClamp | hg.TF_VClamp, self.res)
+		hg.SetMaterialTexture(mat, "uSelfMap", texture, 4)
+		hg.UpdateMaterialPipelineProgramVariant(mat, self.res)
+		display = {model = self.res:AddModel(geo, hg.LoadModelFromAssets(geo)), material = mat}
+		self.displays[name] = display
+	end
+	-- Blender baked the monitor transform into the glass in machine-local coordinates.
+	node:SetObject(self.scene:CreateObject(display.model, {display.material}))
+	return true
+end
+
 function View:select(machine, direction)
 	if self.previous then
 		self.scene:DestroyNode(self.previous)
@@ -88,13 +124,19 @@ function View:select(machine, direction)
 	if self.previous then
 		self.previous:GetTransform():SetPos(hg.Vec3(0, 0, 0))
 	end
-	self.target = direction * 2
+	self.target = direction * 3
+	local tv = tv_views[machine.scene]
+	self.target_rot = tv and hg.Vec3(hg.Deg(tv.pitch), hg.Deg(tv.yaw), 0) or self.default_rot
+	self.target_fov = tv and tv.fov or 28
 	if machine.scene then
 		local path = "machines/" .. machine.scene .. ".scn"
 		local node, ok = hg.CreateInstanceFromAssets(self.scene, hg.TranslationMat4(hg.Vec3(self.target, 0, 0)),
 			path, self.res, hg.GetForwardPipelineInfo())
 		if ok then
 			self.current = node
+			if not self:attach_screen(node, machine.scene) then
+				return false
+			end
 		else
 			print("Cannot load " .. path)
 		end
@@ -118,8 +160,13 @@ function View:draw(machine, selection, message, seconds, snap)
 	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
 	local transform = self.rig:GetTransform()
 	local delta = self.target - transform:GetPos().x
-	local x = self.target - (snap and 0 or delta * math.exp(-4 * seconds))
+	local remaining = snap and 0 or math.exp(-4 * seconds)
+	local x = self.target - delta * remaining
 	transform:SetPos(hg.Vec3(x, 0, 0))
+	local camera = self.camera:GetTransform()
+	camera:SetRot(self.target_rot + (camera:GetRot() - self.target_rot) * remaining)
+	self.fov = self.target_fov + (self.fov - self.target_fov) * remaining
+	self.camera:GetCamera():SetFov(hg.Deg(self.fov))
 	self.scene:Update(hg.time_from_sec_f(seconds))
 
 	if self.x > 0 and self.y > 0 then

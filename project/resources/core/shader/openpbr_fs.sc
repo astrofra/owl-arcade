@@ -7,7 +7,7 @@ $input vWorldPos, vNormal, vTexCoord0, vTangent, vBinormal, vLinearShadowCoord0,
 uniform vec4 uOpenPBRBaseColor; // linear base color, geometry opacity
 uniform vec4 uOpenPBRBase; // weight, diffuse roughness, metalness, indirect occlusion
 uniform vec4 uOpenPBRSpecularColor;
-uniform vec4 uOpenPBRSpecular; // weight, roughness, IOR, reserved
+uniform vec4 uOpenPBRSpecular; // weight, roughness, IOR, CRT raster lines (0 disables)
 uniform vec4 uOpenPBREmission; // linear emission color, luminance in cd/m²
 
 SAMPLER2D(uBaseOpacityMap, 0);
@@ -167,7 +167,17 @@ void main() {
 	// Scene convention for this program: white at 100 cd/m² contributes one linear unit.
 	vec3 emission = uOpenPBREmission.rgb * (max(uOpenPBREmission.w, 0.0) * 0.01);
 #if USE_SELF_MAP
-	emission *= texture2D(uSelfMap, vTexCoord0).rgb;
+	if (uOpenPBRSpecular.w > 0.0) {
+		// Preserve the fine strokes of the text on small CRTs.
+		vec3 signal = texture2DBias(uSelfMap, vTexCoord0, -0.55).rgb;
+		// Fade scanlines before they alias as the screen moves away from the camera.
+		vec2 edge = 2.0 * vTexCoord0 - 1.0;
+		float row = vTexCoord0.y * uOpenPBRSpecular.w;
+		float contrast = 0.14 * (1.0 - smoothstep(0.25, 0.58, fwidth(row)));
+		emission *= sRGB2linear(signal) * (1.0 - 0.15 * dot(edge, edge)) * (1.0 - contrast * cos(6.2831853 * row));
+	} else {
+		emission *= texture2D(uSelfMap, vTexCoord0).rgb;
+	}
 #endif
 	float fog = clamp((depth - uFogState.x) * uFogState.y, 0.0, 1.0);
 	color = mix(color + emission, uFogColor.rgb, fog);

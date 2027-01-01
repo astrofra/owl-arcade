@@ -29,7 +29,8 @@
 			"ui": {"group": "Specular", "fields": [
 				{"channel": "x", "label": "Specular weight", "min": 0},
 				{"channel": "y", "label": "Specular roughness", "min": 0, "max": 1, "replaced_by": "uOcclusionRoughnessMetalnessMap"},
-				{"channel": "z", "label": "IOR", "min": 0.0001}
+				{"channel": "z", "label": "IOR", "min": 0.0001},
+				{"channel": "w", "label": "CRT raster lines", "min": 0, "step": 1}
 			]}
 		},
 		{

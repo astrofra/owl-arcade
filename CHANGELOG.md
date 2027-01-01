@@ -4,6 +4,7 @@
 
 - Export the eight HARFANG machine scenes to glTF 2.0 for editing.
 - Add eight UV-mapped screen overlays and editable Blender files with alignment grids.
+- Show static boot prompts and logo cards on the eight CRTs, with filtered scanlines and wider framing for the PC-FX and SNES.
 - Fade the cyclorama from a satin floor to a matte backdrop to remove the horizontal band and retain subtle screen-space reflections.
 - Match distance fog to the blue backdrop behind the machines.
 
