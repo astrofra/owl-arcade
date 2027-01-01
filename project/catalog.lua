@@ -14,6 +14,7 @@ function M.machines()
 		{name = "Commodore 64", scene = "commodore_64"},
 		{name = "Commodore Amiga", scene = "commodore_amiga_500", folder = "amiga", launcher = true},
 		{name = "Nec PC/FX", scene = "nec_pcfx"},
+		{name = "Sega Mega Drive", scene = "sega_megadrive"},
 		{name = "Super Nintendo", scene = "nintendo_snes"},
 		{name = "Tandy TRS-80 III", scene = "tandy_trs_80", folder = "tandy_trs_80"}
 	}

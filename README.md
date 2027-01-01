@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse nine machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse ten machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -49,7 +49,7 @@ tests\run.bat
 
 - `native/` builds `owl_native.dll` against the Lua headers in `harfang3d/extern/lua/src` and `build/lua-cmake-bullet/extern/lua/Release/lua54.lib`. Use `-DLUA_LIB=...` to override the import library.
 - WinHTTP handles downloads. Win32 handles process creation and polling. The module uses HARFANG's nlohmann/json and Assimp's pugixml sources. The static x64 /MD dependencies are minizip-ng, zlib, bzip2, zstd and liblzma. Their default prefix is `build/sfm/installed/x64-windows-static-md-release` under `HARFANG_ROOT`. Override with `0-build_native.bat -DDEPS_ROOT=...`.
-- `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders the intro and all nine carousel entries offline with a fixed time step, then exits.
+- `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders the intro and all carousel entries offline with a fixed time step, then exits.
 - `install/lua_bullet/hg_lua/` supplies the interpreter, launcher and runtime DLLs. The installed launcher reads `data/launcher.json` and runs `data/main.lua`.
 
 ## Export machine models
@@ -65,6 +65,17 @@ The [screen overlays](works/models/README.md) are edited separately in Blender. 
 The [Arcade folder](works/models/arcade) contains the cabinet and CRT source FBXs from `demo-shadow-2026` and its [MIT notice](works/models/arcade/demo-shadow-2026.txt). The HARFANG prop uses the original albedo and ORM maps. The two front triangles of the marquee use a second OpenPBR material that reuses the albedo as an emission map at 60 cd/m².
 
 Run `pwsh -File .\5-export_models.ps1 -Machine arcade` to update the cabinet. If its placement changes, apply the same transform to the curved screen in Blender before exporting the overlay.
+
+### Sega Mega Drive II
+
+The [Mega Drive](works/models/sega_megadrive) is a display-only carousel entry. `console.glb` contains the edited console, one inserted cartridge and two wired controllers. The shell follows the [PAL model's dimensions](https://segaretro.org/images/a/af/Sega_Service_Manual_-_Genesis_II_-_Mega_Drive_II_%28PAL%29_-_001_-_June_1993.pdf#page=3) of 220 × 212 × 59 mm. The red switches and markings follow this [reference photo](https://commons.wikimedia.org/wiki/File:SegaMegadrive2.jpg).
+
+Edit `console.glb` in Blender and keep the embedded `markings.png` texture. Rebuild the OpenPBR prop and export the complete assembly with the shared TV.
+
+```powershell
+pwsh -File .\works\models\sega_megadrive\import.ps1
+pwsh -File .\5-export_models.ps1 -Machine sega_megadrive
+```
 
 ### Amiga 500 source
 
@@ -135,6 +146,7 @@ The carousel loads each machine's `Screen.geo` and `boot.png` from `project/reso
 | Commodore 64 | Cursor-on frame of [C64 startup](https://commons.wikimedia.org/wiki/File:C64_startup_animiert.gif) by Gedeon. |
 | Amiga 500 | [Kickstart 1.3 Workbench disk prompt](https://commons.wikimedia.org/wiki/File:Kickstart1_3.png) by Perhelion, centered on a white 320 × 200 raster and doubled with nearest-neighbor sampling. The adapted artwork retains the [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. |
 | NEC PC-FX | NEC [PC-FX wordmark](https://commons.wikimedia.org/wiki/File:PC-FX_textlogo.svg). |
+| Sega Mega Drive | [SEGA wordmark](https://commons.wikimedia.org/wiki/File:SEGA_logo.svg) on a white screen. The same mark appears on the console, controllers and cartridge. |
 | Super Nintendo | Nintendo [four-color symbol](https://commons.wikimedia.org/wiki/File:Super_Famicom_logo.svg) and [wordmark](https://commons.wikimedia.org/wiki/File:Super_Nintendo_Entertainment_System_logo.svg) by Apollolux. |
 | Tandy TRS-80 III | BASIC prompt typeset from [Getting Started, Models III and IV](https://files.eric.ed.gov/fulltext/ED297689.pdf#page=41). |
 

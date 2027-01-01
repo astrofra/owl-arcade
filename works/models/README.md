@@ -17,11 +17,15 @@ The [Arcade cabinet](arcade) uses the 441 vertices and UVs of `demo-shadow-2026`
 
 ![Arcade cabinet in the HARFANG carousel](arcade/preview.jpg)
 
+The [Sega Mega Drive II](sega_megadrive) uses the same TV mesh as the Super Nintendo. Its screen overlay includes the TV scale of 0.425 and placement from the machine scene. Use [console.glb](sega_megadrive/console.glb) to edit the console separately and [rebuild the assembly](../../README.md#sega-mega-drive-ii).
+
+![Sega Mega Drive II in the HARFANG carousel](sega_megadrive/preview.jpg)
+
 ## Overlay
 
 Import `machine.gltf` and `screen.glb` at the same origin and scale. The overlay contains one mesh and one emissive material named `Screen`. Bind the display texture to `TEXCOORD_0` using the glTF top-left origin. Rounded corners and the bezel can mask the outermost pixels.
 
-The glass follows the original triangles, translated 0.4 mm toward the viewer to prevent depth conflicts. Its vertices already include the monitor transform. Parent it to the machine root with an identity local transform. The PC-FX and SNES share a flat TV design with different placements and scales.
+The glass follows the original triangles, translated 0.4 mm toward the viewer to prevent depth conflicts. Its vertices already include the monitor transform. Parent it to the machine root with an identity local transform. The PC-FX, Mega Drive and SNES share a flat TV design with different placements and scales.
 
 ## Editing
 

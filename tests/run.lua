@@ -181,6 +181,35 @@ test("Arcade uses the MAME library and exports a backlit marquee", function()
 	error("Missing marquee in the arcade export")
 end)
 
+test("Mega Drive II assembly keeps one cartridge and two wired controllers", function()
+	local id = "sega_megadrive"
+	local entry
+	for _, machine in ipairs(machines) do
+		if machine.scene == id then entry = machine end
+	end
+	assert(entry and entry.name == "Sega Mega Drive" and not entry.launcher)
+	local resources = "project/resources/"
+	local assembly = native.decode(native.read(resources .. "machines/" .. id .. ".scn"))
+	local console = native.decode(native.read(resources .. assembly.instances[1].name))
+	assert(#assembly.instances == 2 and assembly.instances[2].name == "props/tv_medium_size/tv_medium_size.scn")
+	local gltf = native.decode(native.read("works/models/" .. id .. "/machine.gltf"))
+	local meshes = {}
+	for _, mesh in ipairs(gltf.meshes) do meshes[mesh.name] = mesh end
+	assert(#console.objects == 10 and #gltf.meshes == #console.objects + 1)
+	for _, object in ipairs(console.objects) do
+		assert(hg.IsFile(resources .. object.name) and meshes[object.name], object.name)
+	end
+	local dir = "props/" .. id .. "/MD_"
+	for _, part in ipairs({"Cartridge", "Pad_1", "Pad_2", "Lead_1", "Lead_2"}) do
+		assert(meshes[dir .. part .. ".geo"], part)
+	end
+	local chassis = meshes[dir .. "Chassis.geo"]
+	local bounds = gltf.accessors[chassis.primitives[1].attributes.POSITION + 1]
+	assert(math.abs(bounds.max[1] - bounds.min[1] - 0.220) < 0.001)
+	assert(math.abs(bounds.max[3] - bounds.min[3] - 0.212) < 0.001)
+	assert(math.abs(bounds.max[2] - 0.059) < 0.001)
+end)
+
 test("CRT overlays share the runtime boot textures", function()
 	for _, machine in ipairs(machines) do
 		if machine.scene then
@@ -267,7 +296,7 @@ test("preflight and isolated paths", function()
 	local errors, warnings = catalog.preflight(p, machines)
 	assert(#errors >= 5 and #warnings >= 5)
 	assert(hg.IsDir(p.roms .. "mame") and hg.IsDir(p.roms .. "amiga"))
-	assert(#machines == 9)
+	assert(#machines == 10)
 	for i = 2, #machines do
 		assert(machines[i - 1].name < machines[i].name)
 	end

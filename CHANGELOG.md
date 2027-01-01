@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a display-only Sega Mega Drive II with a SEGA logo screen, two six-button pads and an inserted cartridge. Include the standalone GLB and the full glTF assembly.
 - Show the Kickstart 1.3 hand and Workbench disk on the Amiga 500 CRT in the carousel and the glTF overlay.
 - Tighten the spotlight shadow range to 0.70–4.50 m. Replace the Amiga floor mask with real-time shadows by lifting the chassis 6 mm and easing the light 7° towards the keyboard. Ground the monitor and its CRT overlay.
 - Deepen Amiga 500 contact shadows and use surface curvature to weather the plastic, darken recesses and polish raised edges in OpenPBR and glTF.

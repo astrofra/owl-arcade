@@ -43,6 +43,7 @@ local machine_views = {
 	arcade = {fov = 30, pitch = 5.5, yaw = -30.5},
 	commodore_amiga_500 = {fov = 30.5, pitch = 17, yaw = -34.5, spot_yaw = 7},
 	nec_pcfx = {fov = 38, pitch = 7.5, yaw = -22},
+	sega_megadrive = {fov = 25.8, pitch = 16, yaw = -29.8, spot_yaw = 4},
 	nintendo_snes = {fov = 34, pitch = 8.5, yaw = -22}
 }
 
@@ -215,7 +216,7 @@ function View:select(machine, direction)
 	local framing = machine_views[machine.scene]
 	self.target_rot = framing and hg.Vec3(hg.Deg(framing.pitch), hg.Deg(framing.yaw), 0) or self.default_rot
 	self.target_fov = framing and framing.fov or 28
-	-- Cover the front edge of wider keyboards while keeping the original cone angle.
+	-- Keep the foreground controls in the spotlight without widening the cone.
 	self.target_spot_rot = self.default_spot_rot + hg.Vec3(0, hg.Deg(framing and framing.spot_yaw or 0), 0)
 	if machine.scene then
 		local path = "machines/" .. machine.scene .. ".scn"
