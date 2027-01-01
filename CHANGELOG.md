@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fade the cyclorama from a satin floor to a matte backdrop to remove the horizontal band and retain subtle screen-space reflections.
+
 ## 1.0.1 — 2027-01-01
 
 - Display the version in the bottom-right corner of the museum window.

@@ -59,6 +59,13 @@
 					"face_culling": "cw",
 					"flags": [],
 					"program": "core/shader/openpbr.hps",
+					"textures": [
+						{
+							"name": "uOcclusionRoughnessMetalnessMap",
+							"path": "props/cyclo/cyclo_ORM.png",
+							"stage": 1
+						}
+					],
 					"values": [
 						{
 							"name": "uOpenPBRBaseColor",
@@ -76,7 +83,7 @@
 							"value": [
 								1,
 								0,
-								0.026000000536441803,
+								0,
 								1.0
 							]
 						},
@@ -84,9 +91,9 @@
 							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								1,
-								1,
-								1,
+								0.65,
+								0.65,
+								0.65,
 								1
 							]
 						},
@@ -95,7 +102,7 @@
 							"type": "vec4",
 							"value": [
 								1,
-								0.10000000149011612,
+								0.3,
 								1.5,
 								0
 							]

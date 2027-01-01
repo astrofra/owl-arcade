@@ -68,6 +68,8 @@ The importer accepts JSON, gzip and XZ. It replaces the selected platform lists 
 
 All 167 scene materials and both material files use `core/shader/openpbr.hps` from HARFANG 4.0.0. Base color and opacity map to `uOpenPBRBaseColor`. ORM maps keep stage 1. Scalar occlusion and metalness map to `uOpenPBRBase.wz`, roughness to `uOpenPBRSpecular.y`. Normal maps stay at stage 2. Emissive maps use stage 4 with white emission at 100 cd/m² to retain the original gain.
 
+The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughness. It fades from 0.30 under the machines to 0.90 behind them. Adjust this map to tune floor reflections independently of the shared shader.
+
 ## Credits and license
 
 GPLv3. Concept, code and layout by [Astrofra](https://github.com/astrofra). NEC PC-FX by [Mindtrust](https://sketchfab.com/mindrust). Amstrad CPC by [ebanimations](https://sketchfab.com/ebanimations).
