@@ -102,6 +102,8 @@ function View.open(p)
 	self.program = hg.LoadProgramFromAssets("core/shader/font")
 	self.white = tint(1, 1, 1, 1)
 	self.mint = tint(0.36, 0.93, 0.84, 1)
+	-- Lighter blue at the hue of the carousel backdrop (#293956).
+	self.ui_accent = tint(138 / 255, 179 / 255, 1, 1)
 	self.shadow = tint(0, 0, 0, 0.55)
 	self.state = hg.ComputeRenderState(hg.BM_Alpha, hg.DT_Always, hg.FC_Disabled)
 	self.version = "v" .. version
@@ -111,8 +113,6 @@ function View.open(p)
 	self.triangle = self.splash.triangle
 	self.fade_shader = hg.LoadProgramFromAssets("core/shader/fade")
 	self.library_shader = hg.LoadProgramFromAssets("core/shader/library")
-	-- Lighter blue at the hue of the carousel backdrop (#293956).
-	self.settings_accent = tint(138 / 255, 179 / 255, 1, 1)
 	self.muted = tint(0.64, 0.73, 0.81, 1)
 	self.heading = hg.LoadFontFromAssets("fonts/ROBOTO-LIGHT.TTF", 54 * scale, 1024, 1, "Pouët library")
 	self.hint = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 18 * scale, 1024, 1, glyphs())
@@ -344,7 +344,7 @@ function View:draw_library(menu, dt)
 		menu.highlight = target + ((menu.highlight or target) - target) * math.exp(-30 * dt)
 		local s = menu.status
 		local progress = s and s.total and s.done / s.total or -1
-		local accent = self.settings_accent
+		local accent = self.ui_accent
 		hg.DrawTriangles(id, self.triangle, self.library_shader, {
 			accent[1],
 			hg.MakeUniformSetValue("u_library", hg.Vec4(w, h, menu.highlight, busy and 1 or 0)),

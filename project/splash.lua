@@ -32,6 +32,7 @@ function Splash:draw(id, view, progress, opacity)
 	local w, h = view.x / scale, view.y / scale
 	local blink = math.max(0, 1 - math.abs(self.age - 1.5) / 0.09)
 	local values = {
+		view.ui_accent[1],
 		hg.MakeUniformSetValue("u_splash", hg.Vec4(w, h, progress, opacity)),
 		hg.MakeUniformSetValue("u_owl", hg.Vec4(blink, 8 * (1 - opacity), 0, 0))
 	}
