@@ -20,7 +20,7 @@ end
 
 function M.play(view, p, machine, selection)
 	local entry = machine.entries[selection]
-	local reason = commands.unavailable(machine, entry)
+	local reason = commands.unavailable(p, machine, entry)
 	if reason then
 		return reason
 	end

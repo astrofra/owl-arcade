@@ -49,11 +49,11 @@ local function mirrors(url)
 end
 
 -- Resolve landing pages lazily. A direct download requires just one GET.
-function M.fetch(url, folder, fallback, get)
+function M.fetch(url, folder, fallback, get, refresh)
 	get = get or native.get
 	-- A job can stop after writing an archive but before publishing its manifest.
 	-- This directory belongs to one production, including redirects with a new filename.
-	for _, name in ipairs(paths.files(folder)) do
+	for _, name in ipairs(refresh and {} or paths.files(folder)) do
 		local file = folder .. "/" .. name
 		if (archives[media.ext(name)] or name == fallback) and
 			(media.ext(name) ~= "zip" or pcall(native.zip, file)) then

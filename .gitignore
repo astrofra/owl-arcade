@@ -5,6 +5,9 @@ __pycache__/
 /_tmp/
 /db/*.json
 /roms/*/_pouet/
+/roms/mame/*.zip
+/bin/emulators/mame/*
+!/bin/emulators/mame/.gitkeep
 
 /build/
 /dist/

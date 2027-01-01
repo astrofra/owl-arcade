@@ -588,6 +588,98 @@ test("rank, retry, recursive links, mirror fallback, partial refresh and ZIP cac
 	assert(pouet.update(p, opts).platforms.amstrad_cpc[1].download.status == "cached")
 end)
 
+-- Small, uncompressed archives for nested ROM tests. No game data or external ZIP tool.
+local function zip(files)
+	local data, directory, count = "", "", 0
+	for name, bytes in pairs(files) do
+		local header = string.pack("<I2I2I2I2I2I4I4I4I2I2", 20, 0, 0, 0, 0,
+			native.crc32(bytes), #bytes, #bytes, #name, 0)
+		directory = directory .. "PK\1\2" .. string.pack("<I2", 20) .. header
+			.. string.pack("<I2I2I2I4I4", 0, 0, 0, 0, #data) .. name
+		data = data .. "PK\3\4" .. header .. name .. bytes
+		count = count + 1
+	end
+	return data .. directory .. "PK\5\6" .. string.pack("<I2I2I2I2I4I4I2", 0, 0, count, count, #directory, #data, 0)
+end
+
+test("Arcade imports only curated IDs, upgrades old indices and checks local colour PROMs", function()
+	local arcade = require("arcade")
+	assert(native.crc32("123456789") == 0xcbf43926)
+	local home = paths.new(p.project, root .. "/arcade library")
+	local filename = "pouetdatadump-prods-20261230.json"
+	local dump = home.cache .. filename
+	local function wild(id)
+		return {id = id, name = "Cruisin 5", platforms = {{name = "Wild"}},
+			download = "https://example.invalid/" .. id .. ".zip"}
+	end
+	native.write(dump, native.encode({prods = {wild(123), wild(94113), wild("94113")}}))
+	native.write(home.dump, native.encode({filename = filename}))
+	native.write(dump .. ".index.json", native.encode({amstrad_cpc = {}, amiga = {}}))
+	local list = pouet.select(dump, {"mame"}, "party").mame
+	assert(#list == 1 and list[1].id == "94113")
+	assert(not pouet.select(dump, pouet.keys).mame)
+	local original = arcade.rules["94113"]
+	local roms, checks, palette, specs = {}, {}, {}, {}
+	for name in pairs(original.roms) do
+		roms[name] = string.rep(name, 8192):sub(1, 32768)
+		checks[name] = native.crc32(roms[name])
+	end
+	local aliases = {["ic73.11e"] = "a75-07.ic24", ["ic74.12e"] = "a75-08.ic23", ["ic75.13e"] = "merged/a75-09.ic22"}
+	for name, alias in pairs(aliases) do
+		assert(original.proms[name])
+		local bytes = string.rep(name, 74):sub(1, 512)
+		palette[alias] = bytes
+		specs[name] = native.crc32(bytes)
+	end
+	arcade.rules["94113"] = {set = original.set, member = original.member, roms = checks, proms = specs}
+	local inner = zip(roms)
+	local response, calls, state = zip({["roms/arkcrsn5.zip"] = "bad"}), 0
+	local opts = {resume = true, keys = {"mame"}, ranking = "party", limit = 50,
+		progress = function(s) state = s end,
+		get = function(url)
+			assert(url == "https://example.invalid/94113.zip")
+			calls = calls + 1
+			return response, "application/zip", "", url
+		end}
+	local dir = home.roms .. "mame"
+	local folder = dir .. "/_pouet/94113-cruisin-5/media"
+	assert(#pouet.update(home, opts).platforms.mame == 0)
+	assert(state.failed == 1 and not hg.IsFile(folder .. "/cruisin5.zip"))
+	response = zip({["roms/arkcrsn5.zip"] = inner, ["roms/other.zip"] = "ignore", ["../bad"] = "ignore"})
+	local entry = pouet.update(home, opts).platforms.mame[1]
+	assert(calls == 2 and state.total == 1 and state.done == 1 and state.ready == 0)
+	assert(not entry.launchable and state.notice:find("arkanoid.zip", 1, true))
+	assert(native.read(folder .. "/cruisin5.zip") == inner and #paths.files(folder) == 1)
+	assert(not media.prepare("mame", "tests/fixtures/disks.zip", folder, "94113"))
+	assert(not pcall(media.prepare, "mame", "tests/fixtures/disks.zip", folder, "123"))
+	assert(native.read(folder .. "/cruisin5.zip") == inner)
+	local machine = {name = "Arcade", folder = "mame", launcher = true}
+	assert(catalog.load(home, {machine}, pouet.load(home)).mame == 1)
+	entry = machine.entries[1]
+	local bad = zip({["a75-07.ic24"] = palette["a75-07.ic24"], ["a75-08.ic23"] = string.rep("x", 512)})
+	native.write(dir .. "/arkanoid.zip", bad)
+	assert(commands.unavailable(home, machine, entry) == state.notice)
+	assert(not hg.IsFile(folder .. "/cruisin5/ic73.11e"))
+	local donor = zip(palette)
+	native.write(dir .. "/arkanoid.zip", donor)
+	assert(not commands.unavailable(home, machine, entry) and entry.launchable)
+	assert(native.read(dir .. "/arkanoid.zip") == donor)
+	for name, alias in pairs(aliases) do
+		assert(native.read(folder .. "/cruisin5/" .. name) == palette[alias])
+	end
+	native.write(home.emulators .. "mame/mame.exe", "")
+	local args = commands.build(home, "mame", entry.filename)
+	assert(args[3] == folder and args[6] == "cruisin5")
+	native.write(folder .. "/cruisin5.zip", "interrupted")
+	native.write(dir .. "/arkanoid.zip", bad)
+	native.write(folder .. "/cruisin5/ic74.12e", "truncated")
+	native.write(dir .. "/cruisin5.zip", zip({["ic74.12e"] = palette["a75-08.ic23"]}))
+	assert(pouet.update(home, opts).platforms.mame[1].launchable)
+	assert(calls == 2 and state.ready == 1 and state.cached == 1 and not state.notice)
+	assert(pouet.update(home, opts).platforms.mame[1].launchable and calls == 2)
+	arcade.rules["94113"] = original
+end)
+
 test("Pouet settings preserve other INI options and handle keyboard input", function()
 	local settings = require("settings")
 	local Menu = require("library_menu")
@@ -602,6 +694,15 @@ test("Pouet settings preserve other INI options and handle keyboard input", func
 	press(hg.K_Return)
 	assert(m.message:find("Offline") and not m.worker)
 	press(hg.K_Down)
+	press(hg.K_Left)
+	assert(m.config.platform == "mame")
+	assert(m:rows()[3][2] == "Cruisin 5" and m:rows()[4][2] == "MAME 0.277+")
+	press(hg.K_Down)
+	assert(m.row == 5)
+	press(hg.K_Up)
+	assert(m.row == 2 and m.config.limit == 49 and m.config.ranking == "thumbs")
+	m:save()
+	assert(settings.load(home).pouet.platform == "mame")
 	press(hg.K_Left)
 	press(hg.K_Down)
 	press(hg.K_Right)

@@ -2,6 +2,7 @@ local hg = require("harfang")
 local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
+local arcade = require("arcade")
 local download = require("download")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
 
@@ -95,32 +96,35 @@ local function place(prod)
 	return best
 end
 
--- Keep only ranking and import fields. Visit the dump once for both platforms.
+-- Keep only ranking and import fields. Visit the dump once for all platforms.
 local function collect(file, keys)
 	local selected, platforms = {}, {}
 	for _, key in ipairs(keys) do
 		selected[key] = {}
-		platforms[media.platforms[key].name] = key
+		if key ~= "mame" then platforms[media.platforms[key].name] = key end
+	end
+	local function add(key, prod)
+		table.insert(selected[key], {
+			id = tostring(prod.id), name = prod.name, download = prod.download,
+			rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
+			popularity = tonumber(prod.popularity) or 0, party_place = place(prod),
+			platforms = names(prod.platforms), groups = names(prod.groups)
+		})
 	end
 	native.visit_dump(file, function(prod)
 		if type(prod.download) ~= "string" or not prod.download:match("^https?://") or
 			not tostring(prod.id):match("^%d+$") then return end
+		if selected.mame and arcade.rules[tostring(prod.id)] then add("mame", prod) end
 		for _, platform in pairs(prod.platforms or {}) do
 			local key = platforms[platform.name]
-			if key then
-				table.insert(selected[key], {
-					id = tostring(prod.id), name = prod.name, download = prod.download,
-					rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
-					popularity = tonumber(prod.popularity) or 0, party_place = place(prod),
-					platforms = names(prod.platforms), groups = names(prod.groups)
-				})
-			end
+			if key then add(key, prod) end
 		end
 	end)
 	return selected
 end
 
-local function ranked(entries, mode)
+local function ranked(key, entries, mode)
+	if key == "mame" then mode = "rank" end
 	assert(mode == "thumbs" or mode == "party" or mode == "rank", "Unknown Pouet ranking")
 	local list, seen = {}, {}
 	for _, item in ipairs(entries) do
@@ -143,7 +147,7 @@ end
 
 function M.select(file, keys, mode)
 	local selected = collect(file, keys)
-	for key, list in pairs(selected) do selected[key] = ranked(list, mode or "rank") end
+	for key, list in pairs(selected) do selected[key] = ranked(key, list, mode or "rank") end
 	return selected
 end
 
@@ -159,13 +163,14 @@ local function candidates(p, options)
 	local cache = dest .. ".index.json"
 	if not pending and current and current.filename == info.filename and hg.IsFile(cache) then
 		local ok, index = pcall(function() return native.decode(native.read(cache)) end)
-		if ok and type(index) == "table" and type(index.amstrad_cpc) == "table" and type(index.amiga) == "table" then
+		if ok and type(index) == "table" and type(index.amstrad_cpc) == "table" and type(index.amiga) == "table"
+			and type(index.mame) == "table" then
 			return index, info
 		end
 	end
 	notify(options, {phase = "Indexing productions", title = info.filename})
-	local index = collect(file, M.keys)
-	assert(#index.amiga + #index.amstrad_cpc > 0, "Empty Pouet database")
+	local index = collect(file, {"amstrad_cpc", "amiga", "mame"})
+	assert(#index.amiga + #index.amstrad_cpc + #index.mame > 0, "Empty Pouet database")
 	if pending then
 		native.write(dest, pending)
 		os.remove(file)
@@ -175,7 +180,7 @@ local function candidates(p, options)
 	return index, info
 end
 
-local function prepare(p, key, prod, options)
+local function prepare(p, key, prod, options, refresh)
 	local id = tostring(prod.id)
 	local title = prod.name or ("Pouet #" .. id)
 	local slug = title:lower():gsub("[^a-z0-9]+", "-"):sub(1, 64):gsub("^%-", ""):gsub("%-$", "")
@@ -196,7 +201,7 @@ local function prepare(p, key, prod, options)
 		return entry, true
 	end
 
-	local ok, file, status = pcall(download.fetch, prod.download, folder, fallback, options.get)
+	local ok, file, status = pcall(download.fetch, prod.download, folder, fallback, options.get, refresh)
 	if not ok or not file then
 		entry.download.status = ok and status or file
 		entry.launch.status = "download failed"
@@ -206,18 +211,24 @@ local function prepare(p, key, prod, options)
 	entry.download.local_archive = archive
 	entry.download.status = status
 	entry.filename = {archive}
-	local ready, prepared, reason = pcall(media.prepare, key, file, folder .. "/media")
+	local ready, prepared, reason = pcall(media.prepare, key, file, folder .. "/media", id)
 	if ready and prepared then
 		entry.launchable = true
 		entry.launch = {status = "ready", media = prepared:sub(#root + 1)}
 		entry.filename = {entry.launch.media}
 	else
 		entry.launch.status = ready and reason or prepared
+		if key == "mame" then
+			-- A readable ZIP can still contain a broken or outdated nested ROM set.
+			if ready and status == "cached" then return prepare(p, key, prod, options, true) end
+			return entry, false
+		end
 	end
 	return entry, true
 end
 
 local function stored(p, key, entry)
+	if key == "mame" then return arcade.stored(p.roms .. key, entry) end
 	local file = type(entry.filename) == "table" and entry.filename[1]
 	local path = paths.media_path(p.roms .. key, file)
 	return path and hg.IsFile(path)
@@ -245,7 +256,12 @@ function M.update(p, options)
 	manifest.version = 1
 	manifest.generated_at = os.date("!%Y-%m-%dT%H:%M:%SZ")
 	manifest.source = {index_url = M.index, dump = info}
-	local state = {phase = "Downloading", total = limit * #keys, done = 0, failed = 0, cached = 0, ready = 0}
+	local total, lists = 0, {}
+	for _, key in ipairs(keys) do
+		lists[key] = ranked(key, index[key], ranking)
+		total = total + (key == "mame" and math.min(limit, #lists[key]) or limit)
+	end
+	local state = {phase = "Downloading", total = total, done = 0, failed = 0, cached = 0, ready = 0}
 	local function save()
 		native.write(p.manifest, native.encode(manifest))
 	end
@@ -267,36 +283,37 @@ function M.update(p, options)
 			save()
 		end
 		state.platform = media.platforms[key].name
-		for _, prod in ipairs(ranked(index[key], ranking)) do
+		for _, prod in ipairs(lists[key]) do
 			if #entries == limit then break end
 			local entry = by_id[prod.id]
 			state.title = prod.name or ("Pouet #" .. prod.id)
+			local available = true
 			if entry then
 				state.cached = state.cached + 1
 				entry.voteup, entry.party_place, entry.rank = prod.voteup, prod.party_place, prod.rank
 				if entry.download then entry.download.status = "cached" end
 			else
 				notify(options, state)
-				local available
 				entry, available = prepare(p, key, prod, options)
 				if entry.download.status == "cached" then state.cached = state.cached + 1 end
-				print(key, prod.id, entry.title, entry.download.status, entry.launch.status)
-				if not available then
-					state.failed = state.failed + 1
-					entry = nil
-				end
 			end
-			if entry then
+			if available and key == "mame" and not options.metadata then state.notice = arcade.refresh(p, entry) end
+			if not by_id[prod.id] or key == "mame" then
+				print(key, prod.id, entry.title, entry.download and entry.download.status, entry.launch.status)
+			end
+			if available then
 				entries[#entries + 1], used[prod.id] = entry, true
 				state.done = state.done + 1
 				if entry.launchable then state.ready = state.ready + 1 end
 				if not by_id[prod.id] and not options.metadata then checkpoint() end
+			else
+				state.failed = state.failed + 1
 			end
 		end
 		checkpoint()
 		notify(options, state)
 	end
-	state.phase = state.done == state.total and "Library updated" or "No more matching productions"
+	state.phase = state.total > 0 and state.done == state.total and "Library updated" or "No more matching productions"
 	notify(options, state)
 	return manifest
 end

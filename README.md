@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse seventeen machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -18,7 +18,7 @@ Left and Right change machines. Up and Down scroll through titles. **Space** fad
 | --- | --- | --- |
 | Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
-| Arcade | `mame\` ZIP sets | Supply `mame\mame.exe` and its dependencies. Titles come from `mame.xml`. |
+| Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
 Apple II and TRS-80 folders are indexed for browsing. The other models are display-only.
 
@@ -121,7 +121,7 @@ The build compiles the module and assets, runs offline tests and renders the mus
 Press **F10** from the carousel. Use Up and Down to select a row, Left and Right to adjust it and Enter to confirm. Hold Left or Right to change the count faster.
 
 1. **Update Pouët dump** checks the [official feed](https://data.pouet.net/) and indexes the latest productions locally.
-2. Select Amstrad CPC, Amiga OCS/ECS or both. The limit is a target per platform, from 1 to 999 (default 50).
+2. Select Amstrad CPC, Amiga OCS/ECS, CPC + Amiga or **Arcade (MAME)**. CPC and Amiga accept 1 to 999 productions per platform (default 50). Arcade uses a fixed selection and preserves the other platforms' settings.
 3. **Most thumbs up** sorts by positive votes, then Pouët rank. **Party top 4** keeps the best recorded place from 1 to 4, then breaks ties by positive votes and Pouët rank.
 4. **Download / resume** uses the local index or fetches one if missing. The carousel pauses during the batch. Escape cancels the current job. Press Escape or F10 again to return.
 
@@ -137,10 +137,18 @@ The CLI also supports the original Pouët rank order by default.
 3-fetch_pouet.bat --dump-only
 3-fetch_pouet.bat --resume --ranking party --platform amiga --platform amstrad_cpc --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
+3-fetch_pouet.bat --resume --platform mame
 3-fetch_pouet.bat --dump C:\dumps\prods.json.gz --metadata-only --limit 10
 ```
 
 The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads. Errors are logged to `last-error.log` in the library root.
+
+### Cruisin 5
+
+1. Install [MAME](https://www.mamedev.org/release.php) 0.277 or later under `bin\emulators\mame\`. Rebuild the native module with `0-build_native.bat` when updating a development checkout.
+2. Open **F10 → Platform → Arcade (MAME) → Download / resume**. Pouët lists [Cruisin 5 by Abyss](https://www.pouet.net/prod.php?which=94113) under Wild. Owl Arcade matches ID 94113 and extracts only `roms/arkcrsn5.zip` from the [final release](https://files.scene.org/view/parties/2023/revision23/wild/abyss-cruisin5-cruise_back-roms-102pct.zip).
+3. Place your `arkanoid.zip` or complete `cruisin5.zip` in the library's `roms\mame\` directory. The release includes five demo ROMs. The [MAME driver](https://github.com/mamedev/mame/blob/mame0289/src/mame/taito/arkanoid.cpp) also needs three 512-byte colour PROMs.
+4. Select **Arcade → Cruisin 5** and press **Space**. Owl Arcade checks the local ZIPs again, matches PROMs by CRC32 and writes them beside the extracted ZIP in `media\cruisin5\`. Source archives remain unchanged. Missing PROMs leave the demo saved and show a prompt.
 
 ## OpenPBR migration
 

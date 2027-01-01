@@ -3,11 +3,12 @@ local native = require("owl_native")
 local paths = require("paths")
 local settings = require("settings")
 local pouet = require("pouet")
+local arcade = require("arcade")
 
 local Menu = {}
 Menu.__index = Menu
-local platforms = {"both", "amstrad_cpc", "amiga"}
-local targets = {both = "CPC + Amiga", amstrad_cpc = "Amstrad CPC", amiga = "Amiga OCS/ECS"}
+local platforms = {"both", "amstrad_cpc", "amiga", "mame"}
+local targets = {mame = "Arcade (MAME)", both = "CPC + Amiga", amstrad_cpc = "Amstrad CPC", amiga = "Amiga OCS/ECS"}
 
 function Menu.new(p, offline)
 	local self = setmetatable({p = p, offline = offline, row = 1, elapsed = 0, held = 0,
@@ -25,13 +26,18 @@ end
 
 function Menu:rows()
 	local cfg = self.config
-	return {
+	local rows = {
 		{"Update Pouët dump", self.date},
 		{"Platform", targets[cfg.platform]},
 		{"Ranking", cfg.ranking == "party" and "Party top 4" or "Most thumbs up"},
 		{cfg.platform == "both" and "Productions per platform" or "Productions", tostring(cfg.limit)},
 		{"Download / resume", "Enter"}
 	}
+	if cfg.platform == "mame" then
+		rows[3] = {"Production", arcade.rules["94113"].title}
+		rows[4] = {"Emulator", "MAME 0.277+"}
+	end
+	return rows
 end
 
 function Menu:change(step)
@@ -43,6 +49,8 @@ function Menu:change(step)
 				break
 			end
 		end
+	elseif cfg.platform == "mame" then
+		return
 	elseif self.row == 3 then
 		cfg.ranking = cfg.ranking == "party" and "thumbs" or "party"
 	elseif self.row == 4 then
@@ -77,10 +85,12 @@ function Menu:start()
 		args[#args + 1] = "--dump-only"
 	else
 		args[#args + 1] = "--resume"
-		args[#args + 1] = "--ranking"
-		args[#args + 1] = cfg.ranking
-		args[#args + 1] = "--limit"
-		args[#args + 1] = tostring(cfg.limit)
+		if cfg.platform ~= "mame" then
+			args[#args + 1] = "--ranking"
+			args[#args + 1] = cfg.ranking
+			args[#args + 1] = "--limit"
+			args[#args + 1] = tostring(cfg.limit)
+		end
 		if cfg.platform ~= "both" then
 			args[#args + 1] = "--platform"
 			args[#args + 1] = cfg.platform
@@ -116,6 +126,10 @@ function Menu:poll(dt)
 		self.message = "Cancelled. Saved files kept."
 	elseif code ~= 0 then
 		self.message = "Update failed. See last-error.log"
+	elseif state.notice then
+		self.message = state.notice
+	elseif state.total == 0 then
+		self.message = "No matching production. Update the Pouët dump."
 	elseif state.done then
 		self.message = ("%d / %d saved   ·   %d ready   ·   %d unavailable"):format(
 			state.done, state.total, state.ready, state.failed)
@@ -144,6 +158,9 @@ function Menu:update(keyboard, dt)
 	local move = keyboard:Pressed(hg.K_Up) and -1 or keyboard:Pressed(hg.K_Down) and 1 or 0
 	if move ~= 0 then
 		self.row = (self.row - 1 + move) % 5 + 1
+		if self.config.platform == "mame" and (self.row == 3 or self.row == 4) then
+			self.row = move > 0 and 5 or 2
+		end
 		self.message = nil
 	end
 	local step = keyboard:Down(hg.K_Right) and 1 or keyboard:Down(hg.K_Left) and -1 or 0

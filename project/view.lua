@@ -360,7 +360,7 @@ function View:draw_library(menu, dt)
 		local target = first + (menu.row - 1) * spacing
 		menu.highlight = target + ((menu.highlight or target) - target) * math.exp(-30 * dt)
 		local s = menu.status
-		local progress = s and s.total and s.done / s.total or -1
+		local progress = s and s.total and s.total > 0 and s.done / s.total or -1
 		local accent = self.ui_accent
 		hg.DrawTriangles(id, self.triangle, self.library_shader, {
 			accent[1],
@@ -399,7 +399,8 @@ function View:draw_library(menu, dt)
 			end
 			local hints = {
 				"Fetch the latest production database from data.pouet.net.",
-				"Choose one platform or update both libraries.",
+				menu.config.platform == "mame" and "Place arkanoid.zip or cruisin5.zip in roms/mame."
+					or "Choose a platform or update CPC and Amiga together.",
 				menu.config.ranking == "party" and "Places 1 to 4, with thumbs up breaking ties."
 					or "Most thumbs up first, with Pouët rank breaking ties.",
 				"Hold Left or Right to change the number faster.",

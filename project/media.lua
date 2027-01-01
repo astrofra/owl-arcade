@@ -1,8 +1,10 @@
 local native = require("owl_native")
 local paths = require("paths")
+local arcade = require("arcade")
 local M = {}
 
 M.platforms = {
+	mame = {name = "Arcade (MAME)"},
 	amiga = {name = "Amiga OCS/ECS", extensions = {adf = true, adz = true, ipf = true, dms = true}},
 	amstrad_cpc = {name = "Amstrad CPC", extensions = {dsk = true, cpr = true}}
 }
@@ -29,7 +31,10 @@ local function priority(name)
 end
 
 -- Extract bytes into a controlled directory, never using a ZIP path as a destination.
-function M.prepare(key, archive, destination)
+function M.prepare(key, archive, destination, id)
+	if key == "mame" then
+		return arcade.prepare(archive, destination, id)
+	end
 	local extensions = M.platforms[key].extensions
 	local ext = M.ext(archive)
 	if extensions[ext] then

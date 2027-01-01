@@ -1,6 +1,8 @@
 # Platforms list according to Pouet.net
 
-Here is the list of the platforms known by the demoscene website :
+Owl Arcade maps [Cruisin 5](https://www.pouet.net/prod.php?which=94113) from Wild to Arcade (MAME) by production ID. See [the import rule](project/arcade.lua) and [setup instructions](README.md#cruisin-5).
+
+## Pouët platforms
 
 - Acorn
 - Alambik

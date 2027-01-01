@@ -101,6 +101,13 @@ static int read_file(lua_State *L) {
 	return 1;
 }
 
+static int checksum(lua_State *L) {
+	size_t size;
+	auto bytes = luaL_checklstring(L, 1, &size);
+	lua_pushinteger(L, crc32_z(0, reinterpret_cast<const Bytef *>(bytes), size));
+	return 1;
+}
+
 static std::string decompress(std::string input, bool xz) {
 	constexpr size_t block = 256 * 1024;
 	std::string result;
@@ -193,10 +200,12 @@ static int mame_titles(lua_State *L) {
 	return 1;
 }
 
-// Return names, or the bytes of a single member. Never extract archive paths.
+// Return names, or the bytes of one member by name or CRC32. Never extract archive paths.
 static int zip(lua_State *L) {
 	const bool extract = !lua_isnoneornil(L, 2);
-	std::string target = extract ? string_arg(L, 2) : "";
+	const bool by_crc = lua_isinteger(L, 2);
+	const auto crc = by_crc ? lua_tointeger(L, 2) : 0;
+	std::string target = extract && !by_crc ? string_arg(L, 2) : "";
 	struct Reader {
 		void *archive = mz_zip_reader_create();
 		~Reader() { mz_zip_reader_delete(&archive); }
@@ -215,7 +224,7 @@ static int zip(lua_State *L) {
 		if (!extract) {
 			push(L, name);
 			lua_rawseti(L, -2, ++n);
-		} else if (target == name) {
+		} else if (by_crc ? info->crc == crc : target == name) {
 			check((!info->linkname || !*info->linkname) && info->uncompressed_size > 0 &&
 				info->uncompressed_size <= 64 * 1024 * 1024, "invalid zip media");
 			std::string bytes(static_cast<size_t>(info->uncompressed_size), '\0');
@@ -248,7 +257,8 @@ extern "C" __declspec(dllexport) int luaopen_owl_native(lua_State *L) {
 	lua_pop(L, 1);
 	const luaL_Reg api[] = {
 		{"decode", guarded<decode>}, {"encode", guarded<encode>}, {"visit_dump", guarded<visit_dump>},
-		{"mame_titles", guarded<mame_titles>}, {"zip", guarded<zip>}, {"read", guarded<read_file>},
+		{"mame_titles", guarded<mame_titles>}, {"zip", guarded<zip>}, {"crc32", checksum},
+		{"read", guarded<read_file>},
 		{"write", guarded<write_file>}, {"get", guarded<get_url>}, {"join_url", guarded<join_url>},
 		{"spawn", guarded<spawn>}, {"poll", guarded<poll>}, {"capture", guarded<capture>}, {"env", guarded<env>},
 		{"cancel_worker", guarded<cancel_worker>}, {"spawn_emulator", guarded<spawn_emulator>},

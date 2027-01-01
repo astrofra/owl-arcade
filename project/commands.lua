@@ -2,6 +2,7 @@ local hg = require("harfang")
 local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
+local arcade = require("arcade")
 local cpc = require("cpc")
 local M = {}
 
@@ -58,8 +59,9 @@ function M.build(p, key, files)
 		return args, dir
 	elseif key == "mame" then
 		local dir = p.emulators .. "mame"
-		return {required(dir .. "/mame.exe"), "-rompath", roms, "-nowindow", "-noswitchres",
-			files[1]:gsub("%.[^.]+$", ""):lower()}, dir
+		local folder, name = disk:match("^(.*)/([^/]+)$")
+		return {required(dir .. "/mame.exe"), "-rompath", folder, "-nowindow", "-noswitchres",
+			name:gsub("%.[^.]+$", ""):lower()}, dir
 	elseif key == "amstrad_cpc" then
 		local dir = p.emulators .. "caprice"
 		local exe = required(dir .. "/cap32.exe")
@@ -90,18 +92,20 @@ function M.build(p, key, files)
 	error("No launcher for this machine", 0)
 end
 
-function M.unavailable(machine, entry)
+function M.unavailable(p, machine, entry)
 	if not machine.launcher then
 		return "No launcher for this machine"
 	elseif not entry then
 		return "No media selected"
+	elseif machine.folder == "mame" and entry.source == "pouet" then
+		return arcade.refresh(p, entry)
 	elseif entry.launchable == false then
 		return entry.launch and entry.launch.status or "Media not prepared"
 	end
 end
 
 function M.start(p, machine, entry)
-	local reason = M.unavailable(machine, entry)
+	local reason = M.unavailable(p, machine, entry)
 	if reason then
 		return nil, reason
 	end
