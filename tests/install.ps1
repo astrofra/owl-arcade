@@ -4,6 +4,10 @@ param([switch]$ImportFirmware)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $setup = "$root\dist\OwlArcade-Setup-x64.exe"
+$version = (Get-Content -LiteralPath "$root\version.txt" -Raw).Trim()
+if ((Get-Item -LiteralPath $setup).VersionInfo.ProductVersion -ne $version) {
+    throw "Installer version differs from version.txt ($version)."
+}
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B191B12-E9C7-41A6-8663-14017F5344B5}_is1'
 if (Test-Path -LiteralPath $key) { throw 'Use a clean test account. Owl Arcade is already installed.' }
 
@@ -37,6 +41,10 @@ if ($ImportFirmware) {
 }
 Invoke-TestProcess $setup $root "$flags /NOICONS /DIR=""$app"" /LOG=""$work\install.log"" $extra"
 try {
+    if ((Get-Content -LiteralPath "$app\version.txt" -Raw).Trim() -ne $version -or
+        (Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion) -ne $version) {
+        throw "Installed version differs from version.txt ($version)."
+    }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','data\assets_compiled\background.scn',
         'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
@@ -53,6 +61,9 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
     Set-Content -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf" -Value 'test'
     & "$app\lua.exe" "$app\data\main.lua" --smoke *> "$work\runtime.log"
+    if (!(Select-String -LiteralPath "$work\runtime.log" -SimpleMatch "Owl Arcade v$version")) {
+        throw "Installed runtime did not report v$version."
+    }
     if ($LASTEXITCODE -or !(Select-String -Path "$work\runtime.log" -Pattern 'Smoke OK')) {
         throw "Installed runtime failed. See $work\runtime.log"
     }

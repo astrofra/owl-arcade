@@ -5,7 +5,10 @@
 [Setup]
 AppId={{6B191B12-E9C7-41A6-8663-14017F5344B5}
 AppName=Owl Arcade
-AppVersion=1.0.0
+AppVersion={#OwlVersion}
+VersionInfoVersion={#OwlVersion}.0
+VersionInfoProductVersion={#OwlVersion}.0
+VersionInfoProductTextVersion={#OwlVersion}
 AppPublisher=astrofra
 AppPublisherURL=https://github.com/astrofra/owl-arcade
 DefaultDirName={localappdata}\Programs\Owl Arcade
@@ -47,6 +50,7 @@ Source: "project\launcher.json"; DestDir: "{app}\data"; Flags: ignoreversion
 Source: "project\mame.xml"; DestDir: "{app}\data"; Flags: ignoreversion
 Source: "project\assets_compiled\*"; Excludes: "*.meta,*.editor,*.cab,*.db,*.txt,*.prj,*.sh,*.hdr"; DestDir: "{app}\data\assets_compiled"; Flags: ignoreversion recursesubdirs
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "version.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "img\hero-animation.gif"; DestDir: "{app}\img"; Flags: ignoreversion
 Source: "build\licenses\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion

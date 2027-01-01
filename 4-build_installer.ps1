@@ -31,6 +31,9 @@ if (!(Test-Path -LiteralPath "$CrtDir\vcruntime140_1.dll")) { throw 'Set OWL_CRT
 
 Push-Location $PSScriptRoot
 try {
+    $version = (Get-Content -LiteralPath .\version.txt -Raw).Trim()
+    if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected MAJOR.MINOR.PATCH in version.txt.' }
+
     & .\0-build_native.bat "-DDEPS_ROOT=$DepsRoot"
     if ($LASTEXITCODE) { throw 'Native build failed.' }
     & .\1-compile_resources.bat
@@ -53,7 +56,7 @@ try {
     Copy-Item -LiteralPath "$hg\LICENSE-3RD-PARTIES" -Destination "$licenses\harfang-third-parties.txt"
 
     $runtime = "$HarfangRoot\install\lua_bullet\hg_lua"
-    & $Compiler "/DRuntime=$runtime" "/DCrtDir=$CrtDir" .\installer\owl-arcade.iss
+    & $Compiler "/DRuntime=$runtime" "/DCrtDir=$CrtDir" "/DOwlVersion=$version" .\installer\owl-arcade.iss
     if ($LASTEXITCODE) { throw 'Inno Setup compilation failed.' }
 } finally {
     Pop-Location

@@ -1,5 +1,6 @@
 local hg = require("harfang")
 local catalog = require("catalog")
+local native = require("owl_native")
 local View = {}
 View.__index = View
 
@@ -16,6 +17,10 @@ local function glyphs()
 end
 
 function View.open(p)
+	local version = native.read(p.root .. "/version.txt"):match("^%s*(%d+%.%d+%.%d+)%s*$")
+	if not version then
+		error("Expected MAJOR.MINOR.PATCH in version.txt")
+	end
 	hg.InputInit()
 	hg.WindowSystemInit()
 	local self = setmetatable({x = 1280, y = 720, frame = 0, target = 0}, View)
@@ -59,6 +64,9 @@ function View.open(p)
 
 	self.large = hg.LoadFontFromAssets("fonts/ROBOTO-THIN.TTF", 86)
 	self.small = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 24, 1024, 1, glyphs())
+	self.version = "v" .. version
+	self.version_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 16, 256, 1, "v0123456789.")
+	print("Owl Arcade " .. self.version)
 	self.program = hg.LoadProgramFromAssets("core/shader/font")
 	self.white = {hg.MakeUniformSetValue("u_color", hg.Vec4(1, 1, 1, 1))}
 	self.shadow = {hg.MakeUniformSetValue("u_color", hg.Vec4(0, 0, 0, 0.55))}
@@ -130,6 +138,7 @@ function View:draw(machine, selection, message, seconds, snap)
 		if message then
 			self:text(id, self.small, message, 0.5, 0.10, hg.DTHA_Center)
 		end
+		self:text(id, self.version_font, self.version, 1 - 16 / self.x, 1 - 18 / self.y, hg.DTHA_Right)
 	end
 	self.frame = hg.Frame()
 	hg.UpdateWindow(self.win)

@@ -185,7 +185,7 @@ int get_url(lua_State *L) {
 	std::wstring path(u.lpszUrlPath, u.dwUrlPathLength);
 	if (u.dwExtraInfoLength)
 		path.append(u.lpszExtraInfo, u.dwExtraInfoLength);
-	Http session(WinHttpOpen(L"OwlArcade/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, 0), WinHttpCloseHandle);
+	Http session(WinHttpOpen(L"OwlArcade/" OWL_VERSION, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, 0), WinHttpCloseHandle);
 	win_check(session != nullptr, "WinHttpOpen");
 	WinHttpSetTimeouts(session.get(), 10000, 10000, 15000, 30000);
 	Http conn(WinHttpConnect(session.get(), host.c_str(), u.nPort, 0), WinHttpCloseHandle);
