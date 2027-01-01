@@ -37,6 +37,8 @@ fullscreen = true
 
 `true` uses a borderless window covering the primary monitor at its current desktop resolution. `false` opens a standard 1280 × 720 window. Existing settings and additional INI sections are preserved.
 
+The carousel keeps a 30° vertical field of view, 14° pitch and −29° yaw throughout navigation. Set the shared camera in `project/resources/background.scn`. Adjust `right`, `up` and `distance` in `project/view.lua` to frame each assembly in camera-local metres. Machines slide parallel to the image plane over 0.8 seconds.
+
 ## Build from source
 
 Use CMake 3.21+, Visual Studio with x64 C++ tools, a Windows SDK and the HARFANG 4.0.0 workspace. The default `HARFANG_ROOT` is `C:\works\dev\harfang`. No Python installation is required.
@@ -146,7 +148,7 @@ All scene materials and both material files use `core/shader/openpbr.hps` from H
 
 The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughness. It fades from 0.30 under the machines to 0.90 behind them. Adjust this map to tune floor reflections independently of the shared shader.
 
-`background.scn` sets the spotlight shadow range to 0.70–4.50 m for depth precision. The moving machines and lit floor span 0.88–4.26 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
+`background.scn` sets the spotlight shadow range to 0.42–4.50 m. The moving machines and lit floor span 0.46–4.26 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
 
 In `background.scn`, distance fog blends the far cyclorama into the background from 2.6 to 4.6 scene units along the camera axis. The scene stores the fog color as linear RGB bytes (5, 8, 18) before tone mapping and gamma correction.
 

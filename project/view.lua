@@ -39,21 +39,28 @@ local function tint(r, g, b, a)
 	return {hg.MakeUniformSetValue("u_color", hg.Vec4(r, g, b, a))}
 end
 
--- Frame the upright cabinet, wide A500 keyboard and taller televisions.
+-- Camera-local offsets in metres, measured from each assembly's origin.
+-- The lens and orientation are shared by all machines in background.scn.
 local machine_views = {
-	arcade = {fov = 30, pitch = 5.5, yaw = -30.5},
-	atari_800_xl = {fov = 25.5, pitch = 14.8, yaw = -28.8},
-	commodore_amiga_500 = {fov = 30.5, pitch = 17, yaw = -34.5, spot_yaw = 7},
-	commodore_amiga_cd32 = {fov = 23.8, pitch = 15, yaw = -28.8, spot_yaw = 3},
-	nec_pcfx = {fov = 38, pitch = 7.5, yaw = -22},
-	nintendo_nes = {fov = 27.5, pitch = 16, yaw = -30, spot_yaw = 5},
-	sega_dreamcast = {fov = 22, pitch = 15, yaw = -28.6},
-	sega_master_system = {fov = 29.5, pitch = 16, yaw = -30, spot_yaw = 5},
-	sega_megadrive = {fov = 25.8, pitch = 16, yaw = -29.8, spot_yaw = 4},
-	sharp_x68000 = {fov = 25.5, pitch = 14.1, yaw = -28.3, spot_yaw = 6},
-	sinclair_zx_spectrum_128k = {fov = 24, pitch = 15, yaw = -29.2},
-	nintendo_snes = {fov = 34, pitch = 8.5, yaw = -22}
+	amstrad_cpc_464 = {right = -0.06, up = 0.02, distance = 1.68},
+	apple_2_e = {right = 0.06, up = 0.12, distance = 1.72},
+	arcade = {right = -0.06, up = 0.23, distance = 2.09},
+	atari_800_xl = {right = -0.06, up = 0.05, distance = 1.45},
+	atari_vcs_2600 = {right = -0.05, up = 0.12, distance = 1.50},
+	commodore_64 = {right = 0.02, up = 0.09, distance = 1.35},
+	commodore_amiga_500 = {right = -0.21, up = 0, distance = 1.62, spot_yaw = 7},
+	commodore_amiga_cd32 = {right = -0.05, up = 0.06, distance = 1.45, spot_yaw = 3},
+	nec_pcfx = {right = 0.23, up = 0.28, distance = 2.52},
+	nintendo_nes = {right = -0.05, up = 0.04, distance = 1.50, spot_yaw = 5},
+	sega_dreamcast = {right = -0.02, up = 0.07, distance = 1.35},
+	sega_master_system = {right = -0.09, up = 0.05, distance = 1.59, spot_yaw = 5},
+	sega_megadrive = {right = -0.12, up = 0.03, distance = 1.52, spot_yaw = 4},
+	sharp_x68000 = {right = -0.05, up = 0.09, distance = 1.53, spot_yaw = 6},
+	sinclair_zx_spectrum_128k = {right = -0.05, up = 0.07, distance = 1.45},
+	nintendo_snes = {right = 0.09, up = 0.15, distance = 2.35},
+	tandy_trs_80 = {right = -0.06, up = 0.05, distance = 1.40}
 }
+local travel_duration, slide_distance = 0.80, 2.8
 
 local function glyphs()
 	local chars = {}
@@ -94,7 +101,7 @@ function View.open(p)
 	end
 	local _, w, h = hg.RenderResetToWindow(win, 0, 0, flags)
 	print(("Display %s %dx%d (%s)"):format(mode, w, h, p.settings))
-	local self = setmetatable({win = win, x = w, y = h, frame = 0, target = 0}, View)
+	local self = setmetatable({win = win, x = w, y = h, frame = 0}, View)
 	local scale = math.min(w / 1280, h / 720, 3)
 	self.ui_scale = scale
 	hg.AddAssetsFolder(p.assets)
@@ -135,24 +142,19 @@ function View.open(p)
 	if not camera:IsValid() or not light:IsValid() then
 		error("background.scn requires Camera and Light")
 	end
-	self.rig = self.scene:CreateNode()
-	self.rig:SetTransform(self.scene:CreateTransform())
-	camera:GetTransform():SetParent(self.rig)
-	camera:GetTransform():SetPos(camera:GetTransform():GetPos() + hg.Vec3(0, 0.06, 0))
-	self.spot = light:GetTransform()
-	self.spot:SetParent(self.rig)
-	self.default_spot_rot = self.spot:GetRot()
-	camera:GetCamera():SetFov(hg.Deg(28))
 	self.scene:SetCurrentCamera(camera)
 	self.camera = camera
-	self.default_rot = camera:GetTransform():GetRot()
-	self.fov = 28
+	self.camera_axes = hg.RotationMat3(camera:GetTransform():GetRot())
+	self.default_position = camera:GetTransform():GetPos()
+	self.spot = light:GetTransform()
+	self.default_spot_rot = self.spot:GetRot()
 	self:loading(0.45)
 
 	local config = hg.ForwardPipelineAAAConfig()
 	self.aaa = hg.CreateForwardPipelineAAAFromAssets("core", config, hg.BR_Equal, hg.BR_Equal)
 	config.sample_count = 1
 	config.temporal_aa_weight = 0.01
+	config.motion_blur = 0.30
 	config.bloom_threshold = 0.55
 	config.bloom_bias = 0.25
 	config.bloom_intensity = 0.7
@@ -213,30 +215,49 @@ function View:attach_screen(node, name)
 	return true
 end
 
+local function remove_machine(scene, node)
+	if node then
+		scene:DestroyNode(node)
+		scene:GarbageCollect()
+	end
+end
+
 function View:select(machine, direction)
 	self.menu_age, self.row_shift, self.direction = 0, 0, direction
-	if self.previous then
-		self.scene:DestroyNode(self.previous)
-		self.scene:GarbageCollect()
+	-- On reversal, bring the outgoing assembly back from its current position.
+	-- On another quick step, keep the more visible of the two assemblies.
+	if self.previous and self.previous_scene == machine.scene then
+		self.current, self.previous = self.previous, self.current
+		self.previous_scene = self.current_scene
+	else
+		local discard = self.previous
+		if self.previous and self.travel < travel_duration / 2 then
+			discard = self.current
+		else
+			self.previous, self.previous_scene = self.current, self.current_scene
+		end
+		remove_machine(self.scene, discard)
+		self.current = nil
 	end
-	self.previous = self.current
-	self.current = nil
+	self.current_scene = machine.scene
 
-	-- Recenter the outgoing model and camera together to avoid drift around the carousel.
-	local pos = self.rig:GetTransform():GetPos()
-	self.rig:GetTransform():SetPos(pos - hg.Vec3(self.target, 0, 0))
-	if self.previous then
-		self.previous:GetTransform():SetPos(hg.Vec3(0, 0, 0))
-	end
-	self.target = direction * 3
+	-- Slide parallel to the image plane so lateral motion never changes depth.
+	self.slide = hg.GetX(self.camera_axes) * (direction * slide_distance)
+	self.current_start = self.current and self.current:GetTransform():GetPos() or self.slide
+	self.previous_start = self.previous and self.previous:GetTransform():GetPos()
+	self.travel = direction == 0 and travel_duration or 0
+	self.camera_start = self.camera:GetTransform():GetPos()
 	local framing = machine_views[machine.scene]
-	self.target_rot = framing and hg.Vec3(hg.Deg(framing.pitch), hg.Deg(framing.yaw), 0) or self.default_rot
-	self.target_fov = framing and framing.fov or 28
+	local destination = framing and self.camera_axes * hg.Vec3(framing.right, framing.up, -framing.distance)
+		or self.default_position
+	self.camera_offset = destination - self.camera_start
+	self.moving_closer = hg.Dot(self.camera_offset, hg.GetZ(self.camera_axes)) > 0
 	-- Keep the foreground controls in the spotlight without widening the cone.
+	self.spot_start = self.spot:GetRot()
 	self.target_spot_rot = self.default_spot_rot + hg.Vec3(0, hg.Deg(framing and framing.spot_yaw or 0), 0)
-	if machine.scene then
+	if machine.scene and not self.current then
 		local path = "machines/" .. machine.scene .. ".scn"
-		local node, ok = hg.CreateInstanceFromAssets(self.scene, hg.TranslationMat4(hg.Vec3(self.target, 0, 0)),
+		local node, ok = hg.CreateInstanceFromAssets(self.scene, hg.TranslationMat4(self.slide),
 			path, self.res, hg.GetForwardPipelineInfo())
 		if ok then
 			self.current = node
@@ -409,19 +430,32 @@ function View:black()
 	hg.UpdateWindow(self.win)
 end
 
+function View:move_carousel(seconds)
+	if not self.travel then return true end
+	self.travel = math.min(self.travel + seconds, travel_duration)
+	local t = ease(self.travel / travel_duration)
+	local leaving, arriving = t * t, (1 - t) * (1 - t)
+	-- Bring the next machine into view before the old one leaves the frame.
+	if self.previous then
+		self.previous:GetTransform():SetPos(self.previous_start * (1 - leaving) - self.slide * leaving)
+	end
+	if self.current then
+		self.current:GetTransform():SetPos(self.current_start * arriving)
+	end
+	-- Keep the camera farther back while a tall cabinet crosses the frame.
+	local dolly = self.moving_closer and leaving or 1 - arriving
+	self.camera:GetTransform():SetPos(self.camera_start + self.camera_offset * dolly)
+	self.spot:SetRot(self.spot_start + (self.target_spot_rot - self.spot_start) * t)
+	if self.travel < travel_duration then return false end
+	remove_machine(self.scene, self.previous)
+	self.previous, self.previous_scene, self.travel = nil, nil, nil
+	return true
+end
+
 function View:draw(machine, selection, message, seconds, blackout)
 	local reset
 	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
-	local transform = self.rig:GetTransform()
-	local delta = self.target - transform:GetPos().x
-	local remaining = math.exp(-4 * seconds)
-	local x = self.target - delta * remaining
-	transform:SetPos(hg.Vec3(x, 0, 0))
-	local camera = self.camera:GetTransform()
-	camera:SetRot(self.target_rot + (camera:GetRot() - self.target_rot) * remaining)
-	self.spot:SetRot(self.target_spot_rot + (self.spot:GetRot() - self.target_spot_rot) * remaining)
-	self.fov = self.target_fov + (self.fov - self.target_fov) * remaining
-	self.camera:GetCamera():SetFov(hg.Deg(self.fov))
+	local ready = self:move_carousel(seconds)
 	self.scene:Update(hg.time_from_sec_f(seconds))
 
 	if self.x > 0 and self.y > 0 then
@@ -445,7 +479,7 @@ function View:draw(machine, selection, message, seconds, blackout)
 	end
 	self.frame = hg.Frame()
 	hg.UpdateWindow(self.win)
-	return math.abs(self.target - x) < 0.15
+	return ready
 end
 
 function View:close()

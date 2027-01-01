@@ -76,7 +76,7 @@ test("Spotlight shadow range covers the carousel and the lit floor", function()
 	local light = scene.lights[1]
 	assert(light.type == "spot" and light.shadow_type == "map")
 	-- Depth along the spotlight axis during a full carousel sweep, in metres.
-	assert(light.shadow_near >= 0.5 and light.shadow_near < 0.88)
+	assert(light.shadow_near >= 0.4 and light.shadow_near < 0.46)
 	assert(light.shadow_far > 4.26 and light.shadow_far <= 5)
 end)
 

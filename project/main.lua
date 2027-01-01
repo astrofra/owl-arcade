@@ -85,6 +85,11 @@ local function run(view, machines, options)
 	local current, selection, held, delay = 1, 1, 0, 0
 	local message, ready
 	local keyboard = view.keyboard
+	local rotation, fov
+	if options.smoke then
+		rotation = view.camera:GetTransform():GetRot()
+		fov = view.camera:GetCamera():GetFov()
+	end
 	local function select_machine(step)
 		current = catalog.wrap(current + step, #machines)
 		selection, held, ready = 1, 0, false
@@ -159,6 +164,10 @@ local function run(view, machines, options)
 		delay = delay - dt
 		local status = delay > 0 and message
 		ready = view:draw(machine, selection, status, dt)
+		if options.smoke then
+			assert(hg.Dist(view.camera:GetTransform():GetRot(), rotation) < 1e-6
+				and view.camera:GetCamera():GetFov() == fov, "Camera angle or lens changed on " .. machine.name)
+		end
 		tick = tick + 1
 		if options.smoke and tick >= #machines * smoke_frames + 3 then
 			view:draw_library(LibraryMenu.new(p, true), dt)

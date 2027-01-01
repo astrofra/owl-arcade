@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Lock the camera angle and field of view across all 17 machines. Move the camera to frame each model.
+- Slide machines parallel to the screen, reduce motion blur and extend the spotlight shadow range to cover the new path.
+
 ## 1.1.0 — 2027-01-01
 
 ### Pouët library
