@@ -6,7 +6,12 @@ $ErrorActionPreference = 'Stop'
 if (!$HarfangRoot) { $HarfangRoot = 'C:\works\dev\harfang' }
 $root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
 $work = "$root\build\a500"
-$out = "$root\project\resources\props\a500_cpu"
+$out = "$work\prop"
+$destination = "$root\project\resources\props\a500_cpu"
+$runtime = "$HarfangRoot\install\lua_bullet\hg_lua"
+$baker = "$HarfangRoot\install\geo_ao\geo_ao.exe"
+if (!(Test-Path -LiteralPath $baker)) { throw "Missing $baker" }
+if (!(Test-Path -LiteralPath "$root\build\native\Release\owl_native.dll")) { throw 'Run 0-build_native.bat first.' }
 $shader = 'core/shader/openpbr.hps'
 New-Item -ItemType Directory -Force -Path $work, $out | Out-Null
 # The FBX SDK expands embedded textures next to its input.
@@ -49,7 +54,7 @@ foreach ($obj in $scene.objects) {
     if ($file -like 'Amiga_up_*.geo') {
         Push-Location $out
         try {
-            & "$HarfangRoot\install\lua_bullet\hg_lua\lua.exe" "$PSScriptRoot\clean-cover.lua" $file
+            & "$runtime\lua.exe" "$PSScriptRoot\clean-cover.lua" $file
             if ($LASTEXITCODE) { throw 'Cover mesh cleanup failed.' }
         } finally {
             Pop-Location
@@ -95,6 +100,7 @@ foreach ($obj in $scene.objects) {
             }
         }
         $mat.program = $shader
+        $maps += New-Map uAmbientMap 6 a500_ao
         $mat.textures = $maps
         $mat['values'] = @(
             [ordered]@{name='uOpenPBRBaseColor'; type='vec4'; value=$base}
@@ -106,4 +112,26 @@ foreach ($obj in $scene.objects) {
     }
 }
 Write-AssetJson "$out\a500_cpu.scn" $scene
-Write-Host "Imported $($scene.objects.Count) Amiga 500 meshes into $out"
+
+# Bake the static assembly once, then return UV1 to each original local mesh.
+$previousPath = $env:LUA_CPATH
+try {
+    $env:LUA_CPATH = "$runtime\?.dll;$root\build\native\Release\?.dll"
+    & "$runtime\lua.exe" "$PSScriptRoot\bake-ao.lua" merge $out "$work\assembly.geo"
+    if ($LASTEXITCODE) { throw 'Cannot assemble A500 geometry for baking.' }
+    & $baker "$work\assembly.geo" --output "$work\baked.geo" --texture "$out\a500_ao.png" --size 2048 --distance 18 --samples 96 --padding 4
+    if ($LASTEXITCODE) { throw 'A500 ambient occlusion bake failed.' }
+    & "$runtime\lua.exe" "$PSScriptRoot\bake-ao.lua" split $out "$work\baked.geo"
+    if ($LASTEXITCODE) { throw 'Cannot distribute A500 ambient occlusion UVs.' }
+} finally {
+    $env:LUA_CPATH = $previousPath
+}
+# Keep unchanged assets intact when the editor or another process has them open.
+New-Item -ItemType Directory -Force -Path $destination | Out-Null
+foreach ($file in Get-ChildItem -File -Path "$out\*.geo","$out\*.png","$out\*.png.meta","$out\a500_cpu.scn") {
+    $target = Join-Path $destination $file.Name
+    if ((Test-Path -LiteralPath $target) -and
+        (Get-FileHash -LiteralPath $file.FullName).Hash -eq (Get-FileHash -LiteralPath $target).Hash) { continue }
+    Copy-Item -LiteralPath $file.FullName -Destination $target
+}
+Write-Host "Imported $($scene.objects.Count) Amiga 500 meshes into $destination"

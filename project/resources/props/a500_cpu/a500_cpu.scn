@@ -380,6 +380,11 @@
               "name": "uNormalMap",
               "stage": 2,
               "path": "props/a500_cpu/case_normal.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -462,6 +467,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -596,7 +606,13 @@
           "write_g": true,
           "write_r": true,
           "write_z": true,
-          "textures": []
+          "textures": [
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
+            }
+          ]
         }
       ],
       "name": "props/a500_cpu/Matt_1_46.geo"
@@ -672,7 +688,13 @@
           "write_g": true,
           "write_r": true,
           "write_z": true,
-          "textures": []
+          "textures": [
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
+            }
+          ]
         }
       ],
       "name": "props/a500_cpu/Matt_2_47.geo"
@@ -701,6 +723,11 @@
               "name": "uOcclusionRoughnessMetalnessMap",
               "stage": 1,
               "path": "props/a500_cpu/case_orm.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -783,6 +810,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -865,6 +897,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_dark.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -947,6 +984,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_dark.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1029,6 +1071,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1111,6 +1158,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1193,6 +1245,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1275,6 +1332,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_dark.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1357,6 +1419,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_dark.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1439,6 +1506,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_dark.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1521,6 +1593,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1603,6 +1680,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1685,6 +1767,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_dark.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1767,6 +1854,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/keys_light.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -1901,7 +1993,13 @@
           "write_g": true,
           "write_r": true,
           "write_z": true,
-          "textures": []
+          "textures": [
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
+            }
+          ]
         }
       ],
       "name": "props/a500_cpu/caps_led_62.geo"
@@ -1925,6 +2023,11 @@
               "name": "uBaseOpacityMap",
               "stage": 0,
               "path": "props/a500_cpu/commodore_logo_white.png"
+            },
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
             }
           ],
           "values": [
@@ -2002,7 +2105,13 @@
           "face_culling": "cw",
           "flags": [],
           "program": "core/shader/openpbr.hps",
-          "textures": [],
+          "textures": [
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
+            }
+          ],
           "values": [
             {
               "name": "uOpenPBRBaseColor",
@@ -2078,7 +2187,13 @@
           "face_culling": "cw",
           "flags": [],
           "program": "core/shader/openpbr.hps",
-          "textures": [],
+          "textures": [
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
+            }
+          ],
           "values": [
             {
               "name": "uOpenPBRBaseColor",
@@ -2214,7 +2329,13 @@
           "write_g": true,
           "write_r": true,
           "write_z": true,
-          "textures": []
+          "textures": [
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
+            }
+          ]
         },
         {
           "blend_mode": "opaque",
@@ -2279,7 +2400,13 @@
           "write_g": true,
           "write_r": true,
           "write_z": true,
-          "textures": []
+          "textures": [
+            {
+              "name": "uAmbientMap",
+              "stage": 6,
+              "path": "props/a500_cpu/a500_ao.png"
+            }
+          ]
         }
       ],
       "name": "props/a500_cpu/Power_Drive_Lamp_66.geo"

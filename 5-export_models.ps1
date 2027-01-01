@@ -15,6 +15,7 @@ $resources = "$PSScriptRoot\project\resources"
 # HARFANG 4.0.0 exports the texture slots but looks for the old PBR uniform names.
 function Set-MaterialFactors($gltf, $scene) {
     $objects = @{}
+    $ambientMaps = @{}
     foreach ($instance in $scene.instances) {
         $prop = Get-Content -LiteralPath "$resources\$($instance.name)" -Raw | ConvertFrom-Json -AsHashtable
         foreach ($node in $prop.nodes) {
@@ -46,6 +47,18 @@ function Set-MaterialFactors($gltf, $scene) {
             if (!$pbr.metallicRoughnessTexture) {
                 $pbr.metallicFactor = $u.uOpenPBRBase[2]
                 $pbr.roughnessFactor = $u.uOpenPBRSpecular[1]
+            }
+            # HARFANG 4.0.0 exports UV1 but only recognizes the old uOcclusionMap name.
+            foreach ($binding in $obj.materials[$slot].textures) {
+                if ($binding.name -ne 'uAmbientMap') { continue }
+                if ($null -eq $part.attributes.TEXCOORD_1) { throw "Missing AO coordinates on $($mesh.name)" }
+                $file = $binding.path
+                if (!$ambientMaps.ContainsKey($file)) {
+                    $ambientMaps[$file] = $gltf.textures.Count
+                    $gltf.textures += [ordered]@{source=$gltf.images.Count}
+                    $gltf.images += [ordered]@{name=($file -replace '\.png$',''); mimeType='image/png'}
+                }
+                $mat.occlusionTexture = [ordered]@{index=$ambientMaps[$file]; texCoord=1}
             }
             $emission = $u.uOpenPBREmission
             if ($emission[3] -gt 0) {

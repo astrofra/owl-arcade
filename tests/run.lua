@@ -25,7 +25,7 @@ test("OpenPBR program, uniforms and texture stages", function()
 	local resources = "project/resources/"
 	local program = "core/shader/openpbr.hps"
 	local uniforms = native.decode(native.read(resources .. program)).uniforms
-	local stages = {uBaseOpacityMap = 0, uOcclusionRoughnessMetalnessMap = 1, uNormalMap = 2, uSelfMap = 4}
+	local stages = {uBaseOpacityMap = 0, uOcclusionRoughnessMetalnessMap = 1, uNormalMap = 2, uSelfMap = 4, uAmbientMap = 6}
 	local checked = 0
 	local function validate(material, path)
 		assert(material.program == program, path)
@@ -76,11 +76,35 @@ test("Amiga 500 runtime and glTF include the complete computer", function()
 	local gltf = native.decode(native.read("works/models/commodore_amiga_500/machine.gltf"))
 	local meshes = {}
 	for _, mesh in ipairs(gltf.meshes) do
-		meshes[mesh.name] = true
+		meshes[mesh.name] = mesh
 	end
+	local atlas = "props/a500_cpu/a500_ao.png"
+	local profile = native.decode(native.read(resources .. atlas .. ".meta")).profiles.default
+	assert(profile.compression == "BC4" and profile.srgb == 0 and profile["generate-mips"])
 	assert(#computer.objects == 23)
 	for _, obj in ipairs(computer.objects) do
-		assert(hg.IsFile(resources .. obj.name) and meshes[obj.name], obj.name)
+		local mesh = meshes[obj.name]
+		assert(hg.IsFile(resources .. obj.name) and mesh, obj.name)
+		for _, material in ipairs(obj.materials) do
+			local ao
+			for _, texture in ipairs(material.textures) do
+				if texture.name == "uAmbientMap" then
+					ao = texture.path
+				end
+			end
+			assert(ao == atlas, obj.name)
+		end
+		for _, part in ipairs(mesh.primitives) do
+			local uv = gltf.accessors[part.attributes.TEXCOORD_1 + 1]
+			assert(uv.count == gltf.accessors[part.attributes.POSITION + 1].count, obj.name)
+			for i = 1, 2 do
+				assert(uv.min[i] >= 0 and uv.max[i] <= 1, obj.name)
+			end
+			local ao = gltf.materials[part.material + 1].occlusionTexture
+			assert(ao.texCoord == 1, obj.name)
+			local image = gltf.images[gltf.textures[ao.index + 1].source + 1]
+			assert(image.uri == "../../../project/resources/" .. atlas, obj.name)
+		end
 	end
 	local cover
 	for _, mat in ipairs(gltf.materials) do
