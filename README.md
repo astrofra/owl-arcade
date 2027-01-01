@@ -1,42 +1,71 @@
-# Owl Arcade :owl:
+# Owl Arcade
 
-Yet Another Retro Arcade/Emulator Front-End :floppy_disk: :computer: :joystick:
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse nine machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
 
-![Animated GIF of the Front-End main screen](img/hero-animation.gif)
+![Owl Arcade carousel](img/hero-animation.gif)
 
-## Features list `WIP` 
-* Nice 3D UI showing a virtual museum of old machines
-   * each machine screen/monitor shall display a video of a landmark game/demo
-* Launch each emulator from the main menu
-   * Windows emulators are installed locally
-* Parse automatically the rom/disk folders
-* Bootstrap from an arbitrary list of public domain ~games~ demos from pouet.net
-* Installs the emulators automatically
+## Install and run
 
-## Specifications
-* Runs on [Python3](https://www.python.org)
-* Built on top of [HARFANG 3D](https://www.harfang3d.com)
-* Rendering pipeline powered by [BGFX](https://github.com/bkaradzic/bgfx)
-* Supported operating systems
-   * MS Windows 10 x64
-   * Ubuntu x64 `WIP`
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32 and WinUAE for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no firmware, disks or downloaded productions.
 
-## Pouet content cache
+Start **Owl Arcade** from the Start menu. Left and Right change machines. Up and Down select a title. Space launches it. Close the emulator to resume. Escape exits.
 
-Fetch the current Pouet dump, select the top ranked Amstrad CPC and Amiga productions, download their archives, and build the local launch manifest:
+| Platform | Media under `roms\` | Required files under the installation's `bin\emulators\` |
+| --- | --- | --- |
+| Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |
+| Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
+| Arcade | `mame\` ZIP sets | Supply `mame\mame.exe` and its dependencies. Titles come from `mame.xml`. |
+
+Apple II and TRS-80 folders are indexed for browsing. The other models are display-only. Arcade has no 3D model.
+
+The installed library lives in `%LOCALAPPDATA%\Owl Arcade`. Development builds use the checkout. Set `OWL_ARCADE_HOME` to override the library root. Setup preserves user media and imported firmware on uninstall.
+
+## Build from source
+
+Use CMake 3.21+, Visual Studio with x64 C++ tools, a Windows SDK and the HARFANG 4.0.0 workspace. The default `HARFANG_ROOT` is `C:\works\dev\harfang`. No Python installation is required.
 
 ```bat
-python -m project.fetch_pouet_prods
+0-build_native.bat
+1-compile_resources.bat
+tests\run.bat
+2-start_app.bat --smoke
+2-start_app.bat
 ```
 
-Downloaded content is stored under `roms/<platform>/_pouet/`, while metadata is stored in `db/pouet-library.json`. Amstrad CPC ZIP archives are inspected for `.dsk` or `.cpr` media and prepared for launch when possible.
+- `native/` builds `owl_native.dll` against the Lua headers in `harfang3d/extern/lua/src` and `build/lua-cmake-bullet/extern/lua/Release/lua54.lib`. Use `-DLUA_LIB=...` to override the import library.
+- WinHTTP handles downloads. Win32 handles process creation and polling. The module uses HARFANG's nlohmann/json and Assimp's pugixml sources. The static x64 /MD dependencies are minizip-ng, zlib, bzip2, zstd and liblzma. Their default prefix is `build/sfm/installed/x64-windows-static-md-release` under `HARFANG_ROOT`. Override with `0-build_native.bat -DDEPS_ROOT=...`.
+- `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders all nine entries offline and exits.
+- `install/lua_bullet/hg_lua/` supplies the interpreter, launcher and runtime DLLs. The installed launcher reads `data/launcher.json` and runs `data/main.lua`.
 
-## Getting involved
-This project is supposed to contain as much open source as possible.<br>
-License is GPLv3.
+## Build and test the installer
 
-## Credits
+Use PowerShell 7 and Inno Setup 6.3+ or 7. Set `ISCC` to the compiler path if discovery fails. The script accepts `-Compiler`, `-CrtDir`, `-HarfangRoot` and `-DepsRoot` overrides.
 
- - Concept/Code/Layout by [Astrofra](https://github.com/astrofra)
- - `Nec PC-FX` 3D model by [Mindtrust](https://sketchfab.com/mindrust)
- - `Amstrad CPC` 3D model by [ebanimations](https://sketchfab.com/ebanimations)
+```powershell
+pwsh -NoProfile -File .\4-build_installer.ps1
+pwsh -NoProfile -File .\tests\install.ps1
+pwsh -NoProfile -File .\tests\install.ps1 -ImportFirmware
+```
+
+The build compiles the module and assets, runs offline tests and renders the museum before generating `dist\OwlArcade-Setup-x64.exe`. The two installer checks use a clean Windows account, install under `build\`, run the packaged app without SDK paths and verify uninstall. The import test uses synthetic files. Silent setup accepts `/FIRMWAREDIR="C:\path\to\bin\emulators"`.
+
+## Pouët cache
+
+On startup a background Lua process fills incomplete CPC and Amiga libraries up to 50 titles each. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to skip automatic downloads. Refresh explicitly with the following commands.
+
+```bat
+3-fetch_pouet.bat --platform amiga --platform amstrad_cpc --limit 50
+3-fetch_pouet.bat --dump C:\dumps\prods.json.gz --metadata-only --limit 10
+```
+
+The importer accepts JSON, gzip and XZ. It replaces the selected platform lists in `db/pouet-library.json`, including in metadata-only mode. Archives and prepared media live under `roms/<platform>/_pouet/`. Errors are logged to `last-error.log` in the library root.
+
+## OpenPBR migration
+
+All 167 scene materials and both material files use `core/shader/openpbr.hps` from HARFANG 4.0.0. Base color and opacity map to `uOpenPBRBaseColor`. ORM maps keep stage 1. Scalar occlusion and metalness map to `uOpenPBRBase.wz`, roughness to `uOpenPBRSpecular.y`. Normal maps stay at stage 2. Emissive maps use stage 4 with white emission at 100 cd/m² to retain the original gain.
+
+## Credits and license
+
+GPLv3. Concept, code and layout by [Astrofra](https://github.com/astrofra). NEC PC-FX by [Mindtrust](https://sketchfab.com/mindrust). Amstrad CPC by [ebanimations](https://sketchfab.com/ebanimations).
+
+Additional models by Georg Klein, Darren.Hogan, Dekogon, kotkozyrkov, pbr3d, Gamereadyassets, cggoor, Shrednector, Tornado Studio, Attilad and abramsdesign. Sounds by DWOBoyle, neezen, schluppipuppie and Speedenza.

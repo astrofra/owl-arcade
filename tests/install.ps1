@@ -1,0 +1,68 @@
+# Run in a separate PowerShell process after building the installer.
+param([switch]$ImportFirmware)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$setup = "$root\dist\OwlArcade-Setup-x64.exe"
+$key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B191B12-E9C7-41A6-8663-14017F5344B5}_is1'
+if (Test-Path -LiteralPath $key) { throw 'Use a clean test account. Owl Arcade is already installed.' }
+
+$work = New-Item -ItemType Directory -Path "$root\build\install-$([guid]::NewGuid())"
+$app = "$work\Owl Arcade"
+$env:OWL_ARCADE_HOME = "$work\User Library"
+$env:OWL_ARCADE_SMOKE = '1'
+$env:HARFANG_ROOT = $null
+$env:LUA_CPATH = $null
+$env:LUA_PATH = $null
+
+function Invoke-TestProcess([string]$File, [string]$Directory, [string]$Arguments = '') {
+    $options = @{FilePath=$File; WorkingDirectory=$Directory; PassThru=$true; WindowStyle='Hidden'}
+    if ($Arguments) { $options.ArgumentList = $Arguments }
+    $process = Start-Process @options
+    if (!$process.WaitForExit(120000)) { throw "Timeout running $File" }
+    if ($process.ExitCode -ne 0) { throw "$File exited with $($process.ExitCode)" }
+}
+
+Write-Host "Testing $setup in $work"
+$flags = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+$extra = ''
+if ($ImportFirmware) {
+    $src = "$work\Mock emulators"
+    foreach ($folder in 'caprice\rom','winuae\roms') {
+        New-Item -ItemType Directory -Force "$src\$folder" | Out-Null
+    }
+    Set-Content -LiteralPath "$src\caprice\rom\cpc6128.rom" -Value 'fixture'
+    Set-Content -LiteralPath "$src\winuae\roms\firmware.file" -Value 'fixture'
+    $extra = "/FIRMWAREDIR=""$src"""
+}
+Invoke-TestProcess $setup $root "$flags /NOICONS /DIR=""$app"" /LOG=""$work\install.log"" $extra"
+try {
+    foreach ($path in 'OwlArcade.exe','owl_native.dll','data\assets_compiled\background.scn',
+        'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
+        if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
+    }
+    $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
+        Where-Object { $_.Name -match '\.py[cw]?$|\.rom$|\.cpr$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
+    if ($ImportFirmware) {
+        if ($unwanted.Count -ne 2) { throw "Unexpected imported files. $unwanted" }
+        foreach ($file in $unwanted) {
+            if ((Get-Content -LiteralPath $file.FullName) -ne 'fixture') { throw "Unexpected file. $file" }
+        }
+    } elseif ($unwanted) { throw "Unexpected payload. $unwanted" }
+    Invoke-TestProcess "$app\OwlArcade.exe" $app
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
+    Set-Content -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf" -Value 'test'
+    & "$app\lua.exe" "$app\data\main.lua" --smoke *> "$work\runtime.log"
+    if ($LASTEXITCODE -or !(Select-String -Path "$work\runtime.log" -Pattern 'Smoke OK')) {
+        throw "Installed runtime failed. See $work\runtime.log"
+    }
+} finally {
+    Invoke-TestProcess "$app\unins000.exe" $root "$flags /LOG=""$work\uninstall.log"""
+}
+if ((Test-Path -LiteralPath "$app\OwlArcade.exe") -or !(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf")) {
+    throw 'Uninstall failed or removed user files.'
+}
+if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\winuae\roms\firmware.file")) {
+    throw 'Uninstall removed imported firmware.'
+}
+Write-Host 'Install, launcher, standalone Lua, uninstall and user data checks passed.'
