@@ -21,6 +21,14 @@ The [Sega Mega Drive II](sega_megadrive) adapts the original 3D model by [sisene
 
 ![Sega Mega Drive II in the HARFANG carousel](sega_megadrive/preview.jpg)
 
+## Super Nintendo
+
+Open [console.blend](nintendo_snes/console.blend) to edit the assembly. Move `SNES_Cartridge` along Blender Z to eject it. Its origin is at the base, 30 mm above the floor when seated. The folded flap, controller and three spare cartridges stay with `SNES`.
+
+Export both objects as GLB with +Y up, UVs, normals and no materials. Import into an empty folder with HARFANG's `gltf_importer` at scale 1. Copy `SNES.geo` as `SNES_42.geo` and `SNES_Cartridge.geo` under [the SNES prop](../../project/resources/props/snes). Keep the OpenPBR bindings in `snes.scn` and update its node transforms if placement changed. Run `pwsh -File .\5-export_models.ps1 -Machine nintendo_snes` to refresh [machine.gltf](nintendo_snes/machine.gltf).
+
+![Super Nintendo cartridge seated in the slot in HARFANG](nintendo_snes/preview.jpg)
+
 ## Atari, Sharp and Sinclair
 
 The three [credited models](../../README.md#credits-and-license) are display-only entries. Each `machine.gltf` comes from the compiled HARFANG assembly and uses the same PNGs as its OpenPBR materials.

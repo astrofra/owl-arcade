@@ -209,6 +209,29 @@ test("Mega Drive II assembly keeps one cartridge and two wired controllers", fun
 	assert(math.abs(bounds.max[2] - 0.059) < 0.001)
 end)
 
+test("SNES cartridge is seated and independently movable in HARFANG and glTF", function()
+	local prop = native.decode(native.read("project/resources/props/snes/snes.scn"))
+	local gltf = native.decode(native.read("works/models/nintendo_snes/machine.gltf"))
+	local exported = {}
+	for _, node in ipairs(gltf.nodes) do exported[node.name] = node end
+	local bounds = {}
+	for _, node in ipairs(prop.nodes) do
+		local object = prop.objects[node.components[3] + 1]
+		local pos = prop.transforms[node.components[1] + 1].pos
+		local part = exported[node.name]
+		local mesh = gltf.meshes[part.mesh + 1]
+		assert(mesh.name == object.name and hg.IsFile("project/resources/" .. object.name))
+		assert(math.abs(pos[1] - part.translation[1]) < 1e-6 and math.abs(pos[2] - part.translation[2]) < 1e-6)
+		assert(math.abs(pos[3] + part.translation[3]) < 1e-6)
+		local box = gltf.accessors[mesh.primitives[1].attributes.POSITION + 1]
+		bounds[node.name] = {bottom = pos[2] + box.min[2], top = pos[2] + box.max[2]}
+	end
+	local cart, shell = bounds.SNES_Cartridge, bounds.SNES
+	assert(exported.SNES_Cartridge.mesh ~= exported.SNES.mesh)
+	assert(shell.top < 0.075 and shell.top - cart.bottom > 0.04)
+	assert(cart.top - shell.top > 0.045 and cart.top - shell.top < 0.05)
+end)
+
 test("credited glTF assemblies retain their runtime meshes, displays and attributions", function()
 	local displays = {
 		atari_800_xl = "tv_vintage",

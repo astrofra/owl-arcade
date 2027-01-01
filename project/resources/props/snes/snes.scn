@@ -37,11 +37,25 @@
 				4294967295,
 				0,
 				4294967295,
+				4294967295,
 				4294967295
 			],
 			"disabled": false,
 			"idx": 0,
 			"name": "SNES"
+		},
+		{
+			"components": [
+				1,
+				4294967295,
+				1,
+				4294967295,
+				4294967295,
+				4294967295
+			],
+			"disabled": false,
+			"idx": 1,
+			"name": "SNES_Cartridge"
 		}
 	],
 	"objects": [
@@ -141,6 +155,103 @@
 				}
 			],
 			"name": "props/snes/SNES_42.geo"
+		},
+		{
+			"bones": [],
+			"material_infos": [
+				{
+					"name": "M_SNES"
+				}
+			],
+			"materials": [
+				{
+					"blend_mode": "opaque",
+					"depth_test": "less",
+					"face_culling": "cw",
+					"flags": [],
+					"program": "core/shader/openpbr.hps",
+					"textures": [
+						{
+							"name": "uBaseOpacityMap",
+							"path": "props/snes/M_SNES_BaseColor.png",
+							"stage": 0
+						},
+						{
+							"name": "uNormalMap",
+							"path": "props/snes/M_SNES_Normal.png",
+							"stage": 2
+						},
+						{
+							"name": "uOcclusionRoughnessMetalnessMap",
+							"path": "props/snes/M_SNES_ORM.png",
+							"stage": 1
+						},
+						{
+							"name": "uSelfMap",
+							"path": "props/snes/M_SNES_Emissive.png",
+							"stage": 4
+						}
+					],
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0.0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.0,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								100
+							]
+						}
+					],
+					"write_a": true,
+					"write_b": true,
+					"write_g": true,
+					"write_r": true,
+					"write_z": true
+				}
+			],
+			"name": "props/snes/SNES_Cartridge.geo"
 		}
 	],
 	"scene_anims": [
@@ -162,14 +273,32 @@
 				0.0
 			],
 			"rot": [
-				90.0,
+				0.0,
 				0.0,
 				0.0
 			],
 			"scl": [
-				0.009999999776482582,
-				0.009999999776482582,
-				0.009999999776482582
+				1.0,
+				1.0,
+				1.0
+			]
+		},
+		{
+			"parent": null,
+			"pos": [
+				0.0,
+				0.03,
+				0.0261
+			],
+			"rot": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"scl": [
+				1.0,
+				1.0,
+				1.0
 			]
 		}
 	]

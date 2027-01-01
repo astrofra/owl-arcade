@@ -3,23 +3,23 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 16843,
+      "count": 15814,
       "max": [
-        28.762588500976562,
-        12.060665130615234,
-        18.113162994384766
+        0.28762587904930115,
+        0.0742919072508812,
+        0.46265411376953125
       ],
       "min": [
-        -10.155694961547852,
-        -46.26540756225586,
-        -0.035710811614990234
+        -0.10155694931745529,
+        -0.0003570707340259105,
+        -0.1206066682934761
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 16843,
+      "count": 15814,
       "max": [
         1.0,
         1.0,
@@ -35,7 +35,7 @@
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 16843,
+      "count": 15814,
       "max": [
         0.9981187582015991,
         0.9994999766349792
@@ -49,9 +49,9 @@
     {
       "bufferView": 3,
       "componentType": 5125,
-      "count": 53868,
+      "count": 51096,
       "max": [
-        16842
+        15813
       ],
       "min": [
         0
@@ -60,6 +60,64 @@
     },
     {
       "bufferView": 4,
+      "componentType": 5126,
+      "count": 1045,
+      "max": [
+        0.06834635883569717,
+        0.09070435911417007,
+        0.008771330118179321
+      ],
+      "min": [
+        -0.06834635138511658,
+        7.450580596923828E-09,
+        -0.008623531088232994
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 1045,
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 1045,
+      "max": [
+        0.9916956424713135,
+        0.9402014017105103
+      ],
+      "min": [
+        0.41315317153930664,
+        0.008619427680969238
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5125,
+      "count": 2772,
+      "max": [
+        1044
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
       "componentType": 5126,
       "count": 461,
       "max": [
@@ -75,7 +133,7 @@
       "type": "VEC3"
     },
     {
-      "bufferView": 5,
+      "bufferView": 9,
       "componentType": 5126,
       "count": 461,
       "max": [
@@ -91,7 +149,7 @@
       "type": "VEC3"
     },
     {
-      "bufferView": 6,
+      "bufferView": 10,
       "componentType": 5126,
       "count": 461,
       "max": [
@@ -105,7 +163,7 @@
       "type": "VEC2"
     },
     {
-      "bufferView": 7,
+      "bufferView": 11,
       "componentType": 5125,
       "count": 1284,
       "max": [
@@ -124,56 +182,80 @@
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 202116,
+      "byteLength": 189768,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 202116,
-      "byteOffset": 202116,
+      "byteLength": 189768,
+      "byteOffset": 189768,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 134744,
-      "byteOffset": 404232,
+      "byteLength": 126512,
+      "byteOffset": 379536,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 215472,
-      "byteOffset": 538976,
+      "byteLength": 204384,
+      "byteOffset": 506048,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 12540,
+      "byteOffset": 710432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 12540,
+      "byteOffset": 722972,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 8360,
+      "byteOffset": 735512,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11088,
+      "byteOffset": 743872,
       "target": 34963
     },
     {
       "buffer": 0,
       "byteLength": 5532,
-      "byteOffset": 754448,
+      "byteOffset": 754960,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 5532,
-      "byteOffset": 759980,
+      "byteOffset": 760492,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 3688,
-      "byteOffset": 765512,
+      "byteOffset": 766024,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 5136,
-      "byteOffset": 769200,
+      "byteOffset": 769712,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 774336,
+      "byteLength": 774848,
       "uri": "machine.bin"
     }
   ],
@@ -247,6 +329,37 @@
       ]
     },
     {
+      "emissiveTexture": {
+        "index": 3
+      },
+      "name": "M_SNES",
+      "normalTexture": {
+        "index": 2
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "emissiveFactor": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
       "name": "MT_MediumTV_01",
       "normalTexture": {
         "index": 6
@@ -287,7 +400,7 @@
       ]
     },
     {
-      "name": "props/tv_medium_size/SM_MediumTV_01_LOD0_41.geo",
+      "name": "props/snes/SNES_Cartridge.geo",
       "primitives": [
         {
           "attributes": {
@@ -300,6 +413,21 @@
           "mode": 4
         }
       ]
+    },
+    {
+      "name": "props/tv_medium_size/SM_MediumTV_01_LOD0_41.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 9,
+            "POSITION": 8,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2,
+          "mode": 4
+        }
+      ]
     }
   ],
   "nodes": [
@@ -307,15 +435,15 @@
       "mesh": 0,
       "name": "SNES",
       "rotation": [
-        -0.7071068286895752,
         0.0,
         0.0,
-        0.7071068286895752
+        0.0,
+        1.0
       ],
       "scale": [
-        0.009999999776482582,
-        0.009999999776482582,
-        0.009999999776482582
+        1.0,
+        1.0,
+        1.0
       ],
       "translation": [
         0.0,
@@ -324,8 +452,29 @@
       ]
     },
     {
+      "mesh": 1,
+      "name": "SNES_Cartridge",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.029999999329447746,
+        -0.026100000366568565
+      ]
+    },
+    {
       "children": [
-        0
+        0,
+        1
       ],
       "name": "snes",
       "rotation": [
@@ -346,7 +495,7 @@
       ]
     },
     {
-      "mesh": 1,
+      "mesh": 2,
       "name": "SM_MediumTV_01_LOD0",
       "rotation": [
         0.0,
@@ -367,7 +516,7 @@
     },
     {
       "children": [
-        2
+        3
       ],
       "name": "tv_medium_size",
       "rotation": [
@@ -391,8 +540,8 @@
   "scenes": [
     {
       "nodes": [
-        1,
-        3
+        2,
+        4
       ]
     }
   ],

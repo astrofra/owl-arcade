@@ -53,6 +53,7 @@ try {
         'data\assets_compiled\machines\sega_megadrive.scn','data\assets_compiled\props\sega_megadrive\sega_megadrive.scn',
         'data\assets_compiled\props\sega_megadrive\MD_Chassis.geo','data\assets_compiled\props\sega_megadrive\markings.png',
         'data\assets_compiled\screens\sega_megadrive\Screen.geo','data\assets_compiled\screens\sega_megadrive\boot.png',
+        'data\assets_compiled\props\snes\SNES_42.geo','data\assets_compiled\props\snes\SNES_Cartridge.geo',
         'licenses\amiga-memories.txt','data\assets_compiled\props\a500_cpu\a500_cpu.scn',
         'data\assets_compiled\props\a500_cpu\a500_ao.png',
         'data\assets_compiled\props\a500_cpu\amiga_case_grey-light.png','data\assets_compiled\props\a500_cpu\case_orm.png',
