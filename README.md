@@ -45,6 +45,8 @@ Run `pwsh -File .\5-export_models.ps1` with PowerShell 7.3+ and HARFANG's `insta
 
 The script compiles assets and exports each visible machine assembly from `project/resources/machines`. Each [model folder](works/models) uses the lowercase scene name with punctuation normalized to underscores. `machine.gltf` references `machine.bin` and the existing PNGs under `project/resources/props`. Keep that layout when moving files. The script restores OpenPBR material factors and writes intermediate files and logs to `build/models`. These editing assets stay outside the installer.
 
+The [screen overlays](works/models/README.md) are edited separately in Blender. Re-exporting the machines leaves `screen.blend` and `screen.glb` untouched.
+
 ## Build and test the installer
 
 For a release, update `version.txt` in the repository root using `MAJOR.MINOR.PATCH`, then record the changes in `CHANGELOG.md`. The app adds the `v` prefix when displaying the version.

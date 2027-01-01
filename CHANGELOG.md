@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Export the eight HARFANG machine scenes to glTF 2.0 for editing.
+- Add eight UV-mapped screen overlays and editable Blender files with alignment grids.
 - Fade the cyclorama from a satin floor to a matte backdrop to remove the horizontal band and retain subtle screen-space reflections.
 - Match distance fog to the blue backdrop behind the machines.
 
