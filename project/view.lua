@@ -111,6 +111,8 @@ function View.open(p)
 	self.triangle = self.splash.triangle
 	self.fade_shader = hg.LoadProgramFromAssets("core/shader/fade")
 	self.library_shader = hg.LoadProgramFromAssets("core/shader/library")
+	-- Lighter blue at the hue of the carousel backdrop (#293956).
+	self.settings_accent = tint(138 / 255, 179 / 255, 1, 1)
 	self.muted = tint(0.64, 0.73, 0.81, 1)
 	self.heading = hg.LoadFontFromAssets("fonts/ROBOTO-LIGHT.TTF", 54 * scale, 1024, 1, "Pouët library")
 	self.hint = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 18 * scale, 1024, 1, glyphs())
@@ -342,7 +344,9 @@ function View:draw_library(menu, dt)
 		menu.highlight = target + ((menu.highlight or target) - target) * math.exp(-30 * dt)
 		local s = menu.status
 		local progress = s and s.total and s.done / s.total or -1
+		local accent = self.settings_accent
 		hg.DrawTriangles(id, self.triangle, self.library_shader, {
+			accent[1],
 			hg.MakeUniformSetValue("u_library", hg.Vec4(w, h, menu.highlight, busy and 1 or 0)),
 			hg.MakeUniformSetValue("u_progress", hg.Vec4(progress, menu.elapsed, width, 16))
 		}, {}, self.state)
@@ -354,10 +358,10 @@ function View:draw_library(menu, dt)
 				align or hg.DTHA_Left, hg.DTVA_Center, color or self.white, {}, self.state)
 		end
 		local right = hg.DTHA_Right
-		text(self.hint, "OWL ARCADE     /     SETTINGS", -width, -276, self.mint)
+		text(self.hint, "OWL ARCADE     /     SETTINGS", -width, -276, accent)
 		text(self.heading, "Pouët library", -width - 2, -222)
 		if busy then
-			text(self.small, menu.cancelling and "Cancelling..." or s.phase, -width, -92, self.mint)
+			text(self.small, menu.cancelling and "Cancelling..." or s.phase, -width, -92, accent)
 			text(self.small, short_text(s.title, 44), -width, -37)
 			if s.total then
 				text(self.small, ("%d / %d"):format(s.done, s.total), width, -92, self.white, right)
@@ -366,15 +370,15 @@ function View:draw_library(menu, dt)
 					width, 62, self.muted, right)
 			end
 			text(self.hint, "Completed downloads are saved automatically.", -width, 183, self.muted)
-			text(self.hint, "Esc   Cancel", -width, 255, self.mint)
+			text(self.hint, "Esc   Cancel", -width, 255, accent)
 		else
 			for i, row in ipairs(menu:rows()) do
 				local y = first + (i - 1) * spacing
 				local selected = i == menu.row
 				local value = row[2]
 				if selected and i >= 2 and i <= 4 then value = "<    " .. value .. "    >" end
-				text(self.small, row[1], -width + 20, y, selected and self.mint or self.white)
-				text(self.small, value, width - 20, y, selected and self.mint or self.muted, right)
+				text(self.small, row[1], -width + 20, y, selected and accent or self.white)
+				text(self.small, value, width - 20, y, selected and accent or self.muted, right)
 			end
 			local hints = {
 				"Fetch the latest production database from data.pouet.net.",
@@ -384,7 +388,7 @@ function View:draw_library(menu, dt)
 				"Hold Left or Right to change the number faster.",
 				"Reuse saved files. The first run fetches the dump if needed."
 			}
-			text(self.hint, menu.message or hints[menu.row], -width, 183, menu.message and self.mint or self.muted)
+			text(self.hint, menu.message or hints[menu.row], -width, 183, menu.message and accent or self.muted)
 			text(self.hint, "Up / Down    Select         Left / Right    Change         Enter    Confirm", -width, 255)
 			text(self.hint, "Esc    Back", width, 255, self.muted, right)
 		end
