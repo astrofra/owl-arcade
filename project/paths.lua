@@ -18,6 +18,7 @@ function M.new(project, home)
 	home = M.absolute(home or native.env("OWL_ARCADE_HOME") or default_home)
 	return {
 		project = project, root = root, home = home, installed = installed,
+		settings = home .. "/owl-arcade.ini",
 		assets = project .. "/assets_compiled", xml = project .. "/mame.xml",
 		roms = home .. "/roms/", emulators = (installed and root or home) .. "/bin/emulators/",
 		cache = home .. "/_temp/", manifest = home .. "/db/pouet-library.json"

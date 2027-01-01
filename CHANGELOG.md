@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Show an animated owl and loading bar, then fade into the first machine. Space and arrow keys skip the intro.
+- Default to a borderless window at the primary monitor's desktop resolution. Set `fullscreen = false` under `[display]` in `owl-arcade.ini` to use a 1280 × 720 window.
+- Scale menu and logo text to the display resolution.
+- Show an animated owl and loading bar, hold the logo for three seconds after loading, then fade into the first machine. Space and arrow keys skip the intro.
 - Animate machine names and title lists, highlight the selection and scroll smoothly across list boundaries.
 - Export the eight HARFANG machine scenes to glTF 2.0 for editing.
 - Add eight UV-mapped screen overlays and editable Blender files with alignment grids.

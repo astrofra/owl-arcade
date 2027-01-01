@@ -1,11 +1,38 @@
 local hg = require("harfang")
 local catalog = require("catalog")
 local native = require("owl_native")
+local settings = require("settings")
 local Splash = require("splash")
 local View = {}
 View.__index = View
 
-local flags = hg.RF_VSync | hg.RF_MSAA4X | hg.RF_MaxAnisotropy
+local flags = hg.RF_VSync | hg.RF_MSAA4X | hg.RF_MaxAnisotropy | hg.RF_FlipAfterRender | hg.RF_FlushAfterRender
+
+local function new_window(w, h, mode, position)
+	local win = hg.NewWindow(w, h, 32, mode)
+	if win then
+		hg.SetWindowTitle(win, "OWL ARCADE")
+		if position then
+			hg.SetWindowPos(win, position)
+		end
+		-- GLFW can apply the monitor's DPI scale when creating a window.
+		hg.SetWindowClientSize(win, w, h)
+	end
+	return win
+end
+
+local function desktop_window()
+	local monitors = hg.GetMonitors()
+	for i = 1, #monitors do
+		if hg.IsPrimaryMonitor(monitors[i]) then
+			local rect = hg.GetMonitorRect(monitors[i])
+			local w, h = hg.GetWidth(rect), hg.GetHeight(rect)
+			if w > 0 and h > 0 then
+				return new_window(w, h, hg.WV_Undecorated, hg.iVec2(rect.sx, rect.sy))
+			end
+		end
+	end
+end
 
 local function tint(r, g, b, a)
 	return {hg.MakeUniformSetValue("u_color", hg.Vec4(r, g, b, a))}
@@ -32,10 +59,33 @@ function View.open(p)
 	if not version then
 		error("Expected MAJOR.MINOR.PATCH in version.txt")
 	end
+	local display = settings.load(p).display
 	hg.InputInit()
 	hg.WindowSystemInit()
-	local self = setmetatable({x = 1280, y = 720, frame = 0, target = 0}, View)
-	self.win = hg.RenderInit("OWL ARCADE", self.x, self.y, flags)
+	local win = display.fullscreen and desktop_window()
+	local mode = win and "borderless" or "windowed"
+	if not win then
+		if display.fullscreen then
+			print("Primary desktop unavailable, using windowed mode")
+		end
+		win = new_window(1280, 720, hg.WV_Windowed)
+	end
+	if not win or not hg.RenderInit(win) then
+		if win then
+			hg.DestroyWindow(win)
+		end
+		hg.InputShutdown()
+		hg.WindowSystemShutdown()
+		error("Cannot initialize the Owl Arcade window")
+	end
+	if mode == "borderless" then
+		hg.HideCursor()
+	end
+	local _, w, h = hg.RenderResetToWindow(win, 0, 0, flags)
+	print(("Display %s %dx%d (%s)"):format(mode, w, h, p.settings))
+	local self = setmetatable({win = win, x = w, y = h, frame = 0, target = 0}, View)
+	local scale = math.min(w / 1280, h / 720, 3)
+	self.ui_scale = scale
 	hg.AddAssetsFolder(p.assets)
 	self.keyboard = hg.Keyboard()
 	self.program = hg.LoadProgramFromAssets("core/shader/font")
@@ -44,9 +94,9 @@ function View.open(p)
 	self.shadow = tint(0, 0, 0, 0.55)
 	self.state = hg.ComputeRenderState(hg.BM_Alpha, hg.DT_Always, hg.FC_Disabled)
 	self.version = "v" .. version
-	self.version_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 16, 256, 1, "v0123456789.")
+	self.version_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 16 * scale, 256, 1, "v0123456789.")
 	print("Owl Arcade " .. self.version)
-	self.splash = Splash.new()
+	self.splash = Splash.new(self)
 	self:loading(0.08)
 
 	self.audio = hg.AudioInit()
@@ -89,8 +139,8 @@ function View.open(p)
 	config.gamma = 2.1
 	self.config = config
 
-	self.large = hg.LoadFontFromAssets("fonts/ROBOTO-THIN.TTF", 86)
-	self.small = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 24, 1024, 1, glyphs())
+	self.large = hg.LoadFontFromAssets("fonts/ROBOTO-THIN.TTF", 86 * scale, scale > 1.5 and 2048 or 1024)
+	self.small = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 24 * scale, 1024, 1, glyphs())
 	self:loading(0.75)
 	return self
 end
@@ -199,7 +249,8 @@ function View:text(id, font, value, x, y, align, opacity, accent)
 end
 
 function View:draw_version(id)
-	self:text(id, self.version_font, self.version, 1 - 16 / self.x, 1 - 18 / self.y, hg.DTHA_Right)
+	local x, y = 1 - 16 * self.ui_scale / self.x, 1 - 18 * self.ui_scale / self.y
+	self:text(id, self.version_font, self.version, x, y, hg.DTHA_Right)
 end
 
 function View:scroll(step)

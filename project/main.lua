@@ -76,6 +76,8 @@ local function run(view, machines, options, worker)
 		end
 	end
 	select_machine(0)
+	view:loading(1)
+	hg.TickClock() -- Start timing the logo after the first machine has loaded.
 
 	local tick, smoke_frames = 0, 16
 	while hg.IsWindowOpen(view.win) do
@@ -105,7 +107,7 @@ local function run(view, machines, options, worker)
 
 		if options.smoke then
 			-- Exercise the full intro and camera transitions with a fixed time step.
-			dt = 0.1
+			dt = 0.25
 			if tick > 0 and tick % smoke_frames == 0 then
 				assert(ready and not view.splash, "Carousel transition did not finish")
 				select_machine(1)

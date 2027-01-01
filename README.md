@@ -10,7 +10,7 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse nine
 
 Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32 and WinUAE for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no firmware, disks or downloaded productions.
 
-Start **Owl Arcade** from the Start menu. The loading screen fades into the carousel when the first machine is ready. Press Space to skip the intro or use an arrow key to start navigating immediately.
+Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
 Left and Right change machines. Up and Down scroll through titles. Space launches the highlighted title. Close the emulator to resume. Escape exits.
 
@@ -23,6 +23,17 @@ Left and Right change machines. Up and Down scroll through titles. Space launche
 Apple II and TRS-80 folders are indexed for browsing. The other models are display-only. Arcade has no 3D model.
 
 The installed library lives in `%LOCALAPPDATA%\Owl Arcade`. Development builds use the checkout. Set `OWL_ARCADE_HOME` to override the library root. Setup preserves user media and imported firmware on uninstall.
+
+## Display settings
+
+The first launch creates `owl-arcade.ini` in the library root. Edit `%LOCALAPPDATA%\Owl Arcade\owl-arcade.ini` after installation or `owl-arcade.ini` in the checkout during development. Restart Owl Arcade to apply changes.
+
+```ini
+[display]
+fullscreen = true
+```
+
+`true` uses a borderless window covering the primary monitor at its current desktop resolution. `false` opens a standard 1280 × 720 window. Existing settings and additional INI sections are preserved.
 
 ## Build from source
 

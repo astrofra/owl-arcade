@@ -47,7 +47,7 @@ try {
         throw "Installed version differs from version.txt ($version)."
     }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
-        'data\splash.lua','data\assets_compiled\core\shader\splash.fsb','data\assets_compiled\core\shader\splash.vsb',
+        'data\settings.lua','data\splash.lua','data\assets_compiled\core\shader\splash.fsb','data\assets_compiled\core\shader\splash.vsb',
         'data\assets_compiled\fonts\ROBOTO-BLACK.TTF','data\assets_compiled\fonts\ROBOTO-LIGHT.TTF',
         'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
@@ -62,8 +62,15 @@ try {
     } elseif ($unwanted) { throw "Unexpected payload. $unwanted" }
     Invoke-TestProcess "$app\OwlArcade.exe" $app
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
+    $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"
+    if (!(Select-String -LiteralPath $ini -Pattern '^fullscreen\s*=\s*true$')) { throw 'Missing fullscreen default.' }
+    $windowed = "[display]`r`nfullscreen = false`r`n"
+    Set-Content -LiteralPath $ini -Value $windowed -NoNewline
     Set-Content -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf" -Value 'test'
     & "$app\lua.exe" "$app\data\main.lua" --smoke *> "$work\runtime.log"
+    if (!(Select-String -LiteralPath "$work\runtime.log" -Pattern '^Display windowed 1280x720 ')) {
+        throw "Installed runtime failed to switch to windowed mode."
+    }
     if (!(Select-String -LiteralPath "$work\runtime.log" -SimpleMatch "Owl Arcade v$version")) {
         throw "Installed runtime did not report v$version."
     }
@@ -76,6 +83,7 @@ try {
 if ((Test-Path -LiteralPath "$app\OwlArcade.exe") -or !(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf")) {
     throw 'Uninstall failed or removed user files.'
 }
+if ((Get-Content -LiteralPath $ini -Raw) -ne $windowed) { throw 'User display settings were changed or lost.' }
 if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\winuae\roms\firmware.file")) {
     throw 'Uninstall removed imported firmware.'
 }

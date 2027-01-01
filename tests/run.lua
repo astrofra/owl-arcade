@@ -76,6 +76,39 @@ test("CRT overlays share the runtime boot textures", function()
 	end
 end)
 
+test("per-user display settings and non-destructive INI loading", function()
+	local settings = require("settings")
+	assert(p.settings == root .. "/owl-arcade.ini")
+	assert(settings.load(p).display.fullscreen)
+	assert(native.read(p.settings):find("fullscreen = true", 1, true))
+	local custom = "\239\187\191[Display]\r\n FullScreen = FaLSe ; windowed\r\n[other]\r\nfullscreen = true\r\n"
+	native.write(p.settings, custom)
+	assert(not settings.load(p).display.fullscreen)
+	assert(native.read(p.settings) == custom)
+	native.write(p.settings, "[display]\nfullscreen=0\n")
+	assert(not settings.load(p).display.fullscreen)
+	native.write(p.settings, "[other]\nfullscreen=false\n")
+	assert(settings.load(p).display.fullscreen)
+	native.write(p.settings, "[display]\nfullscreen=invalid\n")
+	assert(settings.load(p).display.fullscreen)
+end)
+
+test("logo stays opaque for three seconds after loading", function()
+	local splash = setmetatable({age = 0}, require("splash"))
+	local opacity
+	function splash:draw(_, _, progress, alpha)
+		assert(progress == 1)
+		opacity = alpha
+	end
+	for _ = 1, 24 do
+		assert(not splash:fade(0, nil, 0.125))
+		assert(opacity == 1 and not splash:show_menu())
+	end
+	assert(not splash:fade(0, nil, 0.35))
+	assert(math.abs(opacity - 0.5) < 0.001 and splash:show_menu())
+	assert(splash:fade(0, nil, 0.35))
+end)
+
 test("menu scroll, wrap and short lists", function()
 	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0}, require("view"))
 	local machine = {name = "CPC", entries = {}}
