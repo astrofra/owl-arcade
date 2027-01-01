@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse thirteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse seventeen machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -60,7 +60,7 @@ The script compiles assets and exports each visible machine assembly from `proje
 
 The [screen overlays](works/models/README.md) are edited separately in Blender. Re-exporting the machines leaves `screen.blend` and `screen.glb` untouched.
 
-When a model folder contains `attribution.txt`, the exporter copies the credit into `asset.copyright`. Setup ships the three [Sketchfab credits](#credits-and-license) in `licenses/<scene>.txt`.
+When a model folder contains `attribution.txt`, the exporter copies the credit into `asset.copyright`. Setup ships the [Sketchfab credits](#credits-and-license) in `licenses/<scene>.txt`.
 
 ### Arcade cabinet
 
@@ -148,7 +148,11 @@ The carousel loads each machine's `Screen.geo` and `boot.png` from `project/reso
 | Atari VCS 2600 | [Fuji](https://commons.wikimedia.org/wiki/File:AtariFuji.svg) and [2600](https://commons.wikimedia.org/wiki/File:Logo_Atari_2600.svg) marks by Atari, vector by Perhelion. |
 | Commodore 64 | Cursor-on frame of [C64 startup](https://commons.wikimedia.org/wiki/File:C64_startup_animiert.gif) by Gedeon. |
 | Amiga 500 | [Kickstart 1.3 Workbench disk prompt](https://commons.wikimedia.org/wiki/File:Kickstart1_3.png) by Perhelion, centered on a white 320 × 200 raster and doubled with nearest-neighbor sampling. The adapted artwork retains the [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. |
+| Amiga CD32 | Commodore [Amiga CD32 logo](https://commons.wikimedia.org/wiki/File:Commodore_Amiga_CD32_logo-01-01-01.svg). |
 | NEC PC-FX | NEC [PC-FX wordmark](https://commons.wikimedia.org/wiki/File:PC-FX_textlogo.svg). |
+| Nintendo NES | Nintendo [Entertainment System logo](https://commons.wikimedia.org/wiki/File:NES_logo.svg). |
+| Sega Dreamcast | Sega [Dreamcast logo](https://commons.wikimedia.org/wiki/File:Dreamcast_logo.svg) by Kenji Eno. |
+| Sega Master System | North American [Master System logo](https://commons.wikimedia.org/wiki/File:Sega_Master_System.svg) by RilennEdits. |
 | Sega Mega Drive | [SEGA wordmark](https://commons.wikimedia.org/wiki/File:SEGA_logo.svg) on a white screen. The same mark appears on the console, controllers and cartridge. |
 | Sharp X68000 | Sharp Corporation [X68000 wordmark](https://commons.wikimedia.org/wiki/File:Logo_X68000.png) via Fredscare. |
 | Sinclair ZX Spectrum 128K | Start menu with Tape Loader selected, typeset from the [Spectrum 128 Introduction](https://www.retromaniek.pl/wp-content/uploads/2019/01/Spectrum-128-Introduction.pdf#page=6). |
@@ -168,6 +172,10 @@ These Sketchfab models use [CC BY 4.0](https://creativecommons.org/licenses/by/4
 | Model | Artist | Changes |
 | --- | --- | --- |
 | [Atari 800 XL](https://sketchfab.com/3d-models/atari-800-xl-4c13f37ab16a4bf7b5fee746cbe3634d) | [devilmarkus](https://sketchfab.com/devilmarkus) | Scaled the case, beveled the keys and front panel, applied weighted normals and resized textures. The artist credits an earlier STL without naming its author. |
+| [Retro console Amiga CD32](https://sketchfab.com/3d-models/retro-console-amiga-cd32-db60410314e1467381d3751c213c3696) | [Scar56](https://sketchfab.com/Scar56) in the archive, [Zgon](https://sketchfab.com/Z-gon) on Sketchfab | Rotated and scaled the console and resized textures. |
+| [NES Console and Controller](https://sketchfab.com/3d-models/nes-console-and-controller-ffd427134d5e44b4850628030aa66236) | [Daz (Darren.Hogan)](https://sketchfab.com/Darren.Hogan) | Baked transforms, merged identical UV sets and resized textures. |
+| [Sega Dreamcast](https://sketchfab.com/3d-models/sega-dreamcast-f82d99e4739e42f4abfc37cb97918cfc) | [Zerescas](https://sketchfab.com/zerescas) | Scaled the console, merged identical UV sets, resized textures, made the shell opaque and lit the power indicator. |
+| [Sega Master System](https://sketchfab.com/3d-models/sega-master-system-0ec998c9b9de4e7f956cab56bbca3c0f) | [dark_igorek](https://sketchfab.com/dark_igorek) | Removed the presentation floor, baked transforms and packed the resized texture maps. |
 | [Sharp X68000](https://sketchfab.com/3d-models/sharp-x68000-6f3785f6d89b4907a1830d4ec921cbcd) | [MATT (hendanagugar)](https://sketchfab.com/hendanagugar) | Baked the tower transforms and extracted the embedded maps. |
 | [ZX Spectrum 128K](https://sketchfab.com/3d-models/zx-spectrum-128k-computer-e9431d5bc4a84ff789b9553cbc3f9f3b) | [dark_igorek](https://sketchfab.com/dark_igorek) | Removed the presentation card, merged identical UV sets and resized maps. |
 

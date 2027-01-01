@@ -209,9 +209,13 @@ test("Mega Drive II assembly keeps one cartridge and two wired controllers", fun
 	assert(math.abs(bounds.max[2] - 0.059) < 0.001)
 end)
 
-test("Atari, Sharp and Sinclair exports retain the runtime meshes, displays and credits", function()
+test("credited glTF assemblies retain their runtime meshes, displays and attributions", function()
 	local displays = {
 		atari_800_xl = "tv_vintage",
+		commodore_amiga_cd32 = "monitor",
+		nintendo_nes = "tv_vintage",
+		sega_dreamcast = "tv_medium_size",
+		sega_master_system = "tv_medium_size",
 		sharp_x68000 = "monitor_cctv",
 		sinclair_zx_spectrum_128k = "tv_medium_size"
 	}
@@ -329,7 +333,7 @@ test("preflight and isolated paths", function()
 	local errors, warnings = catalog.preflight(p, machines)
 	assert(#errors >= 5 and #warnings >= 5)
 	assert(hg.IsDir(p.roms .. "mame") and hg.IsDir(p.roms .. "amiga"))
-	assert(#machines == 13)
+	assert(#machines == 17)
 	for i = 2, #machines do
 		assert(machines[i - 1].name < machines[i].name)
 	end

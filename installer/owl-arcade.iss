@@ -58,6 +58,10 @@ Source: "build\licenses\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "works\models\commodore_amiga_500\amiga-memories.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "works\models\arcade\demo-shadow-2026.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "works\models\atari_800_xl\attribution.txt"; DestDir: "{app}\licenses"; DestName: "atari_800_xl.txt"; Flags: ignoreversion
+Source: "works\models\commodore_amiga_cd32\attribution.txt"; DestDir: "{app}\licenses"; DestName: "commodore_amiga_cd32.txt"; Flags: ignoreversion
+Source: "works\models\nintendo_nes\attribution.txt"; DestDir: "{app}\licenses"; DestName: "nintendo_nes.txt"; Flags: ignoreversion
+Source: "works\models\sega_dreamcast\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sega_dreamcast.txt"; Flags: ignoreversion
+Source: "works\models\sega_master_system\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sega_master_system.txt"; Flags: ignoreversion
 Source: "works\models\sharp_x68000\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sharp_x68000.txt"; Flags: ignoreversion
 Source: "works\models\sinclair_zx_spectrum_128k\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sinclair_zx_spectrum_128k.txt"; Flags: ignoreversion
 

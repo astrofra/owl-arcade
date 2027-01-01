@@ -37,6 +37,21 @@ To update the Atari, export the eight objects as GLB with Apply Modifiers, norma
 
 ![Atari 800 XL, Sharp X68000 and ZX Spectrum 128K in the carousel](selected.jpg)
 
+## Amiga CD32, NES, Dreamcast and Master System
+
+These [four consoles](../../README.md#credits-and-license) use the existing CRT meshes and static [logo screens](../../README.md#screen-artwork). The preview follows table order, left to right.
+
+| Console | Source and assembly | Display |
+| --- | --- | --- |
+| [Amiga CD32](commodore_amiga_cd32) | glTF rotated 90° clockwise and scaled to 310 mm wide | Amiga 500 monitor |
+| [Nintendo NES](nintendo_nes) | glTF with controller and cable in their original positions | Atari VCS vintage TV |
+| [Dreamcast](sega_dreamcast) | glTF scaled to [190 mm wide](https://www.sega.jp/history/hard/dreamcast/). The opaque case casts shadows. The indicator uses a separate emissive material. | Mega Drive TV |
+| [Master System](sega_master_system) | FBX with both pads, cables, cards and cartridge. The presentation floor is excluded. | Mega Drive TV |
+
+Use the first UV set for the base color, normal and packed ORM maps. The NES and Dreamcast source files duplicate those coordinates across channels. The Master System combines white occlusion, roughness and metallic in RGB order. Each model folder includes the source URL and changes in `attribution.txt`.
+
+![Four console assemblies in the HARFANG carousel](consoles.jpg)
+
 ## Overlay
 
 Import `machine.gltf` and `screen.glb` at the same origin and scale. The overlay contains one mesh and one emissive material named `Screen`. Bind the display texture to `TEXCOORD_0` using the glTF top-left origin. Rounded corners and the bezel can mask the outermost pixels.

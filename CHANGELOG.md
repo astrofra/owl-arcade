@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add four display-only consoles with OpenPBR materials, logo screens, editable glTF assemblies and installed model credits. The Amiga CD32 and Dreamcast sit alongside a NES with one wired controller and a Master System with two pads, two cards and a cartridge.
 - Add the Atari 800 XL, Sharp X68000 and Sinclair ZX Spectrum 128K to the carousel with static CRT screens. Include model credits in glTF exports and Setup.
 - Bevel the Atari keys and front panel and apply weighted normals in Blender to remove diagonal highlights.
 - Add a display-only Sega Mega Drive II with a SEGA logo screen, two six-button pads and an inserted cartridge. Include the standalone GLB and the full glTF assembly.

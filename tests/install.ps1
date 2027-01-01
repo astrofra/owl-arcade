@@ -63,11 +63,15 @@ try {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
     }
     if (Test-Path -LiteralPath "$app\data\assets_compiled\props\a500_cpu\contact.png") { throw 'Obsolete A500 floor mask.' }
-    foreach ($id in 'atari_800_xl', 'sharp_x68000', 'sinclair_zx_spectrum_128k') {
+    foreach ($credit in Get-ChildItem -Path "$root\works\models\*\attribution.txt" -File) {
+        $id = $credit.Directory.Name
         foreach ($path in "licenses\$id.txt", "data\assets_compiled\machines\$id.scn",
             "data\assets_compiled\props\$id\$id.scn", "data\assets_compiled\screens\$id\boot.png",
             "data\assets_compiled\screens\$id\Screen.geo") {
             if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
+        }
+        if ((Get-FileHash -LiteralPath $credit.FullName).Hash -ne (Get-FileHash -LiteralPath "$app\licenses\$id.txt").Hash) {
+            throw "Incorrect installed attribution for $id"
         }
     }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
