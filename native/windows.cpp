@@ -5,7 +5,6 @@
 #include <array>
 #include <fstream>
 #include <memory>
-#include <vector>
 
 using Handle = std::unique_ptr<void, decltype(&CloseHandle)>;
 using Http = std::unique_ptr<void, decltype(&WinHttpCloseHandle)>;
@@ -48,7 +47,7 @@ static std::wstring quote(const std::wstring &arg) {
 	return result.append(2 * slashes, L'\\') + L'"';
 }
 
-static Handle start(lua_State *L, HANDLE output) {
+static Handle start(lua_State *L, HANDLE output, bool background = false) {
 	check(lua_istable(L, 1) && lua_rawlen(L, 1), "expected a command array");
 	std::wstring exe, command;
 	for (size_t i = 1; i <= lua_rawlen(L, 1); ++i) {
@@ -72,30 +71,50 @@ static Handle start(lua_State *L, HANDLE output) {
 	}
 	PROCESS_INFORMATION process{};
 	win_check(CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, output != nullptr,
-		(output || (lua_isboolean(L, 3) && lua_toboolean(L, 3))) ? CREATE_NO_WINDOW : 0,
+		(output || background) ? CREATE_NO_WINDOW : 0,
 		nullptr, cwd.c_str(), &info, &process), "CreateProcess");
 	CloseHandle(process.hThread);
 	return Handle(process.hProcess, CloseHandle);
 }
 
+struct Process {
+	HANDLE handle;
+	HANDLE job;
+};
+
 int spawn(lua_State *L) {
-	auto handle = static_cast<HANDLE *>(lua_newuserdatauv(L, sizeof(HANDLE), 0));
-	*handle = nullptr;
+	const bool worker = lua_toboolean(L, 3) != 0;
+	auto process = static_cast<Process *>(lua_newuserdatauv(L, sizeof(Process), 0));
+	*process = {};
 	luaL_setmetatable(L, "owl.process");
-	*handle = start(L, nullptr).release();
+	// Tie only background downloads to the front end's lifetime.
+	if (worker) {
+		process->job = CreateJobObjectW(nullptr, nullptr);
+		win_check(process->job != nullptr, "CreateJobObject");
+		JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+		limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+		win_check(SetInformationJobObject(process->job, JobObjectExtendedLimitInformation, &limits, sizeof(limits)), "SetInformationJobObject");
+	}
+	process->handle = start(L, nullptr, worker).release();
+	if (worker && !AssignProcessToJobObject(process->job, process->handle)) {
+		TerminateProcess(process->handle, 1);
+		throw std::runtime_error("could not attach background worker");
+	}
 	return 1;
 }
 
 int close_process(lua_State *L) {
-	auto handle = static_cast<HANDLE *>(luaL_checkudata(L, 1, "owl.process"));
-	if (*handle)
-		CloseHandle(*handle);
-	*handle = nullptr;
+	auto process = static_cast<Process *>(luaL_checkudata(L, 1, "owl.process"));
+	if (process->job)
+		CloseHandle(process->job);
+	if (process->handle)
+		CloseHandle(process->handle);
+	*process = {};
 	return 0;
 }
 
 int poll(lua_State *L) {
-	auto handle = *static_cast<HANDLE *>(luaL_checkudata(L, 1, "owl.process"));
+	auto handle = static_cast<Process *>(luaL_checkudata(L, 1, "owl.process"))->handle;
 	if (WaitForSingleObject(handle, 0) == WAIT_TIMEOUT)
 		return 0;
 	DWORD code;
