@@ -75,10 +75,12 @@ test("Carousel chassis dimensions and projected centres", function()
 	require("tests.lineup")(machines)
 end)
 
-test("Spotlight shadow range covers the carousel and the lit floor", function()
+test("Spotlight bias and depth range cover the carousel and the lit floor", function()
 	local scene = native.decode(native.read("project/resources/background.scn"))
 	local light = scene.lights[1]
 	assert(light.type == "spot" and light.shadow_type == "map")
+	-- The OpenPBR vertex shader already offsets receivers for the PCF taps.
+	assert(light.shadow_bias > 0 and light.shadow_bias <= 5e-7)
 	-- Depth along the spotlight axis during a full carousel sweep, in metres.
 	assert(light.shadow_near >= 0.6 and light.shadow_near < 0.75)
 	local pitch = hg.Deg(scene.transforms[3].rot[1])

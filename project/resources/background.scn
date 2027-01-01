@@ -65,7 +65,7 @@
 				500.0
 			],
 			"radius": 0.0,
-			"shadow_bias": 9.999999974752427e-07,
+			"shadow_bias": 0.0000005,
 			"shadow_near": 0.65,
 			"shadow_far": 4.5,
 			"shadow_type": "map",

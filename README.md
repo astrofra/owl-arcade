@@ -158,7 +158,9 @@ All scene materials and both material files use `core/shader/openpbr.hps` from H
 
 The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughness. It fades from 0.30 under the machines to 0.90 behind them. Adjust this map to tune floor reflections independently of the shared shader.
 
-`background.scn` sets the spotlight shadow range to 0.65–4.50 m. The moving machines and lit floor span 0.75–4.37 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
+`background.scn` sets the spotlight shadow range to 0.65–4.50 m and the depth bias to `5e-7`. The moving machines and lit floor span 0.75–4.37 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
+
+`hg.CreateForwardPipeline(2048, false)` requests a 2048² D32 spot shadow map. OpenPBR offsets receivers along their normals by two shadow texels to cover the jittered PCF samples. The offset scales with depth and cone angle, reaching 1.42 mm at 2 m for the current 20° half-angle.
 
 In `background.scn`, distance fog blends the far cyclorama into the background from 2.6 to 4.6 scene units along the camera axis. The scene stores the fog color as linear RGB bytes (5, 8, 18) before tone mapping and gamma correction.
 

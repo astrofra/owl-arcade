@@ -109,7 +109,8 @@ function View.open(p)
 		self.sound = hg.LoadWAVSoundAsset("sfx/sfx_woosh_high.wav")
 	end
 
-	self.pipeline = hg.CreateForwardPipeline()
+	-- HARFANG's second argument enables a 16-bit spotlight map. Request D32.
+	self.pipeline = hg.CreateForwardPipeline(2048, false)
 	self.res = hg.PipelineResources()
 	self.displays = {}
 	self.scene = hg.Scene()

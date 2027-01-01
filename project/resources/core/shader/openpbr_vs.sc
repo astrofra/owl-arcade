@@ -36,17 +36,21 @@ void main() {
 	vTexCoord1 = a_texcoord1;
 #endif
 
-#if SLOT0_SHADOWS || SLOT1_SHADOWS
-	vec4 receiver = vec4(world.xyz + 0.01 * vNormal, 1.0);
-#endif
 #if SLOT0_SHADOWS
+	vec4 receiver = vec4(world.xyz + 0.01 * vNormal, 1.0);
 	vLinearShadowCoord0 = mul(uLinearShadowMatrix[0], receiver);
 	vLinearShadowCoord1 = mul(uLinearShadowMatrix[1], receiver);
 	vLinearShadowCoord2 = mul(uLinearShadowMatrix[2], receiver);
 	vLinearShadowCoord3 = mul(uLinearShadowMatrix[3], receiver);
 #endif
 #if SLOT1_SHADOWS
-	vSpotShadowCoord = mul(uSpotShadowMatrix, receiver);
+	// Match the normal offset to the spot's PCF footprint in world space.
+	float cosOuter = max(uLightDiffuse[1].w, 0.0001);
+	float tanOuter = sqrt(max(1.0 - cosOuter * cosOuter, 0.0)) / cosOuter;
+	float spotDepth = dot(world.xyz - uLightPos[1].xyz, uLightDir[1].xyz);
+	float spotTexel = 2.0 * spotDepth * tanOuter * uShadowState.y;
+	vec4 spotReceiver = vec4(world.xyz + 2.0 * spotTexel * vNormal, 1.0);
+	vSpotShadowCoord = mul(uSpotShadowMatrix, spotReceiver);
 #endif
 #if FORWARD_PIPELINE_AAA_PREPASS
 #if ENABLE_SKINNING
