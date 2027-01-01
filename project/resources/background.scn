@@ -30,13 +30,13 @@
 		"brdf_map": "core/pbr/brdf.dds",
 		"current_camera": 0,
 		"fog_color": [
-			67,
-			67,
-			67,
+			5,
+			8,
+			18,
 			255
 		],
-		"fog_far": 0.0,
-		"fog_near": 0.0,
+		"fog_far": 4.6,
+		"fog_near": 2.6,
 		"irradiance_map": "core/pbr/night_sky.hdr.irradiance",
 		"radiance_map": "core/pbr/night_sky.hdr.radiance"
 	},
