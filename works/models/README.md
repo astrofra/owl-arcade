@@ -17,7 +17,7 @@ The [Arcade cabinet](arcade) uses the 441 vertices and UVs of `demo-shadow-2026`
 
 ![Arcade cabinet in the HARFANG carousel](arcade/preview.jpg)
 
-The [Sega Mega Drive II](sega_megadrive) uses the same TV mesh as the Super Nintendo. Its screen overlay includes the TV scale of 0.425 and placement from the machine scene. Use [console.glb](sega_megadrive/console.glb) to edit the console separately and [rebuild the assembly](../../README.md#sega-mega-drive-ii).
+The [Sega Mega Drive II](sega_megadrive) adapts the original 3D model by [siseneg-ages](https://www.cgtrader.com/designers/siseneg-ages) and uses the same TV mesh as the Super Nintendo. Its screen overlay includes the TV scale of 0.425 and placement from the machine scene. Use [console.glb](sega_megadrive/console.glb) to edit the console separately and [rebuild the assembly](../../README.md#sega-mega-drive-ii).
 
 ![Sega Mega Drive II in the HARFANG carousel](sega_megadrive/preview.jpg)
 

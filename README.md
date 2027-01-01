@@ -156,4 +156,6 @@ The logo layouts are custom title cards. The other images from Wikimedia Commons
 
 GPLv3. Concept, code and layout by [Astrofra](https://github.com/astrofra). NEC PC-FX by [Mindtrust](https://sketchfab.com/mindrust). Amstrad CPC by [ebanimations](https://sketchfab.com/ebanimations).
 
+Original Sega Mega Drive 3D model by [siseneg-ages](https://www.cgtrader.com/designers/siseneg-ages), adapted for Owl Arcade.
+
 Additional models by Georg Klein, Darren.Hogan, Dekogon, kotkozyrkov, pbr3d, Gamereadyassets, cggoor, Shrednector, Tornado Studio, Attilad and abramsdesign. Sounds by DWOBoyle, neezen, schluppipuppie and Speedenza.
