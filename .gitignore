@@ -12,3 +12,4 @@ __pycache__/
 /last-error.log
 /owl-arcade.ini
 /works/models/*/*.blend[0-9]*
+/works/models/sega_megadrive/sega-megadrive.blend
