@@ -38,8 +38,9 @@ local function tint(r, g, b, a)
 	return {hg.MakeUniformSetValue("u_color", hg.Vec4(r, g, b, a))}
 end
 
--- Leave room for the wide A500 keyboard and the two taller televisions.
+-- Frame the upright cabinet, wide A500 keyboard and taller televisions.
 local machine_views = {
+	arcade = {fov = 30, pitch = 5.5, yaw = -30.5},
 	commodore_amiga_500 = {fov = 30.5, pitch = 17, yaw = -34.5},
 	nec_pcfx = {fov = 38, pitch = 7.5, yaw = -22},
 	nintendo_snes = {fov = 34, pitch = 8.5, yaw = -22}

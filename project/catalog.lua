@@ -9,7 +9,7 @@ function M.machines()
 	return {
 		{name = "Amstrad CPC 464", scene = "amstrad_cpc_464", folder = "amstrad_cpc", launcher = true},
 		{name = "Apple //e", scene = "apple_2_e", folder = "apple_2"},
-		{name = "Arcade", folder = "mame", launcher = true},
+		{name = "Arcade", scene = "arcade", folder = "mame", launcher = true},
 		{name = "Atari VCS 2600", scene = "atari_vcs_2600"},
 		{name = "Commodore 64", scene = "commodore_64"},
 		{name = "Commodore Amiga", scene = "commodore_amiga_500", folder = "amiga", launcher = true},

@@ -47,6 +47,9 @@ try {
         throw "Installed version differs from version.txt ($version)."
     }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
+        'licenses\demo-shadow-2026.txt','data\assets_compiled\machines\arcade.scn',
+        'data\assets_compiled\props\arcade\arcade_42.geo','data\assets_compiled\props\arcade\arcade_orm.png',
+        'data\assets_compiled\screens\arcade\Screen.geo','data\assets_compiled\screens\arcade\boot.png',
         'licenses\amiga-memories.txt','data\assets_compiled\props\a500_cpu\a500_cpu.scn',
         'data\assets_compiled\props\a500_cpu\a500_ao.png',
         'data\assets_compiled\props\a500_cpu\case_normal.png','data\assets_compiled\props\a500_cpu\keys_light.png',

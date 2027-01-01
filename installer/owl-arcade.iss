@@ -56,6 +56,7 @@ Source: "CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "img\hero-animation.gif"; DestDir: "{app}\img"; Flags: ignoreversion
 Source: "build\licenses\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "works\models\commodore_amiga_500\amiga-memories.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "works\models\arcade\demo-shadow-2026.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 ; Bundle emulator programs only. Firmware and the user library are provisioned separately.
 Source: "bin\emulators\winuae\winuae64.exe"; DestDir: "{app}\bin\emulators\winuae"; Flags: ignoreversion

@@ -2,15 +2,16 @@
 
 ## Unreleased
 
+- Add the *Ghosts ’n Goblins* cabinet to the MAME entry with a backlit marquee, curved CRT and dedicated camera framing.
 - Bake contact shadows across the 23 Amiga 500 parts with HARFANG's `geo_ao`. Share the UV1 occlusion atlas between OpenPBR and glTF.
 - Add the Amiga 500 from *Amiga Memories* to the carousel and glTF assembly, with OpenPBR plastics, key legends, an embossed case logo and a lit power indicator.
 - Default to a borderless window at the primary monitor's desktop resolution. Set `fullscreen = false` under `[display]` in `owl-arcade.ini` to use a 1280 × 720 window.
 - Scale menu and logo text to the display resolution.
 - Show an animated owl and loading bar, hold the logo for three seconds after loading, then fade into the first machine. Space and arrow keys skip the intro.
 - Animate machine names and title lists, highlight the selection and scroll smoothly across list boundaries.
-- Export the eight HARFANG machine scenes to glTF 2.0 for editing.
-- Add eight UV-mapped screen overlays and editable Blender files with alignment grids.
-- Show static boot prompts and logo cards on the eight CRTs, with filtered scanlines and wider framing for the PC-FX and SNES.
+- Export all nine HARFANG machine scenes to glTF 2.0 for editing.
+- Add UV-mapped screen overlays and editable Blender files with alignment grids.
+- Show static boot prompts, logo cards and arcade artwork on the CRTs, with filtered scanlines and wider framing for the PC-FX and SNES.
 - Fade the cyclorama from a satin floor to a matte backdrop to remove the horizontal band and retain subtle screen-space reflections.
 - Match distance fog to the blue backdrop behind the machines.
 

@@ -1,6 +1,6 @@
 # Machine models and screens
 
-Each folder pairs an [exported machine](../../README.md#export-machine-models) with a glass surface selected in Blender 4.2. Arcade has no source scene.
+Each folder pairs an [exported machine](../../README.md#export-machine-models) with a glass surface prepared in Blender 4.2.
 
 ![Boot screens and logo cards in Blender](screens.jpg)
 
@@ -10,6 +10,10 @@ Each folder pairs an [exported machine](../../README.md#export-machine-models) w
 | 2 | Atari VCS 2600 | Commodore 64 |
 | 3 | Commodore Amiga 500 | NEC PC-FX |
 | 4 | Super Nintendo | Tandy TRS-80 III |
+
+The [Arcade cabinet](arcade) uses the 441 vertices and UVs of `demo-shadow-2026`’s separate `arcade_screen_42.geo` mesh. The overlay includes the assembly scale (0.305), yaw (−6.5°) and vertical offset (0.57 mm).
+
+![Arcade cabinet in the HARFANG carousel](arcade/preview.jpg)
 
 ## Overlay
 
@@ -21,4 +25,4 @@ The glass follows the original triangles, translated 0.4 mm toward the viewer to
 
 Open `screen.blend` and import the matching `machine.gltf` as a reference. The Emission node uses the [display artwork](../../README.md#screen-artwork) from `project/resources/screens/<scene>/boot.png`. Connect the spare alignment grid temporarily to check `ScreenUV`. Restore the boot texture before exporting only `Screen` as glTF Binary with +Y up, UVs and normals. The GLB embeds the PNG.
 
-After geometry edits, import `screen.glb` with HARFANG's `gltf_importer` at scale 1 in a scratch directory. Copy only `Screen.geo` next to the corresponding `boot.png`. Lua binds the OpenPBR material at runtime. Run `1-compile_resources.bat` after any mesh or texture change.
+After geometry edits, import `screen.glb` with HARFANG's `gltf_importer` at scale 1 in an empty scratch directory to avoid reusing stale geometry. Copy only `Screen.geo` next to the corresponding `boot.png`. Lua binds the OpenPBR material at runtime. Run `1-compile_resources.bat` after any mesh or texture change.

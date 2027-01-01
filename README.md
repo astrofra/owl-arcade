@@ -20,7 +20,7 @@ Left and Right change machines. Up and Down scroll through titles. Space launche
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
 | Arcade | `mame\` ZIP sets | Supply `mame\mame.exe` and its dependencies. Titles come from `mame.xml`. |
 
-Apple II and TRS-80 folders are indexed for browsing. The other models are display-only. Arcade has no 3D model.
+Apple II and TRS-80 folders are indexed for browsing. The other models are display-only.
 
 The installed library lives in `%LOCALAPPDATA%\Owl Arcade`. Development builds use the checkout. Set `OWL_ARCADE_HOME` to override the library root. Setup preserves user media and imported firmware on uninstall.
 
@@ -59,6 +59,12 @@ Run `pwsh -File .\5-export_models.ps1` with PowerShell 7.3+ and HARFANG's `insta
 The script compiles assets and exports each visible machine assembly from `project/resources/machines`. Each [model folder](works/models) uses the lowercase scene name with punctuation normalized to underscores. `machine.gltf` references `machine.bin` and the existing PNGs under `project/resources/props`. Keep that layout when moving files. The script restores OpenPBR material factors and writes intermediate files and logs to `build/models`. These editing assets stay outside the installer.
 
 The [screen overlays](works/models/README.md) are edited separately in Blender. Re-exporting the machines leaves `screen.blend` and `screen.glb` untouched.
+
+### Arcade cabinet
+
+The [Arcade folder](works/models/arcade) contains the cabinet and CRT source FBXs from `demo-shadow-2026` and its [MIT notice](works/models/arcade/demo-shadow-2026.txt). The HARFANG prop uses the original albedo and ORM maps. The two front triangles of the marquee use a second OpenPBR material that reuses the albedo as an emission map at 60 cd/m².
+
+Run `pwsh -File .\5-export_models.ps1 -Machine arcade` to update the cabinet. If its placement changes, apply the same transform to the curved screen in Blender before exporting the overlay.
 
 ### Amiga 500 source
 
@@ -119,6 +125,7 @@ The carousel loads each machine's `Screen.geo` and `boot.png` from `project/reso
 | --- | --- |
 | Amstrad CPC 464 | Captured locally in Caprice32 with the 64 KB model and Locomotive BASIC 1.0. |
 | Apple //e | [Applesoft BASIC](https://commons.wikimedia.org/wiki/File:Applesoft_BASIC.png) example at the green prompt. |
+| Arcade | Static *Ghosts ’n Goblins* frame by Capcom from `demo-shadow-2026/src/assets/props/arcade/arcade_screen/arcade_gng_screen.png`. |
 | Atari VCS 2600 | [Fuji](https://commons.wikimedia.org/wiki/File:AtariFuji.svg) and [2600](https://commons.wikimedia.org/wiki/File:Logo_Atari_2600.svg) marks by Atari, vector by Perhelion. |
 | Commodore 64 | Cursor-on frame of [C64 startup](https://commons.wikimedia.org/wiki/File:C64_startup_animiert.gif) by Gedeon. |
 | Amiga 500 | Commodore International's [1985 checkmark logo](https://commons.wikimedia.org/wiki/File:Amiga_Logo_1985.svg). |

@@ -117,6 +117,26 @@ test("Amiga 500 runtime and glTF include the complete computer", function()
 	assert(sampler.wrapS == 33071 and sampler.wrapT == 33071, "Amiga logo must not repeat")
 end)
 
+test("Arcade uses the MAME library and exports a backlit marquee", function()
+	local arcade = machines[3]
+	assert(arcade.scene == "arcade" and arcade.folder == "mame" and arcade.launcher)
+	local resources = "project/resources/"
+	local assembly = native.decode(native.read(resources .. "machines/arcade.scn"))
+	local cabinet = native.decode(native.read(resources .. assembly.instances[1].name))
+	assert(not cabinet.instances, "Lua attaches the CRT separately")
+	local gltf = native.decode(native.read("works/models/arcade/machine.gltf"))
+	assert(#gltf.meshes == 1 and gltf.meshes[1].name == cabinet.objects[1].name)
+	for _, part in ipairs(gltf.meshes[1].primitives) do
+		local mat = gltf.materials[part.material + 1]
+		if mat.name == "marquee" then
+			assert(mat.emissiveTexture.index == mat.pbrMetallicRoughness.baseColorTexture.index)
+			assert(mat.emissiveFactor[1] > 0)
+			return
+		end
+	end
+	error("Missing marquee in the arcade export")
+end)
+
 test("CRT overlays share the runtime boot textures", function()
 	for _, machine in ipairs(machines) do
 		if machine.scene then
