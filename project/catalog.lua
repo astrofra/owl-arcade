@@ -32,6 +32,7 @@ function M.preflight(p, machines)
 	for _, asset in ipairs({
 		"background.scn", "core/shader/font.fsb", "core/shader/font.vsb", "core/shader/openpbr.hps",
 		"core/shader/openpbr_var-0_pipe-forward-cfg-0.fsb", "core/shader/splash.fsb", "core/shader/splash.vsb",
+		"core/shader/library.fsb", "core/shader/library.vsb", "fonts/ROBOTO-MEDIUMITALIC.TTF",
 		"fonts/ROBOTO-THIN.TTF", "fonts/ROBOTO-MEDIUM.TTF", "fonts/ROBOTO-BLACK.TTF", "fonts/ROBOTO-LIGHT.TTF"
 	}) do
 		if not hg.IsFile(p.assets .. "/" .. asset) then

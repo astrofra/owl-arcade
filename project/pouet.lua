@@ -1,8 +1,9 @@
 local hg = require("harfang")
 local native = require("owl_native")
+local paths = require("paths")
 local media = require("media")
 local download = require("download")
-local M = {index = "https://data.pouet.net/json.php", limit = 50}
+local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
 
 function M.load(p)
 	if hg.IsFile(p.manifest) then
@@ -26,67 +27,6 @@ function M.load(p)
 	return {platforms = {}}
 end
 
-local function latest(p)
-	local index = native.decode(native.get(M.index))
-	local dump = index.latest and index.latest.prods
-	if not dump then
-		local date = ""
-		for key in pairs(index.dumps or {}) do
-			if key > date then
-				date = key
-			end
-		end
-		dump = index.dumps and index.dumps[date] and index.dumps[date].prods
-	end
-	assert(dump and dump.filename:match("^[%w_%.%-]+%.json%.?[gx]?[z]?$"), "invalid Pouet dump metadata")
-	local file = p.cache .. dump.filename
-	if not hg.IsFile(file) then
-		print("Downloading", dump.url)
-		native.write(file, native.get(dump.url))
-	end
-	return file, dump
-end
-
-local function ranked_before(a, b)
-	for _, field in ipairs({"rank", "popularity", "voteup"}) do
-		local left, right = tonumber(a[field]) or 0, tonumber(b[field]) or 0
-		if field == "rank" then
-			left = left > 0 and left or math.huge
-			right = right > 0 and right or math.huge
-		else
-			left, right = -left, -right
-		end
-		if left ~= right then
-			return left < right
-		end
-	end
-	return (a.name or ""):lower() < (b.name or ""):lower()
-end
-
-function M.select(file, keys)
-	local selected = {}
-	for _, key in ipairs(keys) do
-		selected[key] = {}
-	end
-	native.visit_dump(file, function(prod)
-		if type(prod.download) ~= "string" or prod.download == "" then
-			return
-		end
-		for key, entries in pairs(selected) do
-			for _, platform in pairs(prod.platforms or {}) do
-				if platform.name == media.platforms[key].name then
-					table.insert(entries, prod)
-					break
-				end
-			end
-		end
-	end)
-	for _, entries in pairs(selected) do
-		table.sort(entries, ranked_before)
-	end
-	return selected
-end
-
 local function names(items)
 	local list = {}
 	for _, item in pairs(items or {}) do
@@ -98,19 +38,157 @@ local function names(items)
 	return list
 end
 
+local function notify(options, state)
+	if options.progress then options.progress(state) end
+end
+
+local function valid_dump(dump)
+	return type(dump) == "table" and type(dump.filename) == "string"
+		and dump.filename:match("^pouetdatadump%-prods%-%d%d%d%d%d%d%d%d%.json%.?[gx]?[z]?$")
+end
+
+function M.current(p)
+	if hg.IsFile(p.dump) then
+		local ok, info = pcall(function() return native.decode(native.read(p.dump)) end)
+		if ok and valid_dump(info) and hg.IsFile(p.cache .. info.filename) then return info end
+	end
+	-- Libraries created before the settings screen only recorded this in the manifest.
+	local source = M.load(p).source
+	local info = type(source) == "table" and source.dump
+	if valid_dump(info) and hg.IsFile(p.cache .. info.filename) then return info end
+end
+
+local function latest(p, options)
+	notify(options, {phase = "Checking data.pouet.net"})
+	local get = options.get or native.get
+	local index = native.decode(get(M.index))
+	local dump = index.latest and index.latest.prods
+	if not dump then
+		local date = ""
+		for key, item in pairs(index.dumps or {}) do
+			if key > date and item.prods then date = key end
+		end
+		dump = index.dumps and index.dumps[date] and index.dumps[date].prods
+	end
+	assert(valid_dump(dump) and dump.url:match("^https://data%.pouet%.net/") and
+		dump.url:match("[^/]+$") == dump.filename, "Invalid Pouet dump metadata")
+	local file = p.cache .. dump.filename
+	local size = tonumber(dump.size_in_bytes)
+	if not hg.IsFile(file) or (size and #native.read(file) ~= size) then
+		notify(options, {phase = "Downloading database", title = dump.filename})
+		local bytes = get(dump.url)
+		assert(not size or #bytes == size, "Incomplete Pouet dump")
+		-- Keep the previous dump usable until parsing succeeds, even on cancellation.
+		local staging = p.cache .. "pending-" .. dump.filename
+		native.write(staging, bytes)
+		return staging, dump, bytes
+	end
+	return file, dump
+end
+
+local function place(prod)
+	local best = tonumber(prod.party_place) or 0
+	for _, placing in pairs(prod.placings or {}) do
+		local n = tonumber(placing.ranking)
+		if n and n > 0 and (best <= 0 or n < best) then best = n end
+	end
+	return best
+end
+
+-- Keep only ranking and import fields. Visit the dump once for both platforms.
+local function collect(file, keys)
+	local selected, platforms = {}, {}
+	for _, key in ipairs(keys) do
+		selected[key] = {}
+		platforms[media.platforms[key].name] = key
+	end
+	native.visit_dump(file, function(prod)
+		if type(prod.download) ~= "string" or not prod.download:match("^https?://") or
+			not tostring(prod.id):match("^%d+$") then return end
+		for _, platform in pairs(prod.platforms or {}) do
+			local key = platforms[platform.name]
+			if key then
+				table.insert(selected[key], {
+					id = tostring(prod.id), name = prod.name, download = prod.download,
+					rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
+					popularity = tonumber(prod.popularity) or 0, party_place = place(prod),
+					platforms = names(prod.platforms), groups = names(prod.groups)
+				})
+			end
+		end
+	end)
+	return selected
+end
+
+local function ranked(entries, mode)
+	assert(mode == "thumbs" or mode == "party" or mode == "rank", "Unknown Pouet ranking")
+	local list, seen = {}, {}
+	for _, item in ipairs(entries) do
+		if not seen[item.id] and (mode ~= "party" or (item.party_place >= 1 and item.party_place <= 4)) then
+			list[#list + 1], seen[item.id] = item, true
+		end
+	end
+	table.sort(list, function(a, b)
+		if mode == "party" and a.party_place ~= b.party_place then return a.party_place < b.party_place end
+		if mode ~= "rank" and a.voteup ~= b.voteup then return a.voteup > b.voteup end
+		local ar = a.rank > 0 and a.rank or math.huge
+		local br = b.rank > 0 and b.rank or math.huge
+		if ar ~= br then return ar < br end
+		if a.popularity ~= b.popularity then return a.popularity > b.popularity end
+		if a.voteup ~= b.voteup then return a.voteup > b.voteup end
+		return tonumber(a.id) < tonumber(b.id)
+	end)
+	return list
+end
+
+function M.select(file, keys, mode)
+	local selected = collect(file, keys)
+	for key, list in pairs(selected) do selected[key] = ranked(list, mode or "rank") end
+	return selected
+end
+
+local function candidates(p, options)
+	local current = M.current(p)
+	local file, info, pending
+	if options.resume and current then
+		file, info = p.cache .. current.filename, current
+	else
+		file, info, pending = latest(p, options)
+	end
+	local dest = p.cache .. info.filename
+	local cache = dest .. ".index.json"
+	if not pending and current and current.filename == info.filename and hg.IsFile(cache) then
+		local ok, index = pcall(function() return native.decode(native.read(cache)) end)
+		if ok and type(index) == "table" and type(index.amstrad_cpc) == "table" and type(index.amiga) == "table" then
+			return index, info
+		end
+	end
+	notify(options, {phase = "Indexing productions", title = info.filename})
+	local index = collect(file, M.keys)
+	assert(#index.amiga + #index.amstrad_cpc > 0, "Empty Pouet database")
+	if pending then
+		native.write(dest, pending)
+		os.remove(file)
+	end
+	native.write(cache, native.encode(index))
+	native.write(p.dump, native.encode(info))
+	return index, info
+end
+
 local function prepare(p, key, prod, options)
 	local id = tostring(prod.id)
 	local title = prod.name or ("Pouet #" .. id)
 	local slug = title:lower():gsub("[^a-z0-9]+", "-"):sub(1, 64):gsub("^%-", ""):gsub("%-$", "")
-	local prefix = "_pouet/" .. id:gsub("%D", "") .. "-" .. (slug ~= "" and slug or "prod")
+	local prefix = "_pouet/" .. id .. "-" .. (slug ~= "" and slug or "prod")
 	local root = p.roms .. key .. "/"
 	local folder = root .. prefix
-	local fallback = id:gsub("%D", "") .. ".bin"
+	local fallback = id .. ".bin"
 	local archive = prefix .. "/" .. (download.filename(prod.download) or fallback)
 	local entry = {
 		id = id, title = title, filename = {archive}, source = "pouet", launchable = false,
 		rank = tonumber(prod.rank) or 0, popularity = tonumber(prod.popularity) or 0,
-		voteup = tonumber(prod.voteup) or 0, platforms = names(prod.platforms), groups = names(prod.groups),
+		voteup = tonumber(prod.voteup) or 0, party_place = prod.party_place,
+		platforms = prod.platforms, groups = prod.groups,
 		download = {url = prod.download, local_archive = archive, status = "not downloaded"},
 		launch = {status = "not prepared"}
 	}
@@ -139,45 +217,87 @@ local function prepare(p, key, prod, options)
 	return entry, true
 end
 
+local function stored(p, key, entry)
+	local file = type(entry.filename) == "table" and entry.filename[1]
+	local path = paths.media_path(p.roms .. key, file)
+	return path and hg.IsFile(path)
+end
+
 function M.update(p, options)
-	local keys = options.keys or {"amstrad_cpc", "amiga"}
-	local limit = options.limit or M.limit
+	local keys, limit = options.keys or M.keys, options.limit or M.limit
+	local ranking = options.ranking or "rank"
 	assert(math.type(limit) == "integer" and limit > 0, "expected a positive --limit")
 	for _, key in ipairs(keys) do
 		assert(media.platforms[key], "unknown Pouet platform " .. key)
 	end
-	local file, info = options.dump
-	if file then
-		info = {filename = file:match("[^/\\]+$"), url = file}
+	local index, info
+	if options.dump then
+		index = collect(options.dump, keys)
+		info = {filename = options.dump:match("[^/\\]+$"), url = options.dump}
 	else
-		file, info = latest(p)
+		index, info = candidates(p, options)
 	end
-	print("Ranking", file)
-	local selected = M.select(file, keys)
+	if options.dump_only then
+		notify(options, {phase = "Database up to date", title = info.filename})
+		return
+	end
 	local manifest = M.load(p)
 	manifest.version = 1
 	manifest.generated_at = os.date("!%Y-%m-%dT%H:%M:%SZ")
 	manifest.source = {index_url = M.index, dump = info}
-
-	for _, key in ipairs(keys) do
-		local entries, failed = {}, {}
-		for i, prod in ipairs(selected[key]) do
-			if #entries == limit or i > limit * 3 then
-				break
-			end
-			local entry, available = prepare(p, key, prod, options)
-			table.insert(available and entries or failed, entry)
-			print(key, i, entry.title, entry.download.status, entry.launch.status)
-		end
-		for _, entry in ipairs(failed) do
-			if #entries >= limit then
-				break
-			end
-			table.insert(entries, entry)
-		end
-		manifest.platforms[key] = entries
+	local state = {phase = "Downloading", total = limit * #keys, done = 0, failed = 0, cached = 0, ready = 0}
+	local function save()
 		native.write(p.manifest, native.encode(manifest))
 	end
+	for _, key in ipairs(keys) do
+		local prior, by_id, entries, used = {}, {}, {}, {}
+		for _, entry in ipairs(manifest.platforms[key] or {}) do
+			if stored(p, key, entry) then
+				prior[#prior + 1] = entry
+				if entry.id then by_id[tostring(entry.id)] = entry end
+			end
+		end
+		-- An interruption must leave every previously indexed file reachable.
+		local function checkpoint()
+			local merged = {table.unpack(entries)}
+			for _, old in ipairs(prior) do
+				if not used[tostring(old.id)] then merged[#merged + 1] = old end
+			end
+			manifest.platforms[key] = merged
+			save()
+		end
+		state.platform = media.platforms[key].name
+		for _, prod in ipairs(ranked(index[key], ranking)) do
+			if #entries == limit then break end
+			local entry = by_id[prod.id]
+			state.title = prod.name or ("Pouet #" .. prod.id)
+			if entry then
+				state.cached = state.cached + 1
+				entry.voteup, entry.party_place, entry.rank = prod.voteup, prod.party_place, prod.rank
+				if entry.download then entry.download.status = "cached" end
+			else
+				notify(options, state)
+				local available
+				entry, available = prepare(p, key, prod, options)
+				if entry.download.status == "cached" then state.cached = state.cached + 1 end
+				print(key, prod.id, entry.title, entry.download.status, entry.launch.status)
+				if not available then
+					state.failed = state.failed + 1
+					entry = nil
+				end
+			end
+			if entry then
+				entries[#entries + 1], used[prod.id] = entry, true
+				state.done = state.done + 1
+				if entry.launchable then state.ready = state.ready + 1 end
+				if not by_id[prod.id] and not options.metadata then checkpoint() end
+			end
+		end
+		checkpoint()
+		notify(options, state)
+	end
+	state.phase = state.done == state.total and "Library updated" or "No more matching productions"
+	notify(options, state)
 	return manifest
 end
 

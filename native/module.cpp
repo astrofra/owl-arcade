@@ -251,6 +251,7 @@ extern "C" __declspec(dllexport) int luaopen_owl_native(lua_State *L) {
 		{"mame_titles", guarded<mame_titles>}, {"zip", guarded<zip>}, {"read", guarded<read_file>},
 		{"write", guarded<write_file>}, {"get", guarded<get_url>}, {"join_url", guarded<join_url>},
 		{"spawn", guarded<spawn>}, {"poll", guarded<poll>}, {"capture", guarded<capture>}, {"env", guarded<env>},
+		{"cancel_worker", guarded<cancel_worker>},
 		{nullptr, nullptr}
 	};
 	luaL_newlib(L, api);

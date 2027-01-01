@@ -316,6 +316,27 @@ test("logo stays opaque for three seconds after loading", function()
 	assert(splash:fade(0, nil, 0.35))
 end)
 
+test("carousel footer aligns the settings shortcut and version", function()
+	local view = setmetatable({version = "v1.0.1", footer_font = {}}, require("view"))
+	local labels
+	function view:text(_, font, value, x, y, align)
+		assert(font == self.footer_font)
+		labels[value] = {x = x, y = y, align = align}
+	end
+	for _, scale in ipairs({1, 1.5}) do
+		view.x, view.y, view.ui_scale = 1280 * scale, 720 * scale, scale
+		labels = {}
+		view:draw_footer(0, true)
+		local hint, version = labels["F10 Settings"], labels[view.version]
+		assert(hint.y == version.y and hint.y > 0.9 and hint.y < 1)
+		assert(hint.align == hg.DTHA_Left and version.align == hg.DTHA_Right)
+		assert(hint.x > 0 and hint.x < 0.1 and math.abs(hint.x + version.x - 1) < 1e-6)
+		labels = {}
+		view:draw_footer(0)
+		assert(labels[view.version] and not labels["F10 Settings"])
+	end
+end)
+
 test("menu scroll, wrap and short lists", function()
 	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0}, require("view"))
 	local machine = {name = "CPC", entries = {}}
@@ -471,6 +492,105 @@ test("rank, retry, recursive links, mirror fallback, partial refresh and ZIP cac
 	assert(result.platforms.amiga[1].title == "Amiga")
 	assert(download.filename(base .. "fetch.php?media=tmp%3Ademo.zip") == "demo.zip")
 	assert(pouet.update(p, opts).platforms.amstrad_cpc[1].download.status == "cached")
+end)
+
+test("Pouet settings preserve other INI options and handle keyboard input", function()
+	local settings = require("settings")
+	local Menu = require("library_menu")
+	local home = paths.new(p.project, root .. "/menu")
+	local custom = "\239\187\191[display]\r\nfullscreen = false\r\n[Pouet]\r\nLimit = 49 ; keep\r\n[other]\r\nx = y\r\n"
+	native.write(home.settings, custom)
+	local m = Menu.new(home, true)
+	local function press(key)
+		local function down(_, code) return code == key end
+		return m:update({Pressed = down, Down = down}, 0.02)
+	end
+	press(hg.K_Return)
+	assert(m.message:find("Offline") and not m.worker)
+	press(hg.K_Down)
+	press(hg.K_Left)
+	press(hg.K_Down)
+	press(hg.K_Right)
+	press(hg.K_Down)
+	press(hg.K_Enter)
+	assert(press(hg.K_Escape) == "close")
+	local cfg = settings.load(home)
+	assert(not cfg.display.fullscreen and cfg.pouet.platform == "amiga")
+	assert(cfg.pouet.limit == 50 and cfg.pouet.ranking == "party")
+	local file = native.read(home.settings)
+	assert(file:find("Limit = 50 ; keep\r\n", 1, true) and file:find("[other]\r\nx = y\r\n", 1, true))
+	assert(file:sub(1, 3) == custom:sub(1, 3))
+	m = Menu.new(home, true)
+	press(hg.K_Up)
+	assert(m.row == 5 and press(hg.K_F10) == "close")
+end)
+
+test("Pouet top four, thumbs, index refresh, cancellation and non-destructive resume", function()
+	local home = paths.new(p.project, root .. "/pouet jobs")
+	local function prod(id, votes, place, rank)
+		return {id = id, voteup = tostring(votes), party_place = tostring(place), rank = rank,
+			platforms = {{name = "Amstrad CPC"}}, download = "https://example.invalid/" .. id .. ".dsk"}
+	end
+	local list = {prod(1, 20, 1, 2), prod(2, 45, 4, 1), prod(3, 60, 5, 5),
+		prod(4, 30, 1, 4), prod(5, 60, 0, 3), prod(6, 40, 0, 6), prod(1, 20, 1, 2)}
+	list[6].placings = {{ranking = "9"}, {ranking = "2"}}
+	local data = native.encode({prods = list})
+	local filename = "pouetdatadump-prods-20261230.json"
+	local info = {filename = filename, url = "https://data.pouet.net/" .. filename, size_in_bytes = #data}
+	local function get(url)
+		if url == pouet.index then return native.encode({latest = {prods = info}}) end
+		assert(url == info.url)
+		return data
+	end
+	pouet.update(home, {get = get, dump_only = true})
+	assert(not hg.IsFile(home.manifest) and pouet.current(home).filename == filename)
+	local keys = {"amstrad_cpc"}
+	local function ids(mode)
+		local result = {}
+		for _, prod in ipairs(pouet.select(home.cache .. filename, keys, mode).amstrad_cpc) do
+			table.insert(result, prod.id)
+		end
+		return table.concat(result, ",")
+	end
+	assert(ids("party") == "4,1,6,2")
+	assert(ids("thumbs") == "5,3,2,6,4,1")
+	local calls = {}
+	local opts = {keys = keys, resume = true, ranking = "party", limit = 2,
+		get = function(url)
+			calls[#calls + 1] = url
+			return "test disk", "application/octet-stream", "", url
+		end,
+		progress = function(s)
+			if s.done == 1 then error("simulated interruption") end
+		end}
+	assert(not pcall(pouet.update, home, opts))
+	assert(#calls == 1 and pouet.load(home).platforms.amstrad_cpc[1].id == "4")
+	opts.progress = nil
+	local result = pouet.update(home, opts).platforms.amstrad_cpc
+	assert(#calls == 2 and #result == 2 and result[2].id == "1")
+	opts.limit, opts.ranking = 1, "thumbs"
+	result = pouet.update(home, opts).platforms.amstrad_cpc
+	assert(#calls == 3 and #result == 3 and result[1].id == "5")
+	local saved = native.read(home.manifest)
+	info.filename = "pouetdatadump-prods-20270101.json"
+	info.url = "https://data.pouet.net/" .. info.filename
+	info.size_in_bytes = #data + 1
+	assert(not pcall(pouet.update, home, {get = get, dump_only = true}))
+	assert(native.read(home.manifest) == saved and pouet.current(home).filename == filename)
+end)
+
+test("only managed downloads can be cancelled", function()
+	local normal = native.spawn({paths.absolute(arg[-1]), "-e", "os.exit(0)"}, root)
+	assert(not pcall(native.cancel_worker, normal))
+	local process = native.spawn({paths.absolute(arg[-1]), "-e", "require('harfang').Sleep(10000000000)"}, root, true)
+	native.cancel_worker(process)
+	local deadline = hg.time_now() + hg.time_from_ms(2000)
+	local code
+	repeat
+		hg.Sleep(hg.time_from_ms(5))
+		code = native.poll(process)
+	until code or hg.time_now() > deadline
+	assert(code and code ~= 0 and not pcall(native.cancel_worker, process))
 end)
 
 test("Windows argv quoting and nonblocking exit status", function()

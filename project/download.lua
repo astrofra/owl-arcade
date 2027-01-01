@@ -1,4 +1,3 @@
-local hg = require("harfang")
 local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
@@ -52,6 +51,15 @@ end
 -- Resolve landing pages lazily. A direct download requires just one GET.
 function M.fetch(url, folder, fallback, get)
 	get = get or native.get
+	-- A job can stop after writing an archive but before publishing its manifest.
+	-- This directory belongs to one production, including redirects with a new filename.
+	for _, name in ipairs(paths.files(folder)) do
+		local file = folder .. "/" .. name
+		if (archives[media.ext(name)] or name == fallback) and
+			(media.ext(name) ~= "zip" or pcall(native.zip, file)) then
+			return file, "cached"
+		end
+	end
 	local queue, seen, pages = {}, {}, 0
 	local function enqueue(link, depth)
 		if not host(link) or depth > 3 or #queue >= 64 then
@@ -70,12 +78,6 @@ function M.fetch(url, folder, fallback, get)
 	for _, item in ipairs(queue) do
 		local candidate = item.url
 		local name = M.filename(candidate) or fallback
-		local file = folder .. "/" .. name
-		if hg.IsFile(file) and is_archive(candidate) then
-			if media.ext(file) ~= "zip" or pcall(native.zip, file) then
-				return file, "cached"
-			end
-		end
 		if pages >= 12 and not is_archive(candidate) then
 			goto continue
 		end
@@ -98,10 +100,14 @@ function M.fetch(url, folder, fallback, get)
 			if not archives[media.ext(name)] then
 				name = fallback
 			end
-			file = folder .. "/" .. name
-			if media.ext(name) ~= "zip" or body:sub(1, 2) == "PK" then
+			local file = folder .. "/" .. name
+			if media.ext(name) ~= "zip" then
 				native.write(file, body)
 				return file, "downloaded"
+			elseif body:sub(1, 2) == "PK" then
+				native.write(file, body)
+				if pcall(native.zip, file) then return file, "downloaded" end
+				os.remove(file)
 			end
 			last = "invalid zip response"
 		end

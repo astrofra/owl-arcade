@@ -124,6 +124,14 @@ int poll(lua_State *L) {
 	return 1;
 }
 
+// Interrupt even a blocked DNS lookup or read. Only a managed download job can be cancelled.
+int cancel_worker(lua_State *L) {
+	auto process = static_cast<Process *>(luaL_checkudata(L, 1, "owl.process"));
+	check(process->job && process->handle, "expected a running worker");
+	win_check(TerminateJobObject(process->job, ERROR_CANCELLED), "cancel worker");
+	return 0; // poll() reaps the process before the library is reopened.
+}
+
 // Only the optional CPC directory tools use synchronous, bounded capture.
 int capture(lua_State *L) {
 	SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};

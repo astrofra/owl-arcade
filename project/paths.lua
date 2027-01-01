@@ -21,7 +21,8 @@ function M.new(project, home)
 		settings = home .. "/owl-arcade.ini",
 		assets = project .. "/assets_compiled", xml = project .. "/mame.xml",
 		roms = home .. "/roms/", emulators = (installed and root or home) .. "/bin/emulators/",
-		cache = home .. "/_temp/", manifest = home .. "/db/pouet-library.json"
+		cache = home .. "/_temp/", manifest = home .. "/db/pouet-library.json",
+		dump = home .. "/_temp/pouet-current.json", progress = home .. "/_temp/pouet-progress.json"
 	}
 end
 

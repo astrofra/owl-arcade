@@ -6,6 +6,7 @@ local Splash = require("splash")
 local View = {}
 View.__index = View
 
+local settings_hint = "F10 Settings"
 local flags = hg.RF_VSync | hg.RF_MSAA4X | hg.RF_MaxAnisotropy | hg.RF_FlipAfterRender | hg.RF_FlushAfterRender
 
 local function new_window(w, h, mode, position)
@@ -104,9 +105,14 @@ function View.open(p)
 	self.shadow = tint(0, 0, 0, 0.55)
 	self.state = hg.ComputeRenderState(hg.BM_Alpha, hg.DT_Always, hg.FC_Disabled)
 	self.version = "v" .. version
-	self.version_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 16 * scale, 256, 1, "v0123456789.")
+	self.footer_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUMITALIC.TTF", 16 * scale, 512, 1, "v0123456789. " .. settings_hint)
 	print("Owl Arcade " .. self.version)
 	self.splash = Splash.new(self)
+	self.triangle = self.splash.triangle
+	self.library_shader = hg.LoadProgramFromAssets("core/shader/library")
+	self.muted = tint(0.64, 0.73, 0.81, 1)
+	self.heading = hg.LoadFontFromAssets("fonts/ROBOTO-LIGHT.TTF", 54 * scale, 1024, 1, "Pouët library")
+	self.hint = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 18 * scale, 1024, 1, glyphs())
 	self:loading(0.08)
 
 	self.audio = hg.AudioInit()
@@ -164,7 +170,7 @@ function View:loading(progress)
 		hg.SetView2D(0, 0, 0, w, h, -1, 1, hg.CF_Color | hg.CF_Depth, hg.Color.Black, 1, 0)
 		hg.SetViewMode(0, hg.VM_Sequential)
 		self.splash:draw(0, self, progress, 1)
-		self:draw_version(0)
+		self:draw_footer(0)
 	end
 	self.frame = hg.Frame()
 	hg.UpdateWindow(self.win)
@@ -262,9 +268,12 @@ function View:text(id, font, value, x, y, align, opacity, accent)
 		pos, align, hg.DTVA_Center, color, {}, self.state)
 end
 
-function View:draw_version(id)
-	local x, y = 1 - 16 * self.ui_scale / self.x, 1 - 18 * self.ui_scale / self.y
-	self:text(id, self.version_font, self.version, x, y, hg.DTHA_Right)
+function View:draw_footer(id, show_settings)
+	local inset, y = 16 * self.ui_scale / self.x, 1 - 18 * self.ui_scale / self.y
+	if show_settings then
+		self:text(id, self.footer_font, settings_hint, inset, y, hg.DTHA_Left)
+	end
+	self:text(id, self.footer_font, self.version, 1 - inset, y, hg.DTHA_Right)
 end
 
 function View:scroll(step)
@@ -306,6 +315,79 @@ function View:draw_menu(id, machine, selection, seconds)
 		hg.DTHA_Right, ease(self.menu_age / 0.24), true)
 end
 
+local function short_text(value, max)
+	local text = (value or ""):gsub("%c", " ")
+	if (utf8.len(text) or 0) <= max then return text end
+	return text:sub(1, utf8.offset(text, max) - 1) .. "..."
+end
+
+function View:draw_library(menu, dt)
+	local reset
+	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
+	if self.x > 0 and self.y > 0 then
+		-- Use a separate back-buffer view. The 3D pipeline retains its offscreen targets.
+		local id, busy = 240, menu.worker ~= nil
+		hg.SetView2D(id, 0, 0, self.x, self.y, -1, 1, hg.CF_Color | hg.CF_Depth, hg.Color.Black, 1, 0)
+		hg.SetViewMode(id, hg.VM_Sequential)
+		local scale = math.min(self.x / 960, self.y / 720)
+		local w, h = self.x / scale, self.y / scale
+		local width, first, spacing = 366, -142, 60
+		local target = first + (menu.row - 1) * spacing
+		menu.highlight = target + ((menu.highlight or target) - target) * math.exp(-30 * dt)
+		local s = menu.status
+		local progress = s and s.total and s.done / s.total or -1
+		hg.DrawTriangles(id, self.triangle, self.library_shader, {
+			hg.MakeUniformSetValue("u_library", hg.Vec4(w, h, menu.highlight, busy and 1 or 0)),
+			hg.MakeUniformSetValue("u_progress", hg.Vec4(progress, menu.elapsed, width, 16))
+		}, {}, self.state)
+		local size = scale / self.ui_scale
+		local matrix = hg.ScaleMat4(hg.Vec3(size, size, 1))
+		local function text(font, value, x, y, color, align)
+			local pos = hg.Vec3((w / 2 + x) * self.ui_scale, (h / 2 + y) * self.ui_scale, 0)
+			hg.DrawText(id, font, value, self.program, "u_tex", 0, matrix, pos,
+				align or hg.DTHA_Left, hg.DTVA_Center, color or self.white, {}, self.state)
+		end
+		local right = hg.DTHA_Right
+		text(self.hint, "OWL ARCADE     /     SETTINGS", -width, -276, self.mint)
+		text(self.heading, "Pouët library", -width - 2, -222)
+		if busy then
+			text(self.small, menu.cancelling and "Cancelling..." or s.phase, -width, -92, self.mint)
+			text(self.small, short_text(s.title, 44), -width, -37)
+			if s.total then
+				text(self.small, ("%d / %d"):format(s.done, s.total), width, -92, self.white, right)
+				text(self.hint, s.platform, -width, 62, self.muted)
+				text(self.hint, ("%d cached     %d ready     %d unavailable"):format(s.cached, s.ready, s.failed),
+					width, 62, self.muted, right)
+			end
+			text(self.hint, "Completed downloads are saved automatically.", -width, 183, self.muted)
+			text(self.hint, "Esc   Cancel", -width, 255, self.mint)
+		else
+			for i, row in ipairs(menu:rows()) do
+				local y = first + (i - 1) * spacing
+				local selected = i == menu.row
+				local value = row[2]
+				if selected and i >= 2 and i <= 4 then value = "<    " .. value .. "    >" end
+				text(self.small, row[1], -width + 20, y, selected and self.mint or self.white)
+				text(self.small, value, width - 20, y, selected and self.mint or self.muted, right)
+			end
+			local hints = {
+				"Fetch the latest production database from data.pouet.net.",
+				"Choose one platform or update both libraries.",
+				menu.config.ranking == "party" and "Places 1 to 4, with thumbs up breaking ties."
+					or "Most thumbs up first, with Pouët rank breaking ties.",
+				"Hold Left or Right to change the number faster.",
+				"Reuse saved files. The first run fetches the dump if needed."
+			}
+			text(self.hint, menu.message or hints[menu.row], -width, 183, menu.message and self.mint or self.muted)
+			text(self.hint, "Up / Down    Select         Left / Right    Change         Enter    Confirm", -width, 255)
+			text(self.hint, "Esc    Back", width, 255, self.muted, right)
+		end
+		self:draw_footer(id)
+	end
+	self.frame = hg.Frame()
+	hg.UpdateWindow(self.win)
+end
+
 function View:draw(machine, selection, message, seconds)
 	local reset
 	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
@@ -335,7 +417,7 @@ function View:draw(machine, selection, message, seconds)
 		if self.splash and self.splash:fade(id, self, seconds) then
 			self:skip_intro()
 		end
-		self:draw_version(id)
+		self:draw_footer(id, not self.splash)
 	end
 	self.frame = hg.Frame()
 	hg.UpdateWindow(self.win)
@@ -351,6 +433,7 @@ function View:close()
 		end
 		hg.AudioShutdown()
 	end
+	hg.DestroyProgram(self.library_shader)
 	hg.DestroyForwardPipelineAAA(self.aaa)
 	hg.DestroyForwardPipeline(self.pipeline)
 	hg.RenderShutdown()

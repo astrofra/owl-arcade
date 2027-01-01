@@ -8,6 +8,7 @@ local catalog = require("catalog")
 local commands = require("commands")
 local pouet = require("pouet")
 local View = require("view")
+local LibraryMenu = require("library_menu")
 local p = paths.new(project)
 
 local function arguments()
@@ -20,18 +21,33 @@ local function arguments()
 		local flag = arg[i]
 		if flag == "--fetch" then
 			options.fetch = true
+		elseif flag == "--dump-only" then
+			options.dump_only = true
+		elseif flag == "--resume" then
+			options.resume = true
+		elseif flag == "--progress" then
+			options.progress = function(state)
+				-- The reader may briefly hold the file open on Windows.
+				local bytes = native.encode(state)
+				if not pcall(native.write, p.progress, bytes) then
+					hg.Sleep(hg.time_from_ms(10))
+					native.write(p.progress, bytes)
+				end
+			end
 		elseif flag == "--metadata-only" then
 			options.metadata = true
 		elseif flag == "--offline" then
 			options.offline = true
 		elseif flag == "--smoke" then
 			options.smoke, options.offline = true, true
-		elseif flag == "--platform" or flag == "--limit" or flag == "--dump" then
+		elseif flag == "--platform" or flag == "--limit" or flag == "--dump" or flag == "--ranking" then
 			i = i + 1
 			local value = assert(arg[i], "missing value for " .. flag)
 			if flag == "--platform" then
 				options.keys = options.keys or {}
 				table.insert(options.keys, value)
+			elseif flag == "--ranking" then
+				options.ranking = value
 			elseif flag == "--limit" then
 				options.limit = assert(tonumber(value), "invalid limit")
 			else
@@ -45,25 +61,23 @@ local function arguments()
 	return options
 end
 
-local function refresh(counts)
-	local lua = p.installed and p.root .. "/lua.exe" or paths.absolute(arg[-1])
-	local args = {lua, p.project .. "/main.lua", "--fetch"}
-	for key, count in pairs(counts) do
-		if count < pouet.limit then
-			table.insert(args, "--platform")
-			table.insert(args, key)
+local function open_library(view, machines, offline)
+	view:skip_intro()
+	local menu = LibraryMenu.new(p, offline)
+	while hg.IsWindowOpen(view.win) do
+		local dt = math.min(0.1, hg.time_to_sec_f(hg.TickClock()))
+		view:draw_library(menu, dt)
+		view.keyboard:Update()
+		local action = menu:update(view.keyboard, dt)
+		if action == "reload" then
+			catalog.load(p, machines, pouet.load(p))
+		elseif action == "close" then
+			return
 		end
-	end
-	if #args > 3 then
-		local ok, worker = pcall(native.spawn, args, p.root, true)
-		if ok then
-			return worker
-		end
-		print("Cannot start Pouet refresh", worker)
 	end
 end
 
-local function run(view, machines, options, worker)
+local function run(view, machines, options)
 	local current, selection, held, delay = 1, 1, 0, 0
 	local active, message, ready
 	local keyboard = view.keyboard
@@ -85,6 +99,18 @@ local function run(view, machines, options, worker)
 		if keyboard:Pressed(hg.K_Escape) then
 			break
 		end
+		if not active and not options.smoke and keyboard:Pressed(hg.K_F10) then
+			local list = machines[current].entries
+			local entry = list[selection]
+			open_library(view, machines, options.offline)
+			if not hg.IsWindowOpen(view.win) then break end
+			if entry then
+				for i, item in ipairs(machines[current].entries) do
+					if item.filename[1] == entry.filename[1] then selection = i break end
+				end
+			end
+			held, delay = 0, 0
+		end
 		local launch = keyboard:Pressed(hg.K_Space)
 		if not options.smoke and view.splash and (launch or keyboard:Down(hg.K_Left) or keyboard:Down(hg.K_Right)
 			or keyboard:Down(hg.K_Up) or keyboard:Down(hg.K_Down)) then
@@ -94,15 +120,6 @@ local function run(view, machines, options, worker)
 		local dt = math.min(0.1, hg.time_to_sec_f(hg.TickClock()))
 		if active and native.poll(active) then
 			active = nil
-		end
-		if worker then
-			local status = native.poll(worker)
-			if status then
-				worker = nil
-				message = status == 0 and "Pouet library updated" or "Pouet unavailable - using local files"
-				delay = 4
-				catalog.load(p, machines, pouet.load(p))
-			end
 		end
 
 		if options.smoke then
@@ -141,11 +158,13 @@ local function run(view, machines, options, worker)
 		end
 		delay = delay - dt
 		local status = active and "Emulator running - close it to return to Owl Arcade"
-			or (delay > 0 and message) or (worker and "Updating Pouet library...")
+			or (delay > 0 and message)
 		ready = view:draw(machine, selection, status, dt)
 		tick = tick + 1
 		if options.smoke and tick >= #machines * smoke_frames + 3 then
-			print("Smoke OK", #machines, "machines", tick, "frames")
+			view:draw_library(LibraryMenu.new(p, true), dt)
+			view:draw(machine, selection, nil, dt)
+			print("Smoke OK", #machines, "machines", tick + 2, "frames")
 			return
 		end
 	end
@@ -171,13 +190,9 @@ local function main()
 	end
 	local view = View.open(p)
 	local ok, err = xpcall(function()
-		local counts = catalog.load(p, machines, pouet.load(p))
+		catalog.load(p, machines, pouet.load(p))
 		view:loading(0.90)
-		local worker
-		if not options.offline then
-			worker = refresh(counts)
-		end
-		run(view, machines, options, worker)
+		run(view, machines, options)
 	end, debug.traceback)
 	view:close()
 	if not ok then

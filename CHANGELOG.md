@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align the F10 Settings shortcut and the version number along the bottom of the carousel in Roboto Medium Italic.
+- Open Pouët settings with F10. Choose CPC, Amiga or both, a per-platform target and a ranking by positive votes or top-four party results. Replace automatic startup downloads with explicit, cancellable batches that preserve existing media and resume by production ID.
 - Seat the Super Nintendo cartridge in the open slot. Keep it independently movable in Blender, HARFANG and glTF.
 - Add four display-only consoles with OpenPBR materials, logo screens, editable glTF assemblies and installed model credits. The Amiga CD32 and Dreamcast sit alongside a NES with one wired controller and a Master System with two pads, two cards and a cartridge.
 - Add the Atari 800 XL, Sharp X68000 and Sinclair ZX Spectrum 128K to the carousel with static CRT screens. Include model credits in glTF exports and Setup.

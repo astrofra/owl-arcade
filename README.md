@@ -12,7 +12,7 @@ Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtim
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
-Left and Right change machines. Up and Down scroll through titles. Space launches the highlighted title. Close the emulator to resume. Escape exits.
+Left and Right change machines. Up and Down scroll through titles. Space launches the highlighted title. Close the emulator to resume. F10 opens [Pouët settings](#pouët-cache). Escape exits the carousel.
 
 | Platform | Media under `roms\` | Required files under the installation's `bin\emulators\` |
 | --- | --- | --- |
@@ -114,14 +114,29 @@ The build compiles the module and assets, runs offline tests and renders the mus
 
 ## Pouët cache
 
-On startup a background Lua process fills incomplete CPC and Amiga libraries up to 50 titles each. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to skip automatic downloads. Refresh explicitly with the following commands.
+Press **F10** from the carousel. Use Up and Down to select a row, Left and Right to adjust it and Enter to confirm. Hold Left or Right to change the count faster.
+
+1. **Update Pouët dump** checks the [official feed](https://data.pouet.net/) and indexes the latest productions locally.
+2. Select Amstrad CPC, Amiga OCS/ECS or both. The limit is a target per platform, from 1 to 999 (default 50).
+3. **Most thumbs up** sorts by positive votes, then Pouët rank. **Party top 4** keeps the best recorded place from 1 to 4, then breaks ties by positive votes and Pouët rank.
+4. **Download / resume** uses the local index or fetches one if missing. The carousel pauses during the batch. Escape cancels the current job. Press Escape or F10 again to return.
+
+![Pouët keyboard settings](img/pouet-settings.jpg)
+
+Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
+
+The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. The saved count includes archives without supported media. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
+
+The CLI also supports the original Pouët rank order by default.
 
 ```bat
-3-fetch_pouet.bat --platform amiga --platform amstrad_cpc --limit 50
+3-fetch_pouet.bat --dump-only
+3-fetch_pouet.bat --resume --ranking party --platform amiga --platform amstrad_cpc --limit 50
+3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
 3-fetch_pouet.bat --dump C:\dumps\prods.json.gz --metadata-only --limit 10
 ```
 
-The importer accepts JSON, gzip and XZ. It replaces the selected platform lists in `db/pouet-library.json`, including in metadata-only mode. Archives and prepared media live under `roms/<platform>/_pouet/`. Errors are logged to `last-error.log` in the library root.
+The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads. Errors are logged to `last-error.log` in the library root.
 
 ## OpenPBR migration
 
