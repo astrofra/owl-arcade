@@ -14,6 +14,7 @@
 | Amiga CD32 | 311 | 310 | [Commodore specifications](https://amiga.net.au/files/Tech_Amiga/Commodore_AmigaCD32_Engineering_Change_Release_1993-07-20_ocr.pdf#page=8) |
 | NEC PC-FX | 132 | 142.8 | [BEEP](https://www.akihabara-beep.com/8999/) |
 | Nintendo NES | 256 | 256 | [Dimensions](https://www.dimensions.com/element/nintendo-entertainment-system-nes) |
+| SNK Neo Geo MVS | 1447.8 high | 1853.1 | [MVSX with base, 57 in](https://saiganak.com/product/snk-mvsx-home-arcade-base-preorder/255) |
 | Sega Dreamcast | 190 | 190 | [Sega](https://www.sega.jp/history/hard/dreamcast/) |
 | Sega Master System | 365 | 368 | [Sega](https://www.sega.jp/history/hard/mastersystem/) |
 | Sega Mega Drive II | 220 | 220 | [Sega PAL service manual](https://segaretro.org/images/a/af/Sega_Service_Manual_-_Genesis_II_-_Mega_Drive_II_%28PAL%29_-_001_-_June_1993.pdf#page=3) |
@@ -22,7 +23,7 @@
 | Super Nintendo PAL | 200 | 203.1 | [PAL console](https://emberagames.com/super-nintendo/consoles-super-nintendo/pack-console-super-nintendo-pal/) and [Nintendo SHVC-001 manual](https://manuals.plus/m/935db8250c899ca2991f064b1ab2e027455226b3f20d56ab841e0059be6e954a.pdf#page=21) |
 | Tandy TRS-80 Model III | 490 | 477.2 | [Science Museum Group](https://collection.sciencemuseumgroup.org.uk/objects/co448158) |
 
-The upright uses the height of a comparable cabinet as an estimate. A separate `display_scale` of 0.24 fits the cabinet into the tabletop view.
+Both upright heights are estimates. The SNK mesh carries MVSX graphics and a six-button layout, so the reference includes the MVSX base. Separate `display_scale` values of 0.24 for Arcade and 0.28 for SNK keep both cabinets close to 0.41 m tall in the tabletop view.
 
 ## Framing
 

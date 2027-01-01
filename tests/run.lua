@@ -189,6 +189,34 @@ test("Arcade uses the MAME library and exports a backlit marquee", function()
 	error("Missing marquee in the arcade export")
 end)
 
+test("Neo Geo cabinet has separate controls, a backlit marquee and a credited export", function()
+	local id = "snk_neo_geo_mvs"
+	local entry = by_scene[id]
+	assert(entry and not entry.launcher and entry.height_mm and entry.display_scale)
+	local dir = "works/models/" .. id .. "/"
+	local gltf = native.decode(native.read(dir .. "machine.gltf"))
+	local credit = native.read(dir .. "attribution.txt"):gsub("%s+", " "):gsub(" $", "")
+	assert(credit:find("Ricardo Reis dos Santos", 1, true) and gltf.asset.copyright == credit)
+	assert(gltf.buffers[1].byteLength == #native.read(dir .. "machine.bin"))
+	local counts, marquee = {}, false
+	for _, mesh in ipairs(gltf.meshes) do
+		local count = 0
+		for _, part in ipairs(mesh.primitives) do
+			local mat = gltf.materials[part.material + 1]
+			if mat.name == "MVS_Marquee" then
+				marquee = mat.emissiveTexture and mat.emissiveFactor[1] > 0
+			end
+			count = count + gltf.accessors[part.indices + 1].count // 3
+		end
+		counts[mesh.name] = count
+	end
+	local prefix = "props/" .. id .. "/MVS_"
+	assert(marquee and counts[prefix .. "Cabinet.geo"])
+	-- Each round control has at least ten bands of 48 quads.
+	assert(counts[prefix .. "Buttons.geo"] >= 15 * 10 * 48 * 2)
+	assert(counts[prefix .. "Joysticks.geo"] >= 2 * 10 * 48 * 2)
+end)
+
 test("Mega Drive II assembly keeps one cartridge and two wired controllers", function()
 	local id = "sega_megadrive"
 	local entry = by_scene[id]
@@ -403,7 +431,7 @@ test("preflight and isolated paths", function()
 	local errors, warnings = catalog.preflight(p, machines)
 	assert(#errors >= 5 and #warnings >= 5)
 	assert(hg.IsDir(p.roms .. "mame") and hg.IsDir(p.roms .. "amiga"))
-	assert(#machines == 17)
+	assert(#machines == 18)
 	for i = 2, #machines do
 		assert(machines[i - 1].name < machines[i].name)
 	end

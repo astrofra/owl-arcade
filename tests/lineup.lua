@@ -16,6 +16,7 @@ local shells = {
 	commodore_amiga_cd32 = {"CD32_Plastic"},
 	nec_pcfx = {"console_m_PCFX_0"},
 	nintendo_nes = {"NES_Upper", "NES_Base"},
+	snk_neo_geo_mvs = {"MVS_Cabinet"},
 	sega_dreamcast = {"DC_Case"},
 	sega_master_system = {"SMS_Console"},
 	sega_megadrive = {"MD_Chassis"},

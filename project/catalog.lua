@@ -62,6 +62,11 @@ function M.machines()
 			x = -0.003, z = 0.105
 		},
 		{
+			name = "SNK Neo Geo MVS", scene = "snk_neo_geo_mvs",
+			height_mm = 1447.8, mesh_mm = 1853.1, scale = 0.781285,
+			x = 0.153, z = -0.120, display_scale = 0.28
+		},
+		{
 			name = "Sega Dreamcast", scene = "sega_dreamcast",
 			width_mm = 190, mesh_mm = 190, scale = 1.000000,
 			x = 0.017, z = 0.083,

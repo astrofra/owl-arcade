@@ -170,6 +170,7 @@ The carousel loads each machine's `Screen.geo` and `boot.png` from `project/reso
 | Amiga CD32 | Commodore [Amiga CD32 logo](https://commons.wikimedia.org/wiki/File:Commodore_Amiga_CD32_logo-01-01-01.svg). |
 | NEC PC-FX | NEC [PC-FX wordmark](https://commons.wikimedia.org/wiki/File:PC-FX_textlogo.svg). |
 | Nintendo NES | Nintendo [Entertainment System logo](https://commons.wikimedia.org/wiki/File:NES_logo.svg). |
+| SNK Neo Geo MVS | Static SNK game frame from the source cabinet's `images.jpg`, displayed on a separate curved mesh. |
 | Sega Dreamcast | Sega [Dreamcast logo](https://commons.wikimedia.org/wiki/File:Dreamcast_logo.svg) by Kenji Eno. |
 | Sega Master System | North American [Master System logo](https://commons.wikimedia.org/wiki/File:Sega_Master_System.svg) by RilennEdits. |
 | Sega Mega Drive | [SEGA wordmark](https://commons.wikimedia.org/wiki/File:SEGA_logo.svg) on a white screen. The same mark appears on the console, controllers and cartridge. |
@@ -193,6 +194,7 @@ These Sketchfab models use [CC BY 4.0](https://creativecommons.org/licenses/by/4
 | [Atari 800 XL](https://sketchfab.com/3d-models/atari-800-xl-4c13f37ab16a4bf7b5fee746cbe3634d) | [devilmarkus](https://sketchfab.com/devilmarkus) | Scaled the case, beveled the keys and front panel, applied weighted normals and resized textures. The artist credits an earlier STL without naming its author. |
 | [Retro console Amiga CD32](https://sketchfab.com/3d-models/retro-console-amiga-cd32-db60410314e1467381d3751c213c3696) | [Scar56](https://sketchfab.com/Scar56) in the archive, [Zgon](https://sketchfab.com/Z-gon) on Sketchfab | Rotated and scaled the console and resized textures. |
 | [NES Console and Controller](https://sketchfab.com/3d-models/nes-console-and-controller-ffd427134d5e44b4850628030aa66236) | [Daz (Darren.Hogan)](https://sketchfab.com/Darren.Hogan) | Baked transforms, merged identical UV sets and resized textures. |
+| [SNK Neo-Geo MVS Arcade Cabinet](https://sketchfab.com/3d-models/snk-neo-geo-mvs-arcade-cabinet-game-ready-prop-030393a473044ef88ddda10b2ed5309f) | [Ricardo Reis dos Santos](https://sketchfab.com/KingRichard3d) | Rebuilt 15 buttons and two joysticks, added bevels and weighted normals, separated the curved glass and lit the marquee. |
 | [Sega Dreamcast](https://sketchfab.com/3d-models/sega-dreamcast-f82d99e4739e42f4abfc37cb97918cfc) | [Zerescas](https://sketchfab.com/zerescas) | Scaled the console, merged identical UV sets, resized textures, made the shell opaque and lit the power indicator. |
 | [Sega Master System](https://sketchfab.com/3d-models/sega-master-system-0ec998c9b9de4e7f956cab56bbca3c0f) | [dark_igorek](https://sketchfab.com/dark_igorek) | Removed the presentation floor, baked transforms and packed the resized texture maps. |
 | [Sharp X68000](https://sketchfab.com/3d-models/sharp-x68000-6f3785f6d89b4907a1830d4ec921cbcd) | [MATT (hendanagugar)](https://sketchfab.com/hendanagugar) | Baked the tower transforms and extracted the embedded maps. |

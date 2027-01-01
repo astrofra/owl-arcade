@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Fix the camera and spotlight across all 17 machines. Slide models parallel to the screen with less motion blur.
-- Calibrate chassis scale from [hardware measurements](documentation/lineup.md), standardize shared TV sizes and align the projected silhouettes. Show the upright cabinet at 24% of its reference size.
+- Add the SNK Neo Geo MVS display cabinet with rounded buttons, rebuilt joysticks, weighted normals and a separate curved screen.
+- Fix the camera and spotlight across all 18 machines. Slide models parallel to the screen with less motion blur.
+- Calibrate chassis scale from [hardware measurements](documentation/lineup.md), standardize shared TV sizes and align the projected silhouettes. Scale both cabinets to fit the tabletop view.
 
 ## 1.1.0 — 2027-01-01
 

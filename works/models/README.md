@@ -17,6 +17,16 @@ The [Arcade cabinet](arcade) uses the 441 vertices and UVs of `demo-shadow-2026`
 
 ![Arcade cabinet in the HARFANG carousel](arcade/preview.jpg)
 
+The [SNK Neo Geo MVS](snk_neo_geo_mvs) is a display-only entry. Launch MAME titles from Arcade. [The Blender source](snk_neo_geo_mvs/cabinet.blend) includes the packed textures and editable controls. Each button has a 48-sided collar, recessed cap and gasket. The two sticks use separate grip, steel and dust washer materials. Weighted Normal modifiers preserve sharp edges. The cabinet has a three-segment bevel and an emissive marquee.
+
+Apply modifiers on a copy before joining the controls. Apply object transforms and export the cabinet, buttons and sticks as `MVS_Cabinet`, `MVS_Buttons` and `MVS_Joysticks` with their material slots. Keep the 32 × 24 quad screen separate. Import each GLB into a fresh HARFANG folder at scale 1. Preserve the OpenPBR bindings in `snk_neo_geo_mvs.scn` and regenerate the glTF with `pwsh -File .\5-export_models.ps1 -Machine snk_neo_geo_mvs`.
+
+The ORM texture packs ambient occlusion, roughness and metallic into RGB. The roughness channel uses `clamp(0.7 * source + 86 / 255, 0, 1)` to reduce reflections on the red vinyl.
+
+![SNK Neo Geo MVS in the carousel](snk_neo_geo_mvs/preview.jpg)
+
+![SNK controls rendered in HARFANG](snk_neo_geo_mvs/controls.jpg)
+
 The [Sega Mega Drive II](sega_megadrive) adapts the original 3D model by [siseneg-ages](https://www.cgtrader.com/designers/siseneg-ages) and uses the same TV mesh as the Super Nintendo. Its screen overlay includes the TV scale of 0.425 and placement from the machine scene. Use [console.glb](sega_megadrive/console.glb) to edit the console separately and [rebuild the assembly](../../README.md#sega-mega-drive-ii).
 
 ![Sega Mega Drive II in the HARFANG carousel](sega_megadrive/preview.jpg)
