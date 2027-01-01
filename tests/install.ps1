@@ -52,7 +52,6 @@ try {
         'data\assets_compiled\screens\arcade\Screen.geo','data\assets_compiled\screens\arcade\boot.png',
         'licenses\amiga-memories.txt','data\assets_compiled\props\a500_cpu\a500_cpu.scn',
         'data\assets_compiled\props\a500_cpu\a500_ao.png',
-        'data\assets_compiled\props\a500_cpu\contact.png','data\assets_compiled\props\primitives\ground.geo',
         'data\assets_compiled\props\a500_cpu\amiga_case_grey-light.png','data\assets_compiled\props\a500_cpu\case_orm.png',
         'data\assets_compiled\props\a500_cpu\case_normal.png','data\assets_compiled\props\a500_cpu\keys_light.png',
         'data\settings.lua','data\splash.lua','data\assets_compiled\core\shader\splash.fsb','data\assets_compiled\core\shader\splash.vsb',
@@ -60,6 +59,7 @@ try {
         'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
     }
+    if (Test-Path -LiteralPath "$app\data\assets_compiled\props\a500_cpu\contact.png") { throw 'Obsolete A500 floor mask.' }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
         Where-Object { $_.Name -match '\.py[cw]?$|\.rom$|\.cpr$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {

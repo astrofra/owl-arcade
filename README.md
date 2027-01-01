@@ -83,7 +83,7 @@ The importer converts the FBX in `build/a500`, removes collapsed cover triangles
 
 OpenPBR samples `uAmbientMap` on stage 6 using UV1 for indirect light. On both shell materials, `uOpenPBRSurface.z = 1` also routes base color and ORM to UV1. Key legends and the embossed logo normal map stay on UV0. The glTF export preserves these assignments and leaves tangent generation to the viewer.
 
-`bake-contact.lua` combines the A500, monitor and joystick footprints into one 1024² alpha mask. It reads placement from the machine scene. Update the footprint dimensions in the script if a model changes size. The carousel enables the `floor_contact` plane 0.15 mm above the floor with depth writes disabled. The glTF exporter skips this disabled scene node.
+The A500 chassis sits 6 mm above the floor in the machine scene and glTF. The monitor stays grounded. The carousel eases the spotlight 7° to the right for the A500 so its shadow reaches the front edge of the keyboard.
 
 ## Build and test the installer
 
@@ -115,6 +115,8 @@ The importer accepts JSON, gzip and XZ. It replaces the selected platform lists 
 All scene materials and both material files use `core/shader/openpbr.hps` from HARFANG 4.0.0. Base color and opacity map to `uOpenPBRBaseColor`. ORM maps keep stage 1. Scalar occlusion and metalness map to `uOpenPBRBase.wz`, roughness to `uOpenPBRSpecular.y`. Normal maps stay at stage 2. Emissive maps use stage 4 with white emission at 100 cd/m² to retain the original gain.
 
 The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughness. It fades from 0.30 under the machines to 0.90 behind them. Adjust this map to tune floor reflections independently of the shared shader.
+
+`background.scn` sets the spotlight shadow range to 0.70–4.50 m for depth precision. The moving machines and lit floor span 0.88–4.26 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
 
 In `background.scn`, distance fog blends the far cyclorama into the background from 2.6 to 4.6 scene units along the camera axis. The scene stores the fog color as linear RGB bytes (5, 8, 18) before tone mapping and gamma correction.
 

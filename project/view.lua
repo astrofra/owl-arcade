@@ -41,7 +41,7 @@ end
 -- Frame the upright cabinet, wide A500 keyboard and taller televisions.
 local machine_views = {
 	arcade = {fov = 30, pitch = 5.5, yaw = -30.5},
-	commodore_amiga_500 = {fov = 30.5, pitch = 17, yaw = -34.5},
+	commodore_amiga_500 = {fov = 30.5, pitch = 17, yaw = -34.5, spot_yaw = 7},
 	nec_pcfx = {fov = 38, pitch = 7.5, yaw = -22},
 	nintendo_snes = {fov = 34, pitch = 8.5, yaw = -22}
 }
@@ -122,7 +122,9 @@ function View.open(p)
 	self.rig:SetTransform(self.scene:CreateTransform())
 	camera:GetTransform():SetParent(self.rig)
 	camera:GetTransform():SetPos(camera:GetTransform():GetPos() + hg.Vec3(0, 0.06, 0))
-	light:GetTransform():SetParent(self.rig)
+	self.spot = light:GetTransform()
+	self.spot:SetParent(self.rig)
+	self.default_spot_rot = self.spot:GetRot()
 	camera:GetCamera():SetFov(hg.Deg(28))
 	self.scene:SetCurrentCamera(camera)
 	self.camera = camera
@@ -213,17 +215,14 @@ function View:select(machine, direction)
 	local framing = machine_views[machine.scene]
 	self.target_rot = framing and hg.Vec3(hg.Deg(framing.pitch), hg.Deg(framing.yaw), 0) or self.default_rot
 	self.target_fov = framing and framing.fov or 28
+	-- Cover the front edge of wider keyboards while keeping the original cone angle.
+	self.target_spot_rot = self.default_spot_rot + hg.Vec3(0, hg.Deg(framing and framing.spot_yaw or 0), 0)
 	if machine.scene then
 		local path = "machines/" .. machine.scene .. ".scn"
 		local node, ok = hg.CreateInstanceFromAssets(self.scene, hg.TranslationMat4(hg.Vec3(self.target, 0, 0)),
 			path, self.res, hg.GetForwardPipelineInfo())
 		if ok then
 			self.current = node
-			-- Keep the optional floor shadow out of the glTF assembly and scoped to this instance.
-			local contact = node:GetInstanceSceneView():GetNode(self.scene, "floor_contact")
-			if contact:IsValid() then
-				contact:Enable()
-			end
 			if not self:attach_screen(node, machine.scene) then
 				return false
 			end
@@ -309,6 +308,7 @@ function View:draw(machine, selection, message, seconds)
 	transform:SetPos(hg.Vec3(x, 0, 0))
 	local camera = self.camera:GetTransform()
 	camera:SetRot(self.target_rot + (camera:GetRot() - self.target_rot) * remaining)
+	self.spot:SetRot(self.target_spot_rot + (self.spot:GetRot() - self.target_spot_rot) * remaining)
 	self.fov = self.target_fov + (self.fov - self.target_fov) * remaining
 	self.camera:GetCamera():SetFov(hg.Deg(self.fov))
 	self.scene:Update(hg.time_from_sec_f(seconds))
