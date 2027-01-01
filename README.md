@@ -39,6 +39,12 @@ tests\run.bat
 - `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders all nine entries offline and exits.
 - `install/lua_bullet/hg_lua/` supplies the interpreter, launcher and runtime DLLs. The installed launcher reads `data/launcher.json` and runs `data/main.lua`.
 
+## Export machine models
+
+Run `pwsh -File .\5-export_models.ps1` with PowerShell 7.3+ and HARFANG's `install\gltf_exporter\gltf_exporter.exe`. Use `-Exporter` to override the executable or `-Machine apple_2_e` to export one scene.
+
+The script compiles assets and exports each visible machine assembly from `project/resources/machines`. Each [model folder](works/models) uses the lowercase scene name with punctuation normalized to underscores. `machine.gltf` references `machine.bin` and the existing PNGs under `project/resources/props`. Keep that layout when moving files. The script restores OpenPBR material factors and writes intermediate files and logs to `build/models`. These editing assets stay outside the installer.
+
 ## Build and test the installer
 
 For a release, update `version.txt` in the repository root using `MAJOR.MINOR.PATCH`, then record the changes in `CHANGELOG.md`. The app adds the `v` prefix when displaying the version.
