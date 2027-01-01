@@ -5,3 +5,7 @@ __pycache__/
 /_tmp/
 /db/*.json
 /roms/*/_pouet/
+
+/build/
+/dist/
+/project/assets_compiled/

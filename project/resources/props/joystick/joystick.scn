@@ -230,7 +230,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -250,33 +250,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.09803922474384308,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -302,7 +322,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -322,33 +342,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.09803922474384308,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -374,7 +414,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -394,33 +434,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.09803922474384308,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -446,7 +506,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -466,33 +526,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.9215686917304993,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -518,7 +598,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -538,33 +618,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.9215686917304993,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -590,7 +690,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -610,33 +710,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.09803922474384308,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -662,7 +782,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -682,33 +802,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.09803922474384308,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -734,7 +874,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -754,33 +894,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.09803922474384308,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -806,7 +966,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -826,33 +986,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.9215686917304993,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
@@ -878,7 +1058,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -898,33 +1078,53 @@
 					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								0.9215686917304993,
-								0.09803922474384308,
-								0.09803922474384308,
-								1.0
+								1,
+								1,
+								1,
+								1
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
+								1,
+								0,
 								0.04901961237192154,
-								0.04901961237192154,
-								0.3125
+								1
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.04901961237192154,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],
