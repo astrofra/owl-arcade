@@ -65,6 +65,21 @@ function Write-Machine($gltf, $directory) {
         $image.Remove('bufferView')
         $image.uri = '../../../project/resources/' + (($file.Split('/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
     }
+    # Keep decals on their original UV tile when the source uses edge clamping.
+    $clamp = $null
+    foreach ($texture in $gltf.textures) {
+        $meta = "$resources\$($gltf.images[$texture.source].name).png.meta"
+        if (!(Test-Path -LiteralPath $meta)) { continue }
+        $profile = (Get-Content -LiteralPath $meta -Raw | ConvertFrom-Json).profiles.default
+        if ($profile.'wrap-U' -eq 'Clamp' -and $profile.'wrap-V' -eq 'Clamp') {
+            if ($null -eq $clamp) {
+                if (!$gltf.samplers) { $gltf.samplers = @() }
+                $clamp = $gltf.samplers.Count
+                $gltf.samplers += [ordered]@{wrapS=33071; wrapT=33071}
+            }
+            $texture.sampler = $clamp
+        }
+    }
     $views = [Collections.Generic.List[object]]::new()
     $remap = @{}
     $bin = [IO.MemoryStream]::new()

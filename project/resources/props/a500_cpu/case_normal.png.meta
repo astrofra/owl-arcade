@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "default": {
+      "type": "NormalMap",
+      "compression": "BC5",
+      "wrap-U": "Clamp",
+      "wrap-V": "Clamp"
+    }
+  }
+}

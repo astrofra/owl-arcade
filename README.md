@@ -60,6 +60,17 @@ The script compiles assets and exports each visible machine assembly from `proje
 
 The [screen overlays](works/models/README.md) are edited separately in Blender. Re-exporting the machines leaves `screen.blend` and `screen.glb` untouched.
 
+### Amiga 500 source
+
+The [Amiga model folder](works/models/commodore_amiga_500) includes the original `a500_cpu.FBX` from *Amiga Memories* and its [MIT license](works/models/commodore_amiga_500/amiga-memories.txt). The checked-in HARFANG prop is ready to build. To regenerate it, put FFmpeg on `PATH` and run these commands from the repository root.
+
+```powershell
+pwsh -File .\works\models\commodore_amiga_500\import.ps1
+pwsh -File .\5-export_models.ps1 -Machine commodore_amiga_500
+```
+
+The importer runs HARFANG's FBX converter in `build/a500`, removes collapsed cover triangles and maps 24 material slots to OpenPBR. It packs the case roughness, tints the keyboard mask and clamps the embossed logo to its UV tile. The machine scene positions the computer, monitor and joystick. The glTF exporter preserves texture clamping and leaves tangent generation to the glTF viewer.
+
 ## Build and test the installer
 
 For a release, update `version.txt` in the repository root using `MAJOR.MINOR.PATCH`, then record the changes in `CHANGELOG.md`. The app adds the `v` prefix when displaying the version.
@@ -87,7 +98,7 @@ The importer accepts JSON, gzip and XZ. It replaces the selected platform lists 
 
 ## OpenPBR migration
 
-All 167 scene materials and both material files use `core/shader/openpbr.hps` from HARFANG 4.0.0. Base color and opacity map to `uOpenPBRBaseColor`. ORM maps keep stage 1. Scalar occlusion and metalness map to `uOpenPBRBase.wz`, roughness to `uOpenPBRSpecular.y`. Normal maps stay at stage 2. Emissive maps use stage 4 with white emission at 100 cd/m² to retain the original gain.
+All scene materials and both material files use `core/shader/openpbr.hps` from HARFANG 4.0.0. Base color and opacity map to `uOpenPBRBaseColor`. ORM maps keep stage 1. Scalar occlusion and metalness map to `uOpenPBRBase.wz`, roughness to `uOpenPBRSpecular.y`. Normal maps stay at stage 2. Emissive maps use stage 4 with white emission at 100 cd/m² to retain the original gain.
 
 The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughness. It fades from 0.30 under the machines to 0.90 behind them. Adjust this map to tune floor reflections independently of the shared shader.
 

@@ -63,6 +63,36 @@ test("OpenPBR program, uniforms and texture stages", function()
 	print("OpenPBR materials", checked)
 end)
 
+test("Amiga 500 runtime and glTF include the complete computer", function()
+	local resources = "project/resources/"
+	local assembly = native.decode(native.read(resources .. "machines/commodore_amiga_500.scn"))
+	local prop = "props/a500_cpu/a500_cpu.scn"
+	local instances = {}
+	for _, instance in ipairs(assembly.instances) do
+		instances[instance.name] = true
+	end
+	assert(instances[prop] and instances["props/monitor/monitor.scn"] and instances["props/joystick/joystick.scn"])
+	local computer = native.decode(native.read(resources .. prop))
+	local gltf = native.decode(native.read("works/models/commodore_amiga_500/machine.gltf"))
+	local meshes = {}
+	for _, mesh in ipairs(gltf.meshes) do
+		meshes[mesh.name] = true
+	end
+	assert(#computer.objects == 23)
+	for _, obj in ipairs(computer.objects) do
+		assert(hg.IsFile(resources .. obj.name) and meshes[obj.name], obj.name)
+	end
+	local cover
+	for _, mat in ipairs(gltf.materials) do
+		if mat.name == "a500_top" then
+			cover = mat
+		end
+	end
+	local tex = gltf.textures[cover.normalTexture.index + 1]
+	local sampler = gltf.samplers[tex.sampler + 1]
+	assert(sampler.wrapS == 33071 and sampler.wrapT == 33071, "Amiga logo must not repeat")
+end)
+
 test("CRT overlays share the runtime boot textures", function()
 	for _, machine in ipairs(machines) do
 		if machine.scene then

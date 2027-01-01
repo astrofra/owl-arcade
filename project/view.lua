@@ -38,8 +38,9 @@ local function tint(r, g, b, a)
 	return {hg.MakeUniformSetValue("u_color", hg.Vec4(r, g, b, a))}
 end
 
--- These two televisions extend above the usual desktop framing.
-local tv_views = {
+-- Leave room for the wide A500 keyboard and the two taller televisions.
+local machine_views = {
+	commodore_amiga_500 = {fov = 30.5, pitch = 17, yaw = -34.5},
 	nec_pcfx = {fov = 38, pitch = 7.5, yaw = -22},
 	nintendo_snes = {fov = 34, pitch = 8.5, yaw = -22}
 }
@@ -208,9 +209,9 @@ function View:select(machine, direction)
 		self.previous:GetTransform():SetPos(hg.Vec3(0, 0, 0))
 	end
 	self.target = direction * 3
-	local tv = tv_views[machine.scene]
-	self.target_rot = tv and hg.Vec3(hg.Deg(tv.pitch), hg.Deg(tv.yaw), 0) or self.default_rot
-	self.target_fov = tv and tv.fov or 28
+	local framing = machine_views[machine.scene]
+	self.target_rot = framing and hg.Vec3(hg.Deg(framing.pitch), hg.Deg(framing.yaw), 0) or self.default_rot
+	self.target_fov = framing and framing.fov or 28
 	if machine.scene then
 		local path = "machines/" .. machine.scene .. ".scn"
 		local node, ok = hg.CreateInstanceFromAssets(self.scene, hg.TranslationMat4(hg.Vec3(self.target, 0, 0)),
