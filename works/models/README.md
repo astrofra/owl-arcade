@@ -2,7 +2,7 @@
 
 Each folder pairs an [exported machine](../../README.md#export-machine-models) with a glass surface selected in Blender 4.2. Arcade has no source scene.
 
-![Screen alignment in Blender](screens.jpg)
+![Boot screens and logo cards in Blender](screens.jpg)
 
 | Row | Left | Right |
 | --- | --- | --- |
@@ -19,6 +19,6 @@ The glass follows the original triangles, translated 0.4 mm toward the viewer to
 
 ## Editing
 
-Open `screen.blend` and import the matching `machine.gltf` as a reference. Check the generated color grid in material preview. Keep `ScreenUV` upright and scaled to the full aperture. Disconnect the grid from the white Emission node before exporting only `Screen` as glTF Binary with +Y up, UVs and normals. Keep the grid connected in the saved Blender source.
+Open `screen.blend` and import the matching `machine.gltf` as a reference. The Emission node uses the [display artwork](../../README.md#screen-artwork) from `project/resources/screens/<scene>/boot.png`. Connect the spare alignment grid temporarily to check `ScreenUV`. Restore the boot texture before exporting only `Screen` as glTF Binary with +Y up, UVs and normals. The GLB embeds the PNG.
 
-For HARFANG, import `screen.glb` with `gltf_importer` at scale 1, using a distinct output directory for each machine. Bind the resulting `Screen.geo` to the display shader. The 4.0.0 importer writes legacy PBR uniforms even when given an OpenPBR shader path.
+After geometry edits, import `screen.glb` with HARFANG's `gltf_importer` at scale 1 in a scratch directory. Copy only `Screen.geo` next to the corresponding `boot.png`. Lua binds the OpenPBR material at runtime. Run `1-compile_resources.bat` after any mesh or texture change.

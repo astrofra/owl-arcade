@@ -80,6 +80,25 @@ The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughnes
 
 In `background.scn`, distance fog blends the far cyclorama into the background from 2.6 to 4.6 scene units along the camera axis. The scene stores the fog color as linear RGB bytes (5, 8, 18) before tone mapping and gamma correction.
 
+## CRT displays
+
+The carousel loads each machine's `Screen.geo` and `boot.png` from `project/resources/screens/<scene>/` after asset compilation. These static displays work offline. The screen material uses `uSelfMap` at stage 4. A positive `uOpenPBRSpecular.w` sets the raster line count and enables sRGB decoding, edge falloff and filtered scanlines. Zero preserves standard emission.
+
+### Screen artwork
+
+| Machine | Source |
+| --- | --- |
+| Amstrad CPC 464 | Captured locally in Caprice32 with the 64 KB model and Locomotive BASIC 1.0. |
+| Apple //e | [Applesoft BASIC](https://commons.wikimedia.org/wiki/File:Applesoft_BASIC.png) example at the green prompt. |
+| Atari VCS 2600 | [Fuji](https://commons.wikimedia.org/wiki/File:AtariFuji.svg) and [2600](https://commons.wikimedia.org/wiki/File:Logo_Atari_2600.svg) marks by Atari, vector by Perhelion. |
+| Commodore 64 | Cursor-on frame of [C64 startup](https://commons.wikimedia.org/wiki/File:C64_startup_animiert.gif) by Gedeon. |
+| Amiga 500 | Commodore International's [1985 checkmark logo](https://commons.wikimedia.org/wiki/File:Amiga_Logo_1985.svg). |
+| NEC PC-FX | NEC [PC-FX wordmark](https://commons.wikimedia.org/wiki/File:PC-FX_textlogo.svg). |
+| Super Nintendo | Nintendo [four-color symbol](https://commons.wikimedia.org/wiki/File:Super_Famicom_logo.svg) and [wordmark](https://commons.wikimedia.org/wiki/File:Super_Nintendo_Entertainment_System_logo.svg) by Apollolux. |
+| Tandy TRS-80 III | BASIC prompt typeset from [Getting Started, Models III and IV](https://files.eric.ed.gov/fulltext/ED297689.pdf#page=41). |
+
+The logo layouts are custom title cards. Wikimedia Commons marks the linked artwork as public domain or CC0. Trademarks belong to their respective owners.
+
 ## Credits and license
 
 GPLv3. Concept, code and layout by [Astrofra](https://github.com/astrofra). NEC PC-FX by [Mindtrust](https://sketchfab.com/mindrust). Amstrad CPC by [ebanimations](https://sketchfab.com/ebanimations).

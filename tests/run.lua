@@ -63,6 +63,19 @@ test("OpenPBR program, uniforms and texture stages", function()
 	print("OpenPBR materials", checked)
 end)
 
+test("CRT overlays share the runtime boot textures", function()
+	for _, machine in ipairs(machines) do
+		if machine.scene then
+			local dir = "project/resources/screens/" .. machine.scene .. "/"
+			local png = native.read(dir .. "boot.png")
+			assert(png:sub(1, 8) == "\137PNG\r\n\26\n", dir)
+			assert(hg.IsFile(dir .. "Screen.geo"), dir)
+			local glb = native.read("works/models/" .. machine.scene .. "/screen.glb")
+			assert(glb:find(png, 1, true), machine.scene .. " needs a new screen.glb export")
+		end
+	end
+end)
+
 test("preflight and isolated paths", function()
 	assert(hg.IsPathAbsolute(p.home) and p.assets == root .. "/project/assets_compiled")
 	local errors, warnings = catalog.preflight(p, machines)
