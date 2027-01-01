@@ -21,6 +21,48 @@ local function test(name, fn)
 	print("OK", name)
 end
 
+test("OpenPBR program, uniforms and texture stages", function()
+	local resources = "project/resources/"
+	local program = "core/shader/openpbr.hps"
+	local uniforms = native.decode(native.read(resources .. program)).uniforms
+	local stages = {uBaseOpacityMap = 0, uOcclusionRoughnessMetalnessMap = 1, uNormalMap = 2, uSelfMap = 4}
+	local checked = 0
+	local function validate(material, path)
+		assert(material.program == program, path)
+		local values = {}
+		for _, v in ipairs(material.values) do
+			assert(v.type == "vec4" and #v.value == 4, path)
+			values[v.name] = v.value
+		end
+		for _, uniform in ipairs(uniforms) do
+			assert(values[uniform.name], path .. " missing " .. uniform.name)
+		end
+		for _, texture in ipairs(material.textures or {}) do
+			assert(stages[texture.name] == texture.stage and hg.IsFile(resources .. texture.path), path)
+			if texture.name == "uSelfMap" then
+				assert(values.uOpenPBREmission[4] > 0, path)
+			end
+		end
+		checked = checked + 1
+	end
+	local files = hg.ListDirRecursive(resources, hg.DE_File)
+	for i = 1, #files do
+		local path = resources .. files[i].name
+		if path:match("%.mat$") then
+			validate(native.decode(native.read(path)), path)
+		elseif path:match("%.scn$") then
+			local scene = native.decode(native.read(path))
+			for _, object in ipairs(scene.objects or {}) do
+				for _, material in ipairs(object.materials or {}) do
+					validate(material, path)
+				end
+			end
+		end
+	end
+	assert(checked > 0)
+	print("OpenPBR materials", checked)
+end)
+
 test("preflight and isolated paths", function()
 	assert(hg.IsPathAbsolute(p.home) and p.assets == root .. "/project/assets_compiled")
 	local errors, warnings = catalog.preflight(p, machines)

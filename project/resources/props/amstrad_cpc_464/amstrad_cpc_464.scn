@@ -13594,24 +13594,14 @@
 					"face_culling": "cw",
 					"flags": [],
 					"program": "core/shader/openpbr.hps",
-					"textures": [
-						{
-							"name": "uBaseOpacityMap",
-							"stage": 0
-						},
-						{
-							"name": "uOcclusionRoughnessMetalnessMap",
-							"stage": 1
-						}
-					],
 					"values": [
 						{
 							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								1,
-								1,
-								1,
+								0.7174878716468811,
+								0.7215189933776855,
+								0.31052717566490173,
 								1
 							]
 						},
@@ -16074,28 +16064,14 @@
 					"face_culling": "cw",
 					"flags": [],
 					"program": "core/shader/openpbr.hps",
-					"textures": [
-						{
-							"name": "uBaseOpacityMap",
-							"stage": 0
-						},
-						{
-							"name": "uNormalMap",
-							"stage": 2
-						},
-						{
-							"name": "uOcclusionRoughnessMetalnessMap",
-							"stage": 1
-						}
-					],
 					"values": [
 						{
 							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
-								1,
-								1,
-								1,
+								0.27426159381866455,
+								0.2742616534233093,
+								0.27425891160964966,
 								1
 							]
 						},
