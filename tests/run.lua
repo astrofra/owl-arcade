@@ -426,6 +426,31 @@ test("menu scroll, wrap and short lists", function()
 	end
 end)
 
+test("release years share the title animation and keep undated rows aligned", function()
+	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0, x = 1280, ui_scale = 1,
+		hint = {}, small = {}}, require("view"))
+	local machine = {name = "Amiga", has_years = true, entries = {
+		{title = "First", year = "1992"}, {title = "Local"}, {title = "Third", year = "2019"}
+	}}
+	local labels = {}
+	function view:text(_, font, value, x, y, align, opacity, accent)
+		-- A short list also draws a fading copy at the opposite edge.
+		if not accent and labels[value] and labels[value].accent then return end
+		labels[value] = {font = font, x = x, y = y, opacity = opacity, accent = accent}
+	end
+	view:draw_menu(0, machine, 1, 0.15)
+	local year, title = labels["1992"], labels.First
+	assert(year.font == view.hint and title.font == view.small and year.x < title.x)
+	assert(year.y == title.y and year.opacity == title.opacity and year.accent and title.accent)
+	assert(math.abs((title.x - year.x) - (labels.Third.x - labels["2019"].x)) < 1e-6)
+	view:draw_menu(0, machine, 1, 1)
+	assert(labels.Local.x == labels.First.x and labels.Local.x == labels.Third.x)
+	labels = {}
+	view:scroll(-1)
+	view:draw_menu(0, machine, 3, 0.01)
+	assert(labels["2019"].y == labels.Third.y and labels["2019"].accent)
+end)
+
 test("preflight and isolated paths", function()
 	assert(hg.IsPathAbsolute(p.home) and p.assets == root .. "/project/assets_compiled")
 	local errors, warnings = catalog.preflight(p, machines)
@@ -443,7 +468,7 @@ test("preflight and isolated paths", function()
 end)
 
 test("cache loading, natural order, grouped Amiga disks and MAME XML", function()
-	native.write(p.xml, '<menu><game name="abc"><description>A &amp; B</description></game></menu>')
+	native.write(p.xml, '<menu><game name="abc"><description>A &amp; B</description><year>1986</year></game></menu>')
 	native.write(p.roms .. "mame/abc.zip", "")
 	native.write(p.roms .. "amstrad_cpc/.gitkeep", "")
 	native.write(p.roms .. "amstrad_cpc/Demo 10.dsk", "")
@@ -459,6 +484,8 @@ test("cache loading, natural order, grouped Amiga disks and MAME XML", function(
 	local cpc_entries = by_scene.amstrad_cpc_464.entries
 	assert(#cpc_entries == 2 and cpc_entries[1].title == "Demo 2")
 	assert(by_scene.arcade.entries[1].title == "A & B")
+	assert(by_scene.arcade.has_years and by_scene.arcade.entries[1].year == "1986")
+	assert(not by_scene.amstrad_cpc_464.has_years and not media.year("198?"))
 	local amiga = by_scene.commodore_amiga_500.entries[1]
 	assert(amiga.title == "Owl" and #amiga.filename == 2)
 	local process, err = commands.start(p, by_scene.arcade, by_scene.arcade.entries[1])
@@ -720,6 +747,39 @@ test("Pouet settings preserve other INI options and handle keyboard input", func
 	assert(m.row == 5 and press(hg.K_F10) == "close")
 end)
 
+test("Pouet years migrate offline and use release or party dates, never upload dates", function()
+	local home = paths.new(p.project, root .. "/years")
+	local filename = "pouetdatadump-prods-20261230.json"
+	local dump = home.cache .. filename
+	local prods = {
+		{releaseDate = "1992-00-00", party_year = 1993},
+		{releaseDate = "0000-00-00", party_year = "2001"},
+		{placings = {{year = 2018}, {year = "2014"}}},
+		{addedDate = "2024-01-01", party_year = "0000"}
+	}
+	local entries = {}
+	for id, prod in ipairs(prods) do
+		prod.id, prod.rank, prod.platforms = id, id, {{name = "Amiga OCS/ECS"}}
+		prod.download = "https://example.invalid/" .. id .. ".adf"
+		entries[id] = {id = tostring(id), title = "Demo", filename = {id .. ".adf"}}
+		native.write(home.roms .. "amiga/" .. id .. ".adf", "disk")
+	end
+	native.write(home.manifest, native.encode({version = 1, platforms = {amiga = entries},
+		source = {dump = {filename = filename}}}))
+	assert(pouet.load(home).version == 1)
+	native.write(dump, native.encode({prods = prods}))
+	native.write(dump .. ".index.json", native.encode({amiga = {}, amstrad_cpc = {}, mame = {}}))
+	local old = pouet.load(home).platforms.amiga
+	assert(old[1].year == "1992" and old[2].year == "2001" and old[3].year == "2014" and not old[4].year)
+	assert(old[1].title == "Demo" and old[1].filename[1] == "1.adf")
+	assert(native.decode(native.read(home.manifest)).platforms.amiga[1].year == "1992")
+	prods[3].releaseDate = "2013"
+	native.write(dump, native.encode({prods = prods}))
+	local refreshed = pouet.update(home, {dump = dump, keys = {"amiga"}, limit = 1,
+		get = function() error("unexpected download") end})
+	assert(#refreshed.platforms.amiga == 4 and refreshed.platforms.amiga[3].year == "2013")
+end)
+
 test("Pouet top four, thumbs, index refresh, cancellation and non-destructive resume", function()
 	local home = paths.new(p.project, root .. "/pouet jobs")
 	local function prod(id, votes, place, rank)
@@ -729,6 +789,7 @@ test("Pouet top four, thumbs, index refresh, cancellation and non-destructive re
 	local list = {prod(1, 20, 1, 2), prod(2, 45, 4, 1), prod(3, 60, 5, 5),
 		prod(4, 30, 1, 4), prod(5, 60, 0, 3), prod(6, 40, 0, 6), prod(1, 20, 1, 2)}
 	list[6].placings = {{ranking = "9"}, {ranking = "2"}}
+	list[4].releaseDate = "1994-12-01"
 	local data = native.encode({prods = list})
 	local filename = "pouetdatadump-prods-20261230.json"
 	local info = {filename = filename, url = "https://data.pouet.net/" .. filename, size_in_bytes = #data}
@@ -760,6 +821,7 @@ test("Pouet top four, thumbs, index refresh, cancellation and non-destructive re
 		end}
 	assert(not pcall(pouet.update, home, opts))
 	assert(#calls == 1 and pouet.load(home).platforms.amstrad_cpc[1].id == "4")
+	assert(pouet.load(home).platforms.amstrad_cpc[1].year == "1994")
 	opts.progress = nil
 	local result = pouet.update(home, opts).platforms.amstrad_cpc
 	assert(#calls == 2 and #result == 2 and result[2].id == "1")

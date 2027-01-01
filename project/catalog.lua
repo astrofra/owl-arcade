@@ -189,15 +189,16 @@ local function local_entries(p, key)
 		if not hg.IsFile(p.xml) then
 			return entries
 		end
-		local ok, titles = pcall(native.mame_titles, p.xml)
+		local ok, titles, years = pcall(native.mame_titles, p.xml)
 		if not ok then
 			print("MAME XML", titles)
 			return entries
 		end
 		for _, file in ipairs(files) do
-			local title = titles[file:lower():gsub("%.[^.]+$", "")]
+			local id = file:lower():gsub("%.[^.]+$", "")
+			local title = titles[id]
 			if title then
-				table.insert(entries, {title = title, filename = {file}})
+				table.insert(entries, {title = title, year = years and years[id], filename = {file}})
 			end
 		end
 	else
@@ -230,7 +231,10 @@ function M.load(p, machines, manifest)
 			end
 		end
 		local sort_keys = {}
+		machine.has_years = false
 		for _, entry in ipairs(entries) do
+			entry.year = media.year(entry.year)
+			if entry.year then machine.has_years = true end
 			sort_keys[entry] = sort_key(entry.title)
 		end
 		table.sort(entries, function(a, b)

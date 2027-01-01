@@ -13,6 +13,13 @@ function M.ext(name)
 	return name:lower():match("%.([%w]+)$") or ""
 end
 
+-- Pouët supplies ISO dates, MAME may supply incomplete years like "198?".
+function M.year(value)
+	local text = tostring(value or "")
+	local year = tonumber(text:match("^(%d%d%d%d)%-") or text:match("^%d%d%d%d$"))
+	if year and year >= 1900 and year < 2100 then return tostring(year) end
+end
+
 local function priority(name)
 	local score = 0
 	name = name:lower()

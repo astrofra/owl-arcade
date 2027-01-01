@@ -5,8 +5,10 @@ local media = require("media")
 local arcade = require("arcade")
 local download = require("download")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
+local cache_version = 2
+local indexed_keys = {"amstrad_cpc", "amiga", "mame"}
 
-function M.load(p)
+local function read_manifest(p)
 	if hg.IsFile(p.manifest) then
 		local ok, manifest = pcall(function()
 			local data = native.decode(native.read(p.manifest))
@@ -54,7 +56,7 @@ function M.current(p)
 		if ok and valid_dump(info) and hg.IsFile(p.cache .. info.filename) then return info end
 	end
 	-- Libraries created before the settings screen only recorded this in the manifest.
-	local source = M.load(p).source
+	local source = read_manifest(p).source
 	local info = type(source) == "table" and source.dump
 	if valid_dump(info) and hg.IsFile(p.cache .. info.filename) then return info end
 end
@@ -96,8 +98,19 @@ local function place(prod)
 	return best
 end
 
--- Keep only ranking and import fields. Visit the dump once for all platforms.
-local function collect(file, keys)
+local function release_year(prod)
+	local released = media.year(prod.releaseDate) or media.year(prod.party_year)
+	if released then return released end
+	-- A production may have competed more than once. Ignore the Pouët upload date.
+	for _, placing in pairs(prod.placings or {}) do
+		local y = media.year(placing.year)
+		if y and (not released or y < released) then released = y end
+	end
+	return released
+end
+
+-- Visit the dump once for all platforms.
+local function collect(file, keys, on_index)
 	local selected, platforms = {}, {}
 	for _, key in ipairs(keys) do
 		selected[key] = {}
@@ -105,13 +118,16 @@ local function collect(file, keys)
 	end
 	local function add(key, prod)
 		table.insert(selected[key], {
-			id = tostring(prod.id), name = prod.name, download = prod.download,
+			id = tostring(prod.id), name = prod.name, year = release_year(prod), download = prod.download,
 			rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
 			popularity = tonumber(prod.popularity) or 0, party_place = place(prod),
 			platforms = names(prod.platforms), groups = names(prod.groups)
 		})
 	end
+	local count = 0
 	native.visit_dump(file, function(prod)
+		count = count + 1
+		if on_index and count % 1500 == 0 then on_index() end
 		if type(prod.download) ~= "string" or not prod.download:match("^https?://") or
 			not tostring(prod.id):match("^%d+$") then return end
 		if selected.mame and arcade.rules[tostring(prod.id)] then add("mame", prod) end
@@ -154,7 +170,8 @@ end
 local function candidates(p, options)
 	local current = M.current(p)
 	local file, info, pending
-	if options.resume and current then
+	if options.local_only and not current then return end
+	if (options.local_only or options.resume) and current then
 		file, info = p.cache .. current.filename, current
 	else
 		file, info, pending = latest(p, options)
@@ -163,13 +180,15 @@ local function candidates(p, options)
 	local cache = dest .. ".index.json"
 	if not pending and current and current.filename == info.filename and hg.IsFile(cache) then
 		local ok, index = pcall(function() return native.decode(native.read(cache)) end)
-		if ok and type(index) == "table" and type(index.amstrad_cpc) == "table" and type(index.amiga) == "table"
+		if ok and type(index) == "table" and index.version == cache_version
+			and type(index.amstrad_cpc) == "table" and type(index.amiga) == "table"
 			and type(index.mame) == "table" then
 			return index, info
 		end
 	end
 	notify(options, {phase = "Indexing productions", title = info.filename})
-	local index = collect(file, {"amstrad_cpc", "amiga", "mame"})
+	local index = collect(file, indexed_keys, options.on_index)
+	index.version = cache_version
 	assert(#index.amiga + #index.amstrad_cpc + #index.mame > 0, "Empty Pouet database")
 	if pending then
 		native.write(dest, pending)
@@ -178,6 +197,36 @@ local function candidates(p, options)
 	native.write(cache, native.encode(index))
 	native.write(p.dump, native.encode(info))
 	return index, info
+end
+
+local function update_years(manifest, index)
+	for key in pairs(media.platforms) do
+		local entries = manifest.platforms[key]
+		if entries and index[key] then
+			local years = {}
+			for _, prod in ipairs(index[key]) do years[prod.id] = prod.year end
+			for _, entry in ipairs(entries) do
+				entry.year = years[tostring(entry.id)] or entry.year
+			end
+		end
+	end
+	manifest.version = cache_version
+end
+
+function M.load(p, on_index)
+	local manifest = read_manifest(p)
+	-- Upgrade an existing library once from its local dump, including titles
+	-- outside the current ranking and download limit.
+	if (tonumber(manifest.version) or 1) < cache_version and next(manifest.platforms) then
+		local ok, err = pcall(function()
+			local index = candidates(p, {local_only = true, on_index = on_index})
+			if not index then return end
+			update_years(manifest, index)
+			native.write(p.manifest, native.encode(manifest))
+		end)
+		if not ok then print("Cannot update Pouet years", err) end
+	end
+	return manifest
 end
 
 local function prepare(p, key, prod, options, refresh)
@@ -190,7 +239,7 @@ local function prepare(p, key, prod, options, refresh)
 	local fallback = id .. ".bin"
 	local archive = prefix .. "/" .. (download.filename(prod.download) or fallback)
 	local entry = {
-		id = id, title = title, filename = {archive}, source = "pouet", launchable = false,
+		id = id, title = title, year = prod.year, filename = {archive}, source = "pouet", launchable = false,
 		rank = tonumber(prod.rank) or 0, popularity = tonumber(prod.popularity) or 0,
 		voteup = tonumber(prod.voteup) or 0, party_place = prod.party_place,
 		platforms = prod.platforms, groups = prod.groups,
@@ -243,7 +292,7 @@ function M.update(p, options)
 	end
 	local index, info
 	if options.dump then
-		index = collect(options.dump, keys)
+		index = collect(options.dump, indexed_keys)
 		info = {filename = options.dump:match("[^/\\]+$"), url = options.dump}
 	else
 		index, info = candidates(p, options)
@@ -252,8 +301,8 @@ function M.update(p, options)
 		notify(options, {phase = "Database up to date", title = info.filename})
 		return
 	end
-	local manifest = M.load(p)
-	manifest.version = 1
+	local manifest = read_manifest(p)
+	update_years(manifest, index)
 	manifest.generated_at = os.date("!%Y-%m-%dT%H:%M:%SZ")
 	manifest.source = {index_url = M.index, dump = info}
 	local total, lists = 0, {}

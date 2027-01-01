@@ -187,7 +187,8 @@ static int mame_titles(lua_State *L) {
 	pugi::xml_document doc;
 	auto status = doc.load_file(fs::u8path(string_arg(L, 1)).c_str());
 	check(status, status.description());
-	lua_newtable(L);
+	lua_newtable(L); // titles
+	lua_newtable(L); // years
 	for (auto game : doc.document_element().children()) {
 		auto tag = std::string_view(game.name());
 		if (tag != "game" && tag != "machine")
@@ -195,9 +196,14 @@ static int mame_titles(lua_State *L) {
 		auto id = game.attribute("name").value();
 		auto title = game.child_value("description");
 		lua_pushstring(L, *title ? title : id);
-		lua_setfield(L, -2, id);
+		lua_setfield(L, -3, id);
+		auto year = game.child_value("year");
+		if (*year) {
+			lua_pushstring(L, year);
+			lua_setfield(L, -2, id);
+		}
 	}
-	return 1;
+	return 2;
 }
 
 // Return names, or the bytes of one member by name or CRC32. Never extract archive paths.

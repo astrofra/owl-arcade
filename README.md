@@ -14,6 +14,8 @@ Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the 
 
 Left and Right change machines. Up and Down scroll through titles. **Space** fades to black and launches the selection in full screen. **Escape** exits the active emulator and fades back to the same title. **F10** opens [Pouët settings](#pouët-cache). **Shift+Escape** quits Owl Arcade from the carousel or settings.
 
+The selector shows the release year beside each title. Missing Pouët dates fall back to the party year or earliest recorded competition. Local MAME sets use `mame.xml`. Unknown years stay blank. Older libraries pick up years from the cached Pouët dump on first launch.
+
 | Platform | Media under `roms\` | Required files under the installation's `bin\emulators\` |
 | --- | --- | --- |
 | Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |

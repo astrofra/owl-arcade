@@ -210,7 +210,7 @@ local function main()
 	end
 	local view = View.open(p)
 	local ok, err = xpcall(function()
-		catalog.load(p, machines, pouet.load(p))
+		catalog.load(p, machines, pouet.load(p, function() view:loading(0.82) end))
 		view:loading(0.90)
 		run(view, machines, options)
 	end, debug.traceback)

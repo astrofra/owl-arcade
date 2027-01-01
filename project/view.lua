@@ -327,8 +327,16 @@ function View:draw_menu(id, machine, selection, seconds)
 			local item = entries[catalog.wrap(selection + i, #entries)]
 			local enter = ease((self.menu_age - 0.018 * math.max(0, i)) / 0.24)
 			local x = 0.05 - 0.012 * (1 - enter)
-			self:text(id, self.small, item.title, x, 0.45 + row * 0.04, hg.DTHA_Left,
-				enter * visible, i == 0)
+			local y, opacity = 0.45 + row * 0.04, enter * visible
+			if machine.has_years then
+				local unit = self.ui_scale / self.x
+				if item.year then
+					self:text(id, self.hint, item.year, x + 38 * unit, y, hg.DTHA_Right,
+						opacity * (i == 0 and 1 or 0.75), i == 0)
+				end
+				x = x + 52 * unit
+			end
+			self:text(id, self.small, item.title, x, y, hg.DTHA_Left, opacity, i == 0)
 		end
 	end
 	self:text(id, self.small, ">>", 0.045 - 0.006 * math.abs(self.row_shift), 0.45,
