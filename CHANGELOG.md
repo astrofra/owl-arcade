@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Wait for Owl Arcade to regain focus and a usable framebuffer after emulator exit. Hold black for 150 ms, then fade the carousel and text in together over 900 ms.
 - Bundle BlastEm 1.0.0 for Windows x64 in the repository and installer. Launch Sega Mega Drive cartridges in full screen and press Escape to return to the carousel.
 - Add Sega Mega Drive to F10 and `--platform sega_megadrive` to the Pouët importer. Rank by votes or party results, resume downloads and prefer hardware ROMs in multi-build archives.
 - Tighten spotlight contact shadows with a 2048² D32 map, lower depth bias and a two-texel normal offset in OpenPBR.

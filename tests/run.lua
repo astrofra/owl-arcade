@@ -533,14 +533,24 @@ test("emulator launch waits for black and fades back to the same selection", fun
 	local machine = {launcher = true, entries = {{}, {filename = {"demo.adf"}}}}
 	local view = {keyboard = {Update = function() end}, win = {}}
 	local is_open, tick, update, start = hg.IsWindowOpen, hg.TickClock, hg.UpdateWindow, commands.start
-	hg.IsWindowOpen = function(win) return win == view.win end
+	local focus, size = hg.WindowHasFocus, hg.GetWindowFrameBufferSize
+	local phase, last, frames, failure, polls, closing
+	hg.IsWindowOpen = function(win) return win == view.win and not (closing and polls >= 2) end
 	hg.TickClock = function() return hg.time_from_ms(25) end
-	hg.UpdateWindow = function() end
-	local phase, last, frames, failure
+	hg.UpdateWindow = function()
+		if phase == 2 then polls = polls + 1 end
+	end
+	hg.WindowHasFocus = function(win) return win == view.win and polls >= 3 end
+	hg.GetWindowFrameBufferSize = function() return true, polls >= 4 and 1280 or 0, 720 end
 	function view:draw(selected, index, message, _, alpha)
 		assert(selected == machine and index == 2 and alpha >= 0 and alpha <= 1)
 		assert(phase == 0 and alpha >= last or phase == 2 and alpha <= last)
 		assert(message == (phase == 2 and failure or nil))
+		if phase == 2 then
+			assert(polls == 4, "Fade started before the window was ready")
+			if frames < 5 then assert(alpha == 1) end
+			if frames == 23 then assert(math.abs(alpha - 0.5) < 0.001) end
+		end
 		last, frames = alpha, frames + 1
 	end
 	function view:black()
@@ -555,13 +565,20 @@ test("emulator launch waits for black and fades back to the same selection", fun
 		return child
 	end
 	assert(play(view, p, machine, 3) == "No media selected")
-	for attempt = 1, 2 do
-		phase, last, frames = 0, 0, 0
+	for attempt = 1, 3 do
+		phase, last, frames, polls = 0, 0, 0, 0
 		failure = attempt == 2 and "Missing emulator" or nil
+		closing = attempt == 3
 		assert(play(view, p, machine, 2) == failure)
-		assert(phase == 2 and last == 0 and frames > 5)
+		assert(phase == 2)
+		if closing then
+			assert(last == 1 and frames == 0)
+		else
+			assert(last == 0 and frames >= 42 and frames <= 43)
+		end
 	end
 	hg.IsWindowOpen, hg.TickClock, hg.UpdateWindow, commands.start = is_open, tick, update, start
+	hg.WindowHasFocus, hg.GetWindowFrameBufferSize = focus, size
 end)
 
 test("compressed dumps and invalid archives", function()

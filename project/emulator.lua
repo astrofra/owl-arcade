@@ -3,18 +3,32 @@ local native = require("owl_native")
 local commands = require("commands")
 local M = {}
 
+local function can_present(win)
+	if not hg.WindowHasFocus(win) then return false end
+	local ok, width, height = hg.GetWindowFrameBufferSize(win)
+	return ok and width > 0 and height > 0
+end
+
 local function fade(view, machine, selection, out, message)
-	local duration = out and 0.35 or 0.45
-	local elapsed = 0
+	local duration = out and 0.35 or 0.90
+	-- Keep the first restored frames black while Windows finishes switching displays.
+	local elapsed = out and 0 or -0.15
 	hg.TickClock()
 	while hg.IsWindowOpen(view.win) and elapsed < duration do
-		local dt = math.min(0.05, hg.time_to_sec_f(hg.TickClock()))
-		elapsed = math.min(duration, elapsed + dt)
-		local t = elapsed / duration
-		local opacity = t * t * (3 - 2 * t)
-		view:draw(machine, selection, message, dt, out and opacity or 1 - opacity)
-		-- Consume input during the fade. A held key must not launch a second session.
-		view.keyboard:Update()
+		if out or can_present(view.win) then
+			local dt = math.min(0.05, hg.time_to_sec_f(hg.TickClock()))
+			elapsed = math.min(duration, elapsed + dt)
+			local t = math.max(0, elapsed / duration)
+			local opacity = t * t * (3 - 2 * t)
+			view:draw(machine, selection, message, dt, out and opacity or 1 - opacity)
+			-- Consume input during the fade. A held key must not launch a second session.
+			view.keyboard:Update()
+		else
+			-- Emulator exit can precede focus or framebuffer restoration.
+			hg.UpdateWindow(view.win)
+			hg.Sleep(hg.time_from_ms(10))
+			hg.TickClock()
+		end
 	end
 end
 
