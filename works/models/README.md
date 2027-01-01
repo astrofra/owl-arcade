@@ -11,6 +11,8 @@ Each folder pairs an [exported machine](../../README.md#export-machine-models) w
 | 3 | Commodore Amiga 500 | NEC PC-FX |
 | 4 | Super Nintendo | Tandy TRS-80 III |
 
+The Amiga 500 overlay and preview use [Kickstart 1.3](https://commons.wikimedia.org/wiki/File:Kickstart1_3.png) by Perhelion. The framed, pixel-doubled artwork is licensed under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/).
+
 The [Arcade cabinet](arcade) uses the 441 vertices and UVs of `demo-shadow-2026`’s separate `arcade_screen_42.geo` mesh. The overlay includes the assembly scale (0.305), yaw (−6.5°) and vertical offset (0.57 mm).
 
 ![Arcade cabinet in the HARFANG carousel](arcade/preview.jpg)

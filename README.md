@@ -133,12 +133,12 @@ The carousel loads each machine's `Screen.geo` and `boot.png` from `project/reso
 | Arcade | Static *Ghosts ’n Goblins* frame by Capcom from `demo-shadow-2026/src/assets/props/arcade/arcade_screen/arcade_gng_screen.png`. |
 | Atari VCS 2600 | [Fuji](https://commons.wikimedia.org/wiki/File:AtariFuji.svg) and [2600](https://commons.wikimedia.org/wiki/File:Logo_Atari_2600.svg) marks by Atari, vector by Perhelion. |
 | Commodore 64 | Cursor-on frame of [C64 startup](https://commons.wikimedia.org/wiki/File:C64_startup_animiert.gif) by Gedeon. |
-| Amiga 500 | Commodore International's [1985 checkmark logo](https://commons.wikimedia.org/wiki/File:Amiga_Logo_1985.svg). |
+| Amiga 500 | [Kickstart 1.3 Workbench disk prompt](https://commons.wikimedia.org/wiki/File:Kickstart1_3.png) by Perhelion, centered on a white 320 × 200 raster and doubled with nearest-neighbor sampling. The adapted artwork retains the [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. |
 | NEC PC-FX | NEC [PC-FX wordmark](https://commons.wikimedia.org/wiki/File:PC-FX_textlogo.svg). |
 | Super Nintendo | Nintendo [four-color symbol](https://commons.wikimedia.org/wiki/File:Super_Famicom_logo.svg) and [wordmark](https://commons.wikimedia.org/wiki/File:Super_Nintendo_Entertainment_System_logo.svg) by Apollolux. |
 | Tandy TRS-80 III | BASIC prompt typeset from [Getting Started, Models III and IV](https://files.eric.ed.gov/fulltext/ED297689.pdf#page=41). |
 
-The logo layouts are custom title cards. Wikimedia Commons marks the linked artwork as public domain or CC0. Trademarks belong to their respective owners.
+The logo layouts are custom title cards. The other images from Wikimedia Commons are marked as public domain or CC0. Trademarks belong to their respective owners.
 
 ## Credits and license
 
