@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Lock the camera angle and field of view across all 17 machines. Move the camera to frame each model.
-- Slide machines parallel to the screen, reduce motion blur and extend the spotlight shadow range to cover the new path.
+- Fix the camera and spotlight across all 17 machines. Slide models parallel to the screen with less motion blur.
+- Calibrate chassis scale from [hardware measurements](documentation/lineup.md), standardize shared TV sizes and align the projected silhouettes. Show the upright cabinet at 24% of its reference size.
 
 ## 1.1.0 — 2027-01-01
 

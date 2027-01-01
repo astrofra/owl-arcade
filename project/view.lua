@@ -39,27 +39,6 @@ local function tint(r, g, b, a)
 	return {hg.MakeUniformSetValue("u_color", hg.Vec4(r, g, b, a))}
 end
 
--- Camera-local offsets in metres, measured from each assembly's origin.
--- The lens and orientation are shared by all machines in background.scn.
-local machine_views = {
-	amstrad_cpc_464 = {right = -0.06, up = 0.02, distance = 1.68},
-	apple_2_e = {right = 0.06, up = 0.12, distance = 1.72},
-	arcade = {right = -0.06, up = 0.23, distance = 2.09},
-	atari_800_xl = {right = -0.06, up = 0.05, distance = 1.45},
-	atari_vcs_2600 = {right = -0.05, up = 0.12, distance = 1.50},
-	commodore_64 = {right = 0.02, up = 0.09, distance = 1.35},
-	commodore_amiga_500 = {right = -0.21, up = 0, distance = 1.62, spot_yaw = 7},
-	commodore_amiga_cd32 = {right = -0.05, up = 0.06, distance = 1.45, spot_yaw = 3},
-	nec_pcfx = {right = 0.23, up = 0.28, distance = 2.52},
-	nintendo_nes = {right = -0.05, up = 0.04, distance = 1.50, spot_yaw = 5},
-	sega_dreamcast = {right = -0.02, up = 0.07, distance = 1.35},
-	sega_master_system = {right = -0.09, up = 0.05, distance = 1.59, spot_yaw = 5},
-	sega_megadrive = {right = -0.12, up = 0.03, distance = 1.52, spot_yaw = 4},
-	sharp_x68000 = {right = -0.05, up = 0.09, distance = 1.53, spot_yaw = 6},
-	sinclair_zx_spectrum_128k = {right = -0.05, up = 0.07, distance = 1.45},
-	nintendo_snes = {right = 0.09, up = 0.15, distance = 2.35},
-	tandy_trs_80 = {right = -0.06, up = 0.05, distance = 1.40}
-}
 local travel_duration, slide_distance = 0.80, 2.8
 
 local function glyphs()
@@ -144,10 +123,7 @@ function View.open(p)
 	end
 	self.scene:SetCurrentCamera(camera)
 	self.camera = camera
-	self.camera_axes = hg.RotationMat3(camera:GetTransform():GetRot())
-	self.default_position = camera:GetTransform():GetPos()
-	self.spot = light:GetTransform()
-	self.default_spot_rot = self.spot:GetRot()
+	self.slide_axis = hg.GetX(hg.RotationMat3(camera:GetTransform():GetRot()))
 	self:loading(0.45)
 
 	local config = hg.ForwardPipelineAAAConfig()
@@ -222,19 +198,42 @@ local function remove_machine(scene, node)
 	end
 end
 
+local function place_assembly(scene, node, machine)
+	local scale = machine.scale * (machine.display_scale or 1)
+	local tv = machine.tv
+	if tv then
+		-- The glass is baked into the root object. Scale it and the TV together,
+		-- then restore the physical size of the console and its peripherals.
+		scale = scale * tv.scale
+		local factor = 1 / tv.scale
+		local offset = hg.Vec3(tv.console_x or 0, 0, tv.console_z or 0) * (1 / scale)
+		local nodes = node:GetInstanceSceneView():GetNodes(scene)
+		for i = 1, #nodes do
+			local part = nodes[i]
+			if part:GetName() ~= tv.node then
+				local transform = part:GetTransform()
+				transform:SetScale(transform:GetScale() * factor)
+				transform:SetPos(transform:GetPos() * factor + offset)
+			end
+		end
+	end
+	node:GetTransform():SetScale(hg.Vec3(scale, scale, scale))
+end
+
 function View:select(machine, direction)
 	self.menu_age, self.row_shift, self.direction = 0, 0, direction
 	-- On reversal, bring the outgoing assembly back from its current position.
 	-- On another quick step, keep the more visible of the two assemblies.
 	if self.previous and self.previous_scene == machine.scene then
 		self.current, self.previous = self.previous, self.current
-		self.previous_scene = self.current_scene
+		self.previous_scene, self.previous_target = self.current_scene, self.current_target
 	else
 		local discard = self.previous
 		if self.previous and self.travel < travel_duration / 2 then
 			discard = self.current
 		else
 			self.previous, self.previous_scene = self.current, self.current_scene
+			self.previous_target = self.current_target
 		end
 		remove_machine(self.scene, discard)
 		self.current = nil
@@ -242,25 +241,22 @@ function View:select(machine, direction)
 	self.current_scene = machine.scene
 
 	-- Slide parallel to the image plane so lateral motion never changes depth.
-	self.slide = hg.GetX(self.camera_axes) * (direction * slide_distance)
-	self.current_start = self.current and self.current:GetTransform():GetPos() or self.slide
-	self.previous_start = self.previous and self.previous:GetTransform():GetPos()
+	self.slide = self.slide_axis * (direction * slide_distance)
+	self.current_target = hg.Vec3(machine.x, 0, machine.z)
+	self.current_start = self.current and self.current:GetTransform():GetPos() or self.current_target + self.slide
+	if self.previous then
+		self.previous_start = self.previous:GetTransform():GetPos()
+		self.previous_end = self.previous_target - self.slide
+	end
 	self.travel = direction == 0 and travel_duration or 0
-	self.camera_start = self.camera:GetTransform():GetPos()
-	local framing = machine_views[machine.scene]
-	local destination = framing and self.camera_axes * hg.Vec3(framing.right, framing.up, -framing.distance)
-		or self.default_position
-	self.camera_offset = destination - self.camera_start
-	self.moving_closer = hg.Dot(self.camera_offset, hg.GetZ(self.camera_axes)) > 0
-	-- Keep the foreground controls in the spotlight without widening the cone.
-	self.spot_start = self.spot:GetRot()
-	self.target_spot_rot = self.default_spot_rot + hg.Vec3(0, hg.Deg(framing and framing.spot_yaw or 0), 0)
+
 	if machine.scene and not self.current then
 		local path = "machines/" .. machine.scene .. ".scn"
-		local node, ok = hg.CreateInstanceFromAssets(self.scene, hg.TranslationMat4(self.slide),
+		local node, ok = hg.CreateInstanceFromAssets(self.scene, hg.TranslationMat4(self.current_start),
 			path, self.res, hg.GetForwardPipelineInfo())
 		if ok then
 			self.current = node
+			place_assembly(self.scene, node, machine)
 			if not self:attach_screen(node, machine.scene) then
 				return false
 			end
@@ -437,15 +433,11 @@ function View:move_carousel(seconds)
 	local leaving, arriving = t * t, (1 - t) * (1 - t)
 	-- Bring the next machine into view before the old one leaves the frame.
 	if self.previous then
-		self.previous:GetTransform():SetPos(self.previous_start * (1 - leaving) - self.slide * leaving)
+		self.previous:GetTransform():SetPos(self.previous_start * (1 - leaving) + self.previous_end * leaving)
 	end
 	if self.current then
-		self.current:GetTransform():SetPos(self.current_start * arriving)
+		self.current:GetTransform():SetPos(self.current_target + (self.current_start - self.current_target) * arriving)
 	end
-	-- Keep the camera farther back while a tall cabinet crosses the frame.
-	local dolly = self.moving_closer and leaving or 1 - arriving
-	self.camera:GetTransform():SetPos(self.camera_start + self.camera_offset * dolly)
-	self.spot:SetRot(self.spot_start + (self.target_spot_rot - self.spot_start) * t)
 	if self.travel < travel_duration then return false end
 	remove_machine(self.scene, self.previous)
 	self.previous, self.previous_scene, self.travel = nil, nil, nil

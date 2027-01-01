@@ -85,10 +85,12 @@ local function run(view, machines, options)
 	local current, selection, held, delay = 1, 1, 0, 0
 	local message, ready
 	local keyboard = view.keyboard
-	local rotation, fov
+	local position, rotation, fov, forward
 	if options.smoke then
+		position = view.camera:GetTransform():GetPos()
 		rotation = view.camera:GetTransform():GetRot()
 		fov = view.camera:GetCamera():GetFov()
+		forward = hg.GetZ(hg.RotationMat3(rotation))
 	end
 	local function select_machine(step)
 		current = catalog.wrap(current + step, #machines)
@@ -127,7 +129,7 @@ local function run(view, machines, options)
 		end
 		local dt = math.min(0.1, hg.time_to_sec_f(hg.TickClock()))
 		if options.smoke then
-			-- Exercise the full intro and camera transitions with a fixed time step.
+			-- Exercise the full intro and carousel transitions with a fixed time step.
 			dt = 0.25
 			if tick > 0 and tick % smoke_frames == 0 then
 				assert(ready and not view.splash, "Carousel transition did not finish")
@@ -165,8 +167,16 @@ local function run(view, machines, options)
 		local status = delay > 0 and message
 		ready = view:draw(machine, selection, status, dt)
 		if options.smoke then
-			assert(hg.Dist(view.camera:GetTransform():GetRot(), rotation) < 1e-6
-				and view.camera:GetCamera():GetFov() == fov, "Camera angle or lens changed on " .. machine.name)
+			assert(hg.Dist(view.camera:GetTransform():GetPos(), position) < 1e-6
+				and hg.Dist(view.camera:GetTransform():GetRot(), rotation) < 1e-6
+				and view.camera:GetCamera():GetFov() == fov, "Camera moved or lens changed on " .. machine.name)
+			local transform = view.current:GetTransform()
+			local delta = transform:GetPos() - hg.Vec3(machine.x, 0, machine.z)
+			local scale = machine.scale * (machine.display_scale or 1) * (machine.tv and machine.tv.scale or 1)
+			assert(math.abs(hg.Dot(delta, forward)) < 1e-5 and (not ready or hg.Len(delta) < 1e-5),
+				"Unexpected carousel position on " .. machine.name)
+			assert(hg.Dist(transform:GetScale(), hg.Vec3(scale, scale, scale)) < 1e-5,
+				"Unexpected assembly scale on " .. machine.name)
 		end
 		tick = tick + 1
 		if options.smoke and tick >= #machines * smoke_frames + 3 then

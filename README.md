@@ -37,7 +37,7 @@ fullscreen = true
 
 `true` uses a borderless window covering the primary monitor at its current desktop resolution. `false` opens a standard 1280 × 720 window. Existing settings and additional INI sections are preserved.
 
-The carousel keeps a 30° vertical field of view, 14° pitch and −29° yaw throughout navigation. Set the shared camera in `project/resources/background.scn`. Adjust `right`, `up` and `distance` in `project/view.lua` to frame each assembly in camera-local metres. Machines slide parallel to the image plane over 0.8 seconds.
+The camera and spotlight stay fixed. The camera uses a 30° vertical field of view, 14° pitch and −29° yaw. Each machine slides parallel to the image plane over 0.8 seconds. See [lineup calibration](documentation/lineup.md) for physical dimensions, scale factors and positioning in `project/catalog.lua`.
 
 ## Build from source
 
@@ -100,7 +100,7 @@ The importer converts the FBX in `build/a500`, removes collapsed cover triangles
 
 OpenPBR samples `uAmbientMap` on stage 6 using UV1 for indirect light. On both shell materials, `uOpenPBRSurface.z = 1` also routes base color and ORM to UV1. Key legends and the embossed logo normal map stay on UV0. The glTF export preserves these assignments and leaves tangent generation to the viewer.
 
-The A500 chassis sits 6 mm above the floor in the machine scene and glTF. The monitor stays grounded. The carousel eases the spotlight 7° to the right for the A500 so its shadow reaches the front edge of the keyboard.
+The A500 chassis sits 6 mm above the floor in the machine scene and glTF. The monitor stays grounded.
 
 ## Build and test the installer
 
@@ -148,7 +148,7 @@ All scene materials and both material files use `core/shader/openpbr.hps` from H
 
 The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughness. It fades from 0.30 under the machines to 0.90 behind them. Adjust this map to tune floor reflections independently of the shared shader.
 
-`background.scn` sets the spotlight shadow range to 0.42–4.50 m. The moving machines and lit floor span 0.46–4.26 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
+`background.scn` sets the spotlight shadow range to 0.65–4.50 m. The moving machines and lit floor span 0.75–4.37 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
 
 In `background.scn`, distance fog blends the far cyclorama into the background from 2.6 to 4.6 scene units along the camera axis. The scene stores the fog color as linear RGB bytes (5, 8, 18) before tone mapping and gamma correction.
 

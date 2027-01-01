@@ -71,13 +71,19 @@ test("OpenPBR program, uniforms and texture stages", function()
 	print("OpenPBR materials", checked)
 end)
 
+test("Carousel chassis dimensions and projected centres", function()
+	require("tests.lineup")(machines)
+end)
+
 test("Spotlight shadow range covers the carousel and the lit floor", function()
 	local scene = native.decode(native.read("project/resources/background.scn"))
 	local light = scene.lights[1]
 	assert(light.type == "spot" and light.shadow_type == "map")
 	-- Depth along the spotlight axis during a full carousel sweep, in metres.
-	assert(light.shadow_near >= 0.4 and light.shadow_near < 0.46)
-	assert(light.shadow_far > 4.26 and light.shadow_far <= 5)
+	assert(light.shadow_near >= 0.6 and light.shadow_near < 0.75)
+	local pitch = hg.Deg(scene.transforms[3].rot[1])
+	local floor_depth = scene.transforms[3].pos[2] * math.cos(light.outer_angle) / math.sin(pitch - light.outer_angle)
+	assert(light.shadow_far > floor_depth and light.shadow_far <= 5)
 end)
 
 test("Amiga 500 runtime and glTF include the complete computer", function()

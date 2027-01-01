@@ -5,25 +5,101 @@ local media = require("media")
 local commands = require("commands")
 local M = {}
 
+-- Chassis measurements and projection method in documentation/lineup.md.
+-- Scale is physical / mesh. Floor coordinates are in metres.
 function M.machines()
 	return {
-		{name = "Amstrad CPC 464", scene = "amstrad_cpc_464", folder = "amstrad_cpc", launcher = true},
-		{name = "Apple //e", scene = "apple_2_e", folder = "apple_2"},
-		{name = "Arcade", scene = "arcade", folder = "mame", launcher = true},
-		{name = "Atari 800 XL", scene = "atari_800_xl"},
-		{name = "Atari VCS 2600", scene = "atari_vcs_2600"},
-		{name = "Commodore 64", scene = "commodore_64"},
-		{name = "Commodore Amiga", scene = "commodore_amiga_500", folder = "amiga", launcher = true},
-		{name = "Commodore Amiga CD32", scene = "commodore_amiga_cd32"},
-		{name = "Nec PC/FX", scene = "nec_pcfx"},
-		{name = "Nintendo NES", scene = "nintendo_nes"},
-		{name = "Sega Dreamcast", scene = "sega_dreamcast"},
-		{name = "Sega Master System", scene = "sega_master_system"},
-		{name = "Sega Mega Drive", scene = "sega_megadrive"},
-		{name = "Sharp X68000", scene = "sharp_x68000"},
-		{name = "Sinclair ZX Spectrum 128K", scene = "sinclair_zx_spectrum_128k"},
-		{name = "Super Nintendo", scene = "nintendo_snes"},
-		{name = "Tandy TRS-80 III", scene = "tandy_trs_80", folder = "tandy_trs_80"}
+		{
+			name = "Amstrad CPC 464", scene = "amstrad_cpc_464", folder = "amstrad_cpc", launcher = true,
+			width_mm = 580, mesh_mm = 735.8, scale = 0.788258,
+			x = -0.056, z = 0.330
+		},
+		{
+			name = "Apple //e", scene = "apple_2_e", folder = "apple_2",
+			width_mm = 384.3, mesh_mm = 487.9, scale = 0.787661,
+			x = -0.027, z = 0.055
+		},
+		{
+			name = "Arcade", scene = "arcade", folder = "mame", launcher = true,
+			height_mm = 1752.6, mesh_mm = 690.7, scale = 2.537426,
+			x = 0.171, z = -0.155, display_scale = 0.24
+		},
+		{
+			name = "Atari 800 XL", scene = "atari_800_xl",
+			width_mm = 376, mesh_mm = 376, scale = 1.000000,
+			x = -0.012, z = 0.181
+		},
+		{
+			name = "Atari VCS 2600", scene = "atari_vcs_2600",
+			width_mm = 346.1, mesh_mm = 344.7, scale = 1.004062,
+			x = 0.038, z = -0.155,
+			tv = {node = "tv_vintage", scale = 0.8565, console_z = 0.14}
+		},
+		{
+			name = "Commodore 64", scene = "commodore_64",
+			width_mm = 404, mesh_mm = 404, scale = 1.000000,
+			x = -0.017, z = 0.006
+		},
+		{
+			name = "Commodore Amiga", scene = "commodore_amiga_500", folder = "amiga", launcher = true,
+			width_mm = 474, mesh_mm = 461.8, scale = 1.026418,
+			x = -0.049, z = 0.463
+		},
+		{
+			name = "Commodore Amiga CD32", scene = "commodore_amiga_cd32",
+			width_mm = 311, mesh_mm = 310, scale = 1.003226,
+			x = -0.014, z = 0.154
+		},
+		{
+			name = "Nec PC/FX", scene = "nec_pcfx",
+			width_mm = 132, mesh_mm = 142.8, scale = 0.924370,
+			x = 0.029, z = -0.038,
+			tv = {node = "tv_medium_size", scale = 0.46, console_x = -0.15}
+		},
+		{
+			name = "Nintendo NES", scene = "nintendo_nes",
+			width_mm = 256, mesh_mm = 256, scale = 1.000000,
+			x = -0.003, z = 0.105
+		},
+		{
+			name = "Sega Dreamcast", scene = "sega_dreamcast",
+			width_mm = 190, mesh_mm = 190, scale = 1.000000,
+			x = 0.017, z = 0.083,
+			tv = {node = "tv_medium_size", scale = 1.0705}
+		},
+		{
+			name = "Sega Master System", scene = "sega_master_system",
+			width_mm = 365, mesh_mm = 368, scale = 0.991848,
+			x = -0.031, z = 0.168,
+			tv = {node = "tv_medium_size", scale = 0.902}
+		},
+		{
+			name = "Sega Mega Drive", scene = "sega_megadrive",
+			width_mm = 220, mesh_mm = 220, scale = 1.000000,
+			x = -0.013, z = 0.200
+		},
+		{
+			name = "Sharp X68000", scene = "sharp_x68000",
+			width_mm = 155, mesh_mm = 150.1, scale = 1.032645,
+			x = 0.068, z = 0.040
+		},
+		{
+			name = "Sinclair ZX Spectrum 128K", scene = "sinclair_zx_spectrum_128k",
+			width_mm = 344, mesh_mm = 342.9, scale = 1.003208,
+			x = 0.006, z = 0.138,
+			tv = {node = "tv_medium_size", scale = 0.963}
+		},
+		{
+			name = "Super Nintendo", scene = "nintendo_snes",
+			width_mm = 200, mesh_mm = 203.1, scale = 0.984737,
+			x = -0.051, z = 0.053,
+			tv = {node = "tv_medium_size", scale = 0.54, console_z = 0.08}
+		},
+		{
+			name = "Tandy TRS-80 III", scene = "tandy_trs_80", folder = "tandy_trs_80",
+			width_mm = 490, mesh_mm = 477.2, scale = 1.026823,
+			x = -0.007, z = 0.200
+		}
 	}
 end
 
