@@ -1,42 +1,203 @@
-# Owl Arcade :owl:
+# Owl Arcade
 
-Yet Another Retro Arcade/Emulator Front-End :floppy_disk: :computer: :joystick:
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse seventeen machines in an OpenPBR museum and launch Amstrad CPC, Amiga or MAME content.
 
-![Animated GIF of the Front-End main screen](img/hero-animation.gif)
+[Version](version.txt) · [Changelog](CHANGELOG.md)
 
-## Features list `WIP` 
-* Nice 3D UI showing a virtual museum of old machines
-   * each machine screen/monitor shall display a video of a landmark game/demo
-* Launch each emulator from the main menu
-   * Windows emulators are installed locally
-* Parse automatically the rom/disk folders
-* Bootstrap from an arbitrary list of public domain ~games~ demos from pouet.net
-* Installs the emulators automatically
+![Owl Arcade carousel](img/hero-animation.gif)
 
-## Specifications
-* Runs on [Python3](https://www.python.org)
-* Built on top of [HARFANG 3D](https://www.harfang3d.com)
-* Rendering pipeline powered by [BGFX](https://github.com/bkaradzic/bgfx)
-* Supported operating systems
-   * MS Windows 10 x64
-   * Ubuntu x64 `WIP`
+## Install and run
 
-## Pouet content cache
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32 and WinUAE for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no firmware, disks or downloaded productions.
 
-Fetch the current Pouet dump, select the top ranked Amstrad CPC and Amiga productions, download their archives, and build the local launch manifest:
+Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
-```bat
-python -m project.fetch_pouet_prods
+Left and Right change machines. Up and Down scroll through titles. **Space** fades to black and launches the selection in full screen. **Escape** exits the active emulator and fades back to the same title. **F10** opens [Pouët settings](#pouët-cache). **Shift+Escape** quits Owl Arcade from the carousel or settings.
+
+| Platform | Media under `roms\` | Required files under the installation's `bin\emulators\` |
+| --- | --- | --- |
+| Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |
+| Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
+| Arcade | `mame\` ZIP sets | Supply `mame\mame.exe` and its dependencies. Titles come from `mame.xml`. |
+
+Apple II and TRS-80 folders are indexed for browsing. The other models are display-only.
+
+Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
+
+The installed library lives in `%LOCALAPPDATA%\Owl Arcade`. Development builds use the checkout. Set `OWL_ARCADE_HOME` to override the library root. Setup preserves user media and imported firmware on uninstall.
+
+## Display settings
+
+The first launch creates `owl-arcade.ini` in the library root. Edit `%LOCALAPPDATA%\Owl Arcade\owl-arcade.ini` after installation or `owl-arcade.ini` in the checkout during development. Restart Owl Arcade to apply changes.
+
+```ini
+[display]
+fullscreen = true
 ```
 
-Downloaded content is stored under `roms/<platform>/_pouet/`, while metadata is stored in `db/pouet-library.json`. Amstrad CPC ZIP archives are inspected for `.dsk` or `.cpr` media and prepared for launch when possible.
+`true` uses a borderless window covering the primary monitor at its current desktop resolution. `false` opens a standard 1280 × 720 window. Existing settings and additional INI sections are preserved.
 
-## Getting involved
-This project is supposed to contain as much open source as possible.<br>
-License is GPLv3.
+The camera and spotlight stay fixed. The camera uses a 30° vertical field of view, 14° pitch and −29° yaw. Each machine slides parallel to the image plane over 0.8 seconds. See [lineup calibration](documentation/lineup.md) for physical dimensions, scale factors and positioning in `project/catalog.lua`.
 
-## Credits
+## Build from source
 
- - Concept/Code/Layout by [Astrofra](https://github.com/astrofra)
- - `Nec PC-FX` 3D model by [Mindtrust](https://sketchfab.com/mindrust)
- - `Amstrad CPC` 3D model by [ebanimations](https://sketchfab.com/ebanimations)
+Use CMake 3.21+, Visual Studio with x64 C++ tools, a Windows SDK and the HARFANG 4.0.0 workspace. The default `HARFANG_ROOT` is `C:\works\dev\harfang`. No Python installation is required.
+
+```bat
+0-build_native.bat
+1-compile_resources.bat
+tests\run.bat
+2-start_app.bat --smoke
+2-start_app.bat
+```
+
+- `native/` builds `owl_native.dll` against the Lua headers in `harfang3d/extern/lua/src` and `build/lua-cmake-bullet/extern/lua/Release/lua54.lib`. Use `-DLUA_LIB=...` to override the import library.
+- WinHTTP handles downloads. Win32 handles process creation and polling. The module uses HARFANG's nlohmann/json and Assimp's pugixml sources. The static x64 /MD dependencies are minizip-ng, zlib, bzip2, zstd and liblzma. Their default prefix is `build/sfm/installed/x64-windows-static-md-release` under `HARFANG_ROOT`. Override with `0-build_native.bat -DDEPS_ROOT=...`.
+- `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders the intro and all carousel entries offline with a fixed time step, then exits.
+- `install/lua_bullet/hg_lua/` supplies the interpreter, launcher and runtime DLLs. The installed launcher reads `data/launcher.json` and runs `data/main.lua`.
+
+## Export machine models
+
+Run `pwsh -File .\5-export_models.ps1` with PowerShell 7.3+ and HARFANG's `install\gltf_exporter\gltf_exporter.exe`. Use `-Exporter` to override the executable or `-Machine apple_2_e` to export one scene.
+
+The script compiles assets and exports each visible machine assembly from `project/resources/machines`. Each [model folder](works/models) uses the lowercase scene name with punctuation normalized to underscores. `machine.gltf` references `machine.bin` and the existing PNGs under `project/resources/props`. Keep that layout when moving files. The script restores OpenPBR material factors and writes intermediate files and logs to `build/models`. These editing assets stay outside the installer.
+
+The [screen overlays](works/models/README.md) are edited separately in Blender. Re-exporting the machines leaves `screen.blend` and `screen.glb` untouched.
+
+When a model folder contains `attribution.txt`, the exporter copies the credit into `asset.copyright`. Setup ships the [Sketchfab credits](#credits-and-license) in `licenses/<scene>.txt`.
+
+### Arcade cabinet
+
+The [Arcade folder](works/models/arcade) contains the cabinet and CRT source FBXs from `demo-shadow-2026` and its [MIT notice](works/models/arcade/demo-shadow-2026.txt). The HARFANG prop uses the original albedo and ORM maps. The two front triangles of the marquee use a second OpenPBR material that reuses the albedo as an emission map at 60 cd/m².
+
+Run `pwsh -File .\5-export_models.ps1 -Machine arcade` to update the cabinet. If its placement changes, apply the same transform to the curved screen in Blender before exporting the overlay.
+
+### Sega Mega Drive II
+
+The [Mega Drive](works/models/sega_megadrive) is a display-only carousel entry. `console.glb` contains the edited console, one inserted cartridge and two wired controllers. The shell follows the [PAL model's dimensions](https://segaretro.org/images/a/af/Sega_Service_Manual_-_Genesis_II_-_Mega_Drive_II_%28PAL%29_-_001_-_June_1993.pdf#page=3) of 220 × 212 × 59 mm. The red switches and markings follow this [reference photo](https://commons.wikimedia.org/wiki/File:SegaMegadrive2.jpg).
+
+Edit `console.glb` in Blender and keep the embedded `markings.png` texture. Rebuild the OpenPBR prop and export the complete assembly with the shared TV.
+
+```powershell
+pwsh -File .\works\models\sega_megadrive\import.ps1
+pwsh -File .\5-export_models.ps1 -Machine sega_megadrive
+```
+
+### Amiga 500 source
+
+The [Amiga model folder](works/models/commodore_amiga_500) includes the original `a500_cpu.FBX` from *Amiga Memories* and its [MIT license](works/models/commodore_amiga_500/amiga-memories.txt). The app and installer use the baked assets in the checkout. Only texture regeneration requires Python 3, FFmpeg and [geo_ao](https://github.com/astrofra/harfang3d/tree/hg-version/tools/geo_ao) with `--surface` support. Use `-Baker` and `-Python` to override the executables.
+
+```powershell
+.\0-build_native.bat
+python -m pip install numpy scipy Pillow
+pwsh -File .\works\models\commodore_amiga_500\import.ps1
+pwsh -File .\5-export_models.ps1 -Machine commodore_amiga_500
+```
+
+The importer converts the FBX in `build/a500`, removes collapsed cover triangles and maps 24 material slots to OpenPBR. `bake-ao.lua` joins the 23 parts in millimetres for baking and returns UV1 to each part without changing UV0 or local transforms.
+
+`geo_ao --surface` bakes a 2048² atlas with 4 texels of padding, up to 128 rays per texel, 32 mm reach and a 4 mm curvature radius. `patina.py` raises linear visibility to the power 2.4 for the BC4 AO map. It uses signed curvature and seeded 3D noise to age the original case swatch, darken recesses and polish raised edges. The BC7 roughness map retains the FBX specular grain.
+
+OpenPBR samples `uAmbientMap` on stage 6 using UV1 for indirect light. On both shell materials, `uOpenPBRSurface.z = 1` also routes base color and ORM to UV1. Key legends and the embossed logo normal map stay on UV0. The glTF export preserves these assignments and leaves tangent generation to the viewer.
+
+The A500 chassis sits 6 mm above the floor in the machine scene and glTF. The monitor stays grounded.
+
+## Build and test the installer
+
+For a release, update `version.txt` in the repository root using `MAJOR.MINOR.PATCH`, then record the changes in `CHANGELOG.md`. The app adds the `v` prefix when displaying the version.
+
+Use PowerShell 7 and Inno Setup 6.3+ or 7. Set `ISCC` to the compiler path if discovery fails. The script accepts `-Compiler`, `-CrtDir`, `-HarfangRoot` and `-DepsRoot` overrides.
+
+```powershell
+pwsh -NoProfile -File .\4-build_installer.ps1
+pwsh -NoProfile -File .\tests\install.ps1
+pwsh -NoProfile -File .\tests\install.ps1 -ImportFirmware
+```
+
+The build compiles the module and assets, runs offline tests and renders the museum before generating `dist\OwlArcade-Setup-x64.exe`. The two installer checks use a clean Windows account, install under `build\`, run the packaged app without SDK paths and verify uninstall. The import test uses synthetic files. Silent setup accepts `/FIRMWAREDIR="C:\path\to\bin\emulators"`.
+
+## Pouët cache
+
+Press **F10** from the carousel. Use Up and Down to select a row, Left and Right to adjust it and Enter to confirm. Hold Left or Right to change the count faster.
+
+1. **Update Pouët dump** checks the [official feed](https://data.pouet.net/) and indexes the latest productions locally.
+2. Select Amstrad CPC, Amiga OCS/ECS or both. The limit is a target per platform, from 1 to 999 (default 50).
+3. **Most thumbs up** sorts by positive votes, then Pouët rank. **Party top 4** keeps the best recorded place from 1 to 4, then breaks ties by positive votes and Pouët rank.
+4. **Download / resume** uses the local index or fetches one if missing. The carousel pauses during the batch. Escape cancels the current job. Press Escape or F10 again to return.
+
+![Pouët keyboard settings](img/pouet-settings.jpg)
+
+Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
+
+The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. The saved count includes archives without supported media. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
+
+The CLI also supports the original Pouët rank order by default.
+
+```bat
+3-fetch_pouet.bat --dump-only
+3-fetch_pouet.bat --resume --ranking party --platform amiga --platform amstrad_cpc --limit 50
+3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
+3-fetch_pouet.bat --dump C:\dumps\prods.json.gz --metadata-only --limit 10
+```
+
+The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads. Errors are logged to `last-error.log` in the library root.
+
+## OpenPBR migration
+
+All scene materials and both material files use `core/shader/openpbr.hps` from HARFANG 4.0.0. Base color and opacity map to `uOpenPBRBaseColor`. ORM maps keep stage 1. Scalar occlusion and metalness map to `uOpenPBRBase.wz`, roughness to `uOpenPBRSpecular.y`. Normal maps stay at stage 2. Emissive maps use stage 4 with white emission at 100 cd/m² to retain the original gain.
+
+The cyclorama uses the green channel of `props/cyclo/cyclo_ORM.png` for roughness. It fades from 0.30 under the machines to 0.90 behind them. Adjust this map to tune floor reflections independently of the shared shader.
+
+`background.scn` sets the spotlight shadow range to 0.65–4.50 m. The moving machines and lit floor span 0.75–4.37 m along the light axis. Recheck these bounds after changing the spotlight or carousel layout.
+
+In `background.scn`, distance fog blends the far cyclorama into the background from 2.6 to 4.6 scene units along the camera axis. The scene stores the fog color as linear RGB bytes (5, 8, 18) before tone mapping and gamma correction.
+
+## CRT displays
+
+The carousel loads each machine's `Screen.geo` and `boot.png` from `project/resources/screens/<scene>/` after asset compilation. These static displays work offline. The screen material uses `uSelfMap` at stage 4. A positive `uOpenPBRSpecular.w` sets the raster line count and enables sRGB decoding, edge falloff and filtered scanlines. Zero preserves standard emission.
+
+### Screen artwork
+
+| Machine | Source |
+| --- | --- |
+| Amstrad CPC 464 | Captured locally in Caprice32 with the 64 KB model and Locomotive BASIC 1.0. |
+| Apple //e | [Applesoft BASIC](https://commons.wikimedia.org/wiki/File:Applesoft_BASIC.png) example at the green prompt. |
+| Arcade | Static *Ghosts ’n Goblins* frame by Capcom from `demo-shadow-2026/src/assets/props/arcade/arcade_screen/arcade_gng_screen.png`. |
+| Atari 800 XL | BASIC `READY` prompt and cursor based on the [Atari XL User’s Handbook](https://www.atarimania.com/documents/Atari_XL_User_s_Handbook.pdf#page=61). |
+| Atari VCS 2600 | [Fuji](https://commons.wikimedia.org/wiki/File:AtariFuji.svg) and [2600](https://commons.wikimedia.org/wiki/File:Logo_Atari_2600.svg) marks by Atari, vector by Perhelion. |
+| Commodore 64 | Cursor-on frame of [C64 startup](https://commons.wikimedia.org/wiki/File:C64_startup_animiert.gif) by Gedeon. |
+| Amiga 500 | [Kickstart 1.3 Workbench disk prompt](https://commons.wikimedia.org/wiki/File:Kickstart1_3.png) by Perhelion, centered on a white 320 × 200 raster and doubled with nearest-neighbor sampling. The adapted artwork retains the [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) license. |
+| Amiga CD32 | Commodore [Amiga CD32 logo](https://commons.wikimedia.org/wiki/File:Commodore_Amiga_CD32_logo-01-01-01.svg). |
+| NEC PC-FX | NEC [PC-FX wordmark](https://commons.wikimedia.org/wiki/File:PC-FX_textlogo.svg). |
+| Nintendo NES | Nintendo [Entertainment System logo](https://commons.wikimedia.org/wiki/File:NES_logo.svg). |
+| SNK Neo Geo MVS | Static SNK game frame from the source cabinet's `images.jpg`, displayed on a separate curved mesh. |
+| Sega Dreamcast | Sega [Dreamcast logo](https://commons.wikimedia.org/wiki/File:Dreamcast_logo.svg) by Kenji Eno. |
+| Sega Master System | North American [Master System logo](https://commons.wikimedia.org/wiki/File:Sega_Master_System.svg) by RilennEdits. |
+| Sega Mega Drive | [SEGA wordmark](https://commons.wikimedia.org/wiki/File:SEGA_logo.svg) on a white screen. The same mark appears on the console, controllers and cartridge. |
+| Sharp X68000 | Sharp Corporation [X68000 wordmark](https://commons.wikimedia.org/wiki/File:Logo_X68000.png) via Fredscare. |
+| Sinclair ZX Spectrum 128K | Start menu with Tape Loader selected, typeset from the [Spectrum 128 Introduction](https://www.retromaniek.pl/wp-content/uploads/2019/01/Spectrum-128-Introduction.pdf#page=6). |
+| Super Nintendo | Nintendo [four-color symbol](https://commons.wikimedia.org/wiki/File:Super_Famicom_logo.svg) and [wordmark](https://commons.wikimedia.org/wiki/File:Super_Nintendo_Entertainment_System_logo.svg) by Apollolux. |
+| Tandy TRS-80 III | BASIC prompt typeset from [Getting Started, Models III and IV](https://files.eric.ed.gov/fulltext/ED297689.pdf#page=41). |
+
+The logo layouts are custom title cards. The other images from Wikimedia Commons are marked as public domain or CC0. Trademarks belong to their respective owners.
+
+## Credits and license
+
+GPLv3. Concept, code and layout by [Astrofra](https://github.com/astrofra). NEC PC-FX by [Mindtrust](https://sketchfab.com/mindrust). Amstrad CPC by [ebanimations](https://sketchfab.com/ebanimations).
+
+Original Sega Mega Drive 3D model by [siseneg-ages](https://www.cgtrader.com/designers/siseneg-ages), adapted for Owl Arcade.
+
+These Sketchfab models use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Owl Arcade converts their materials to OpenPBR and adds displays from the project.
+
+| Model | Artist | Changes |
+| --- | --- | --- |
+| [Atari 800 XL](https://sketchfab.com/3d-models/atari-800-xl-4c13f37ab16a4bf7b5fee746cbe3634d) | [devilmarkus](https://sketchfab.com/devilmarkus) | Scaled the case, beveled the keys and front panel, applied weighted normals and resized textures. The artist credits an earlier STL without naming its author. |
+| [Retro console Amiga CD32](https://sketchfab.com/3d-models/retro-console-amiga-cd32-db60410314e1467381d3751c213c3696) | [Scar56](https://sketchfab.com/Scar56) in the archive, [Zgon](https://sketchfab.com/Z-gon) on Sketchfab | Rotated and scaled the console and resized textures. |
+| [NES Console and Controller](https://sketchfab.com/3d-models/nes-console-and-controller-ffd427134d5e44b4850628030aa66236) | [Daz (Darren.Hogan)](https://sketchfab.com/Darren.Hogan) | Baked transforms, merged identical UV sets and resized textures. |
+| [SNK Neo-Geo MVS Arcade Cabinet](https://sketchfab.com/3d-models/snk-neo-geo-mvs-arcade-cabinet-game-ready-prop-030393a473044ef88ddda10b2ed5309f) | [Ricardo Reis dos Santos](https://sketchfab.com/KingRichard3d) | Rebuilt 15 buttons and two joysticks, added bevels and weighted normals, separated the curved glass and lit the marquee. |
+| [Sega Dreamcast](https://sketchfab.com/3d-models/sega-dreamcast-f82d99e4739e42f4abfc37cb97918cfc) | [Zerescas](https://sketchfab.com/zerescas) | Scaled the console, merged identical UV sets, resized textures, made the shell opaque and lit the power indicator. |
+| [Sega Master System](https://sketchfab.com/3d-models/sega-master-system-0ec998c9b9de4e7f956cab56bbca3c0f) | [dark_igorek](https://sketchfab.com/dark_igorek) | Removed the presentation floor, baked transforms and packed the resized texture maps. |
+| [Sharp X68000](https://sketchfab.com/3d-models/sharp-x68000-6f3785f6d89b4907a1830d4ec921cbcd) | [MATT (hendanagugar)](https://sketchfab.com/hendanagugar) | Baked the tower transforms and extracted the embedded maps. |
+| [ZX Spectrum 128K](https://sketchfab.com/3d-models/zx-spectrum-128k-computer-e9431d5bc4a84ff789b9553cbc3f9f3b) | [dark_igorek](https://sketchfab.com/dark_igorek) | Removed the presentation card, merged identical UV sets and resized maps. |
+
+Additional models by Georg Klein, Darren.Hogan, Dekogon, kotkozyrkov, pbr3d, Gamereadyassets, cggoor, Shrednector, Tornado Studio, Attilad and abramsdesign. Sounds by DWOBoyle, neezen, schluppipuppie and Speedenza.

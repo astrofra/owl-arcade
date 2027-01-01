@@ -1,0 +1,4 @@
+Sega Master System by dark_igorek (https://sketchfab.com/dark_igorek).
+https://sketchfab.com/3d-models/sega-master-system-0ec998c9b9de4e7f956cab56bbca3c0f
+Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+Owl Arcade removed the presentation floor, baked transforms, resized and packed the textures for OpenPBR and added a separate TV.

@@ -1,5 +1,7 @@
 # Owl Arcade Project Audit
 
+> Historical snapshot of the Python prototype. See the [current build and installation guide](../README.md) for the Lua branch.
+
 Date: 2026-04-19
 
 ## Scope

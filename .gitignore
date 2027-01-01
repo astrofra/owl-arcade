@@ -5,3 +5,11 @@ __pycache__/
 /_tmp/
 /db/*.json
 /roms/*/_pouet/
+
+/build/
+/dist/
+/project/assets_compiled/
+/last-error.log
+/owl-arcade.ini
+/works/models/*/*.blend[0-9]*
+/works/models/sega_megadrive/sega-megadrive.blend

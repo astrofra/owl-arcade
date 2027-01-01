@@ -1,0 +1,119 @@
+local hg = require("harfang")
+local native = require("owl_native")
+local paths = require("paths")
+local media = require("media")
+local cpc = require("cpc")
+local M = {}
+
+function M.kickstart(p)
+	local roms = p.emulators .. "winuae/roms/"
+	local expected = roms .. "firmware.file"
+	if hg.IsFile(expected) then
+		return expected
+	end
+	local best
+	for _, name in ipairs(paths.files(roms)) do
+		local lower = name:lower()
+		if lower:match("%.rom$") and (lower:match("^kick13") or
+			(lower:find("kickstart") and (lower:find("1%.3") or lower:find("34%.?0*5")))) then
+			if not best or #name < #best then
+				best = name
+			end
+		end
+	end
+	return best and (roms .. best) or expected
+end
+
+local function required(file)
+	if not file or not hg.IsFile(file) then
+		error("Missing file: " .. (file or "invalid media path"), 0)
+	end
+	return file
+end
+
+local amiga_settings = {
+	"gfx_fullscreen_amiga=fullwindow", "gfx_fullscreen_picasso=fullwindow",
+	"chipset=ecs_agnus", "chipmem_size=2", "bogomem_size=4",
+	"cpu_speed=real", "cpu_multiplier=4", "cpu_cycle_exact=true", "cpu_memory_cycle_exact=true",
+	"blitter_cycle_exact=true", "cycle_exact=true"
+}
+
+function M.build(p, key, files)
+	if not files or not files[1] then
+		error("No media selected", 0)
+	end
+	local roms = p.roms .. key
+	local disk = required(paths.media_path(roms, files[1]))
+	if key == "amiga" then
+		local dir = p.emulators .. "winuae"
+		local args = {required(dir .. "/winuae64.exe"), "-G", "-r", required(M.kickstart(p))}
+		for _, setting in ipairs(amiga_settings) do
+			table.insert(args, "-s")
+			table.insert(args, setting)
+		end
+		for i = 1, math.min(4, #files) do
+			table.insert(args, "-" .. (i - 1))
+			table.insert(args, required(paths.media_path(roms, files[i])))
+		end
+		return args, dir
+	elseif key == "mame" then
+		local dir = p.emulators .. "mame"
+		return {required(dir .. "/mame.exe"), "-rompath", roms, "-nowindow", "-noswitchres",
+			files[1]:gsub("%.[^.]+$", ""):lower()}, dir
+	elseif key == "amstrad_cpc" then
+		local dir = p.emulators .. "caprice"
+		local exe = required(dir .. "/cap32.exe")
+		local prepared, message = media.prepare(key, disk, p.cache .. "cpc")
+		if not prepared then
+			error(message, 0)
+		end
+		local plus = media.ext(prepared) == "cpr"
+		local cfg = dir .. (plus and "/cap32_6128plus.cfg" or "/cap32.cfg")
+		if plus and not hg.IsFile(cfg) then
+			local base = native.read(required(dir .. "/cap32.cfg"))
+			local updated, count = base:gsub("(\nmodel=)%d+", "%13", 1)
+			if count ~= 1 then
+				error("Missing Caprice32 Plus configuration", 0)
+			end
+			cfg = p.cache .. "cap32_6128plus.cfg"
+			native.write(cfg, updated)
+		end
+		local args = {exe, "--cfg_file=" .. required(cfg)}
+		if not plus then
+			args[3] = "--autocmd"
+			args[4] = cpc.loader(dir, prepared, files[1])
+		end
+		table.insert(args, "--override=video.scr_window=0")
+		table.insert(args, prepared)
+		return args, dir
+	end
+	error("No launcher for this machine", 0)
+end
+
+function M.unavailable(machine, entry)
+	if not machine.launcher then
+		return "No launcher for this machine"
+	elseif not entry then
+		return "No media selected"
+	elseif entry.launchable == false then
+		return entry.launch and entry.launch.status or "Media not prepared"
+	end
+end
+
+function M.start(p, machine, entry)
+	local reason = M.unavailable(machine, entry)
+	if reason then
+		return nil, reason
+	end
+	local ok, result = pcall(function()
+		local args, dir = M.build(p, machine.folder, entry.filename)
+		print("Launching", args[1], args[#args])
+		return native.spawn_emulator(args, dir)
+	end)
+	if ok then
+		return result
+	end
+	return nil, result
+end
+
+return M

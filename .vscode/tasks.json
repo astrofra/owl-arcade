@@ -1,0 +1,9 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{"label": "Build native module", "type": "shell", "command": ".\\0-build_native.bat", "problemMatcher": []},
+		{"label": "Compile assets", "type": "shell", "command": ".\\1-compile_resources.bat", "problemMatcher": []},
+		{"label": "Run Owl Arcade", "type": "shell", "command": ".\\2-start_app.bat", "problemMatcher": []},
+		{"label": "Run Lua tests", "type": "shell", "command": ".\\tests\\run.bat", "problemMatcher": []}
+	]
+}

@@ -1,0 +1,236 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 4643,
+      "max": [
+        31.497713088989258,
+        42.96799087524414,
+        32.1081428527832
+      ],
+      "min": [
+        -31.493831634521484,
+        -2.525725449231686E-06,
+        -39.203556060791016
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 4643,
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 4643,
+      "max": [
+        0.9988040924072266,
+        0.9982782602310181
+      ],
+      "min": [
+        0.002089443849399686,
+        -0.9793820381164551
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 12876,
+      "max": [
+        4642
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "generator": "Harfang Exporter",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 55716,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 55716,
+      "byteOffset": 55716,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 37144,
+      "byteOffset": 111432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 51504,
+      "byteOffset": 148576,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 200080,
+      "uri": "machine.bin"
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "props/tandy_trs_80/TX_Computer_01a_ALB",
+      "uri": "../../../project/resources/props/tandy_trs_80/TX_Computer_01a_ALB.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tandy_trs_80/TX_Computer_01a_ORM",
+      "uri": "../../../project/resources/props/tandy_trs_80/TX_Computer_01a_ORM.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tandy_trs_80/TX_Computer_01a_NRM",
+      "uri": "../../../project/resources/props/tandy_trs_80/TX_Computer_01a_NRM.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tandy_trs_80/TX_Computer_01a_EMM",
+      "uri": "../../../project/resources/props/tandy_trs_80/TX_Computer_01a_EMM.png"
+    }
+  ],
+  "materials": [
+    {
+      "emissiveTexture": {
+        "index": 3
+      },
+      "name": "Computer_01b",
+      "normalTexture": {
+        "index": 2
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "emissiveFactor": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "name": "props/tandy_trs_80/Computer_01b.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Computer_01b",
+      "rotation": [
+        4.329780632585522E-17,
+        0.7071065902709961,
+        -4.329778316479807E-17,
+        0.7071069478988647
+      ],
+      "scale": [
+        0.007575510069727898,
+        0.007575510069727898,
+        0.007575510069727898
+      ],
+      "translation": [
+        0.027490610256791115,
+        3.0404385142901447E-07,
+        1.4286040823208168E-05
+      ]
+    },
+    {
+      "children": [
+        0
+      ],
+      "name": "SM_computer_01a",
+      "rotation": [
+        0.0,
+        -0.7071068286895752,
+        0.0,
+        0.7071068286895752
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        1
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    },
+    {
+      "source": 2
+    },
+    {
+      "source": 3
+    }
+  ],
+  "scene": 0
+}

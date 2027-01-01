@@ -202,7 +202,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -224,7 +224,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Buttons_01_low001_45.geo"
@@ -242,7 +294,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -264,7 +316,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Buttons_03_low001_46.geo"
@@ -282,7 +386,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -304,7 +408,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Buttons_04_low001_47.geo"
@@ -322,7 +478,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -344,7 +500,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Upper_panel_low001_48.geo"
@@ -362,7 +570,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -384,7 +592,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Bottom_panel_low001_49.geo"
@@ -402,7 +662,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -424,7 +684,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Legs_rubber_low001_50.geo"
@@ -442,7 +754,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -464,7 +776,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Buttons_02_low001_51.geo"
@@ -482,7 +846,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -504,7 +868,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Rear_Details_01_low001_52.geo"
@@ -522,7 +938,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -544,7 +960,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Caps_low001_53.geo"
@@ -562,7 +1030,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -584,7 +1052,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Rear_Details_02_low001_54.geo"
@@ -602,7 +1122,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -624,7 +1144,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Rear_Details_03_low001_55.geo"
@@ -642,7 +1214,7 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
 					"textures": [
 						{
 							"name": "uBaseOpacityMap",
@@ -664,7 +1236,59 @@
 					"write_b": true,
 					"write_g": true,
 					"write_r": true,
-					"write_z": true
+					"write_z": true,
+					"values": [
+						{
+							"name": "uOpenPBRBaseColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRBase",
+							"type": "vec4",
+							"value": [
+								1,
+								0,
+								0,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecularColor",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.5,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
+							]
+						}
+					]
 				}
 			],
 			"name": "props/commodore_64/Legs_plastic_low001_56.geo"

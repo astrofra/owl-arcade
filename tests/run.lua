@@ -1,0 +1,705 @@
+package.path = "project/?.lua;" .. package.path
+
+local hg = require("harfang")
+local native = require("owl_native")
+local paths = require("paths")
+local catalog = require("catalog")
+local commands = require("commands")
+local cpc = require("cpc")
+local media = require("media")
+local download = require("download")
+local pouet = require("pouet")
+
+local root = paths.absolute("build/test library " .. math.random(10000000, 99999999))
+local p = paths.new(root .. "/project", root)
+local machines = catalog.machines()
+local by_scene = {}
+for _, machine in ipairs(machines) do by_scene[machine.scene] = machine end
+local passed = 0
+
+local function test(name, fn)
+	fn()
+	passed = passed + 1
+	print("OK", name)
+end
+
+test("OpenPBR program, uniforms and texture stages", function()
+	local resources = "project/resources/"
+	local program = "core/shader/openpbr.hps"
+	local uniforms = native.decode(native.read(resources .. program)).uniforms
+	local stages = {uBaseOpacityMap = 0, uOcclusionRoughnessMetalnessMap = 1, uNormalMap = 2, uSelfMap = 4, uAmbientMap = 6}
+	local checked = 0
+	local function validate(material, path)
+		assert(material.program == program, path)
+		local values = {}
+		for _, v in ipairs(material.values) do
+			assert(v.type == "vec4" and #v.value == 4, path)
+			values[v.name] = v.value
+		end
+		local ambient = false
+		for _, texture in ipairs(material.textures or {}) do
+			assert(stages[texture.name] == texture.stage and hg.IsFile(resources .. texture.path), path)
+			if texture.name == "uAmbientMap" then
+				ambient = true
+			end
+			if texture.name == "uSelfMap" then
+				assert(values.uOpenPBREmission[4] > 0, path)
+			end
+		end
+		for _, uniform in ipairs(uniforms) do
+			if uniform.name ~= "uOpenPBRSurface" or ambient then
+				assert(values[uniform.name], path .. " missing " .. uniform.name)
+			end
+		end
+		checked = checked + 1
+	end
+	local files = hg.ListDirRecursive(resources, hg.DE_File)
+	for i = 1, #files do
+		local path = resources .. files[i].name
+		if path:match("%.mat$") then
+			validate(native.decode(native.read(path)), path)
+		elseif path:match("%.scn$") then
+			local scene = native.decode(native.read(path))
+			for _, object in ipairs(scene.objects or {}) do
+				for _, material in ipairs(object.materials or {}) do
+					validate(material, path)
+				end
+			end
+		end
+	end
+	assert(checked > 0)
+	print("OpenPBR materials", checked)
+end)
+
+test("Carousel chassis dimensions and projected centres", function()
+	require("tests.lineup")(machines)
+end)
+
+test("Spotlight shadow range covers the carousel and the lit floor", function()
+	local scene = native.decode(native.read("project/resources/background.scn"))
+	local light = scene.lights[1]
+	assert(light.type == "spot" and light.shadow_type == "map")
+	-- Depth along the spotlight axis during a full carousel sweep, in metres.
+	assert(light.shadow_near >= 0.6 and light.shadow_near < 0.75)
+	local pitch = hg.Deg(scene.transforms[3].rot[1])
+	local floor_depth = scene.transforms[3].pos[2] * math.cos(light.outer_angle) / math.sin(pitch - light.outer_angle)
+	assert(light.shadow_far > floor_depth and light.shadow_far <= 5)
+end)
+
+test("Amiga 500 runtime and glTF include the complete computer", function()
+	local resources = "project/resources/"
+	local assembly = native.decode(native.read(resources .. "machines/commodore_amiga_500.scn"))
+	local prop = "props/a500_cpu/a500_cpu.scn"
+	local instances = {}
+	for _, instance in ipairs(assembly.instances) do
+		instances[instance.name] = true
+	end
+	assert(instances[prop] and instances["props/monitor/monitor.scn"] and instances["props/joystick/joystick.scn"])
+	local computer = native.decode(native.read(resources .. prop))
+	local gltf = native.decode(native.read("works/models/commodore_amiga_500/machine.gltf"))
+	local meshes = {}
+	for _, mesh in ipairs(gltf.meshes) do
+		meshes[mesh.name] = mesh
+	end
+	local height, exported
+	for _, node in ipairs(assembly.nodes) do
+		assert(node.name ~= "floor_contact")
+		if node.name == "a500_cpu" then
+			height = assembly.transforms[node.components[1] + 1].pos[2]
+		end
+	end
+	for _, node in ipairs(gltf.nodes) do
+		if node.name == "a500_cpu" then exported = node.translation[2] end
+	end
+	assert(height > 0 and math.abs(height - exported) < 1e-6 and not meshes["props/primitives/ground.geo"])
+	local atlas = "props/a500_cpu/a500_ao.png"
+	local profile = native.decode(native.read(resources .. atlas .. ".meta")).profiles.default
+	assert(profile.compression == "BC4" and profile.srgb == 0 and profile["generate-mips"])
+	for _, file in ipairs({atlas, "props/a500_cpu/amiga_case_grey-light.png", "props/a500_cpu/case_orm.png"}) do
+		local width, height = string.unpack(">I4I4", native.read(resources .. file), 17)
+		assert(width == 2048 and height == 2048, file)
+	end
+	assert(#computer.objects == 23)
+	for _, obj in ipairs(computer.objects) do
+		local mesh = meshes[obj.name]
+		assert(hg.IsFile(resources .. obj.name) and mesh, obj.name)
+		for _, material in ipairs(obj.materials) do
+			local ao, surfaceUV, shell
+			for _, texture in ipairs(material.textures) do
+				if texture.name == "uAmbientMap" then
+					ao = texture.path
+				elseif texture.path == "props/a500_cpu/case_orm.png" then
+					shell = true
+				end
+			end
+			for _, uniform in ipairs(material.values) do
+				if uniform.name == "uOpenPBRSurface" then
+					surfaceUV = uniform.value[3]
+				end
+			end
+			assert(surfaceUV == (shell and 1 or 0), obj.name)
+			assert(ao == atlas, obj.name)
+		end
+		for _, part in ipairs(mesh.primitives) do
+			local uv = gltf.accessors[part.attributes.TEXCOORD_1 + 1]
+			assert(uv.count == gltf.accessors[part.attributes.POSITION + 1].count, obj.name)
+			for i = 1, 2 do
+				assert(uv.min[i] >= 0 and uv.max[i] <= 1, obj.name)
+			end
+			local ao = gltf.materials[part.material + 1].occlusionTexture
+			assert(ao.texCoord == 1, obj.name)
+			local image = gltf.images[gltf.textures[ao.index + 1].source + 1]
+			assert(image.uri == "../../../project/resources/" .. atlas, obj.name)
+		end
+	end
+	local cover, shells = nil, 0
+	for _, mat in ipairs(gltf.materials) do
+		local pbr = mat.pbrMetallicRoughness
+		if mat.name == "a500_top" then cover = mat end
+		if pbr.baseColorTexture and (mat.name == "a500_top" or mat.name == "a500_case") then
+			shells = shells + 1
+			assert(pbr.baseColorTexture.texCoord == 1 and pbr.metallicRoughnessTexture.texCoord == 1)
+		elseif pbr.baseColorTexture then
+			assert((pbr.baseColorTexture.texCoord or 0) == 0, mat.name)
+		end
+	end
+	assert(shells == 2 and (cover.normalTexture.texCoord or 0) == 0)
+	local tex = gltf.textures[cover.normalTexture.index + 1]
+	local sampler = gltf.samplers[tex.sampler + 1]
+	assert(sampler.wrapS == 33071 and sampler.wrapT == 33071, "Amiga logo must not repeat")
+end)
+
+test("Arcade uses the MAME library and exports a backlit marquee", function()
+	local arcade = by_scene.arcade
+	assert(arcade.scene == "arcade" and arcade.folder == "mame" and arcade.launcher)
+	local resources = "project/resources/"
+	local assembly = native.decode(native.read(resources .. "machines/arcade.scn"))
+	local cabinet = native.decode(native.read(resources .. assembly.instances[1].name))
+	assert(not cabinet.instances, "Lua attaches the CRT separately")
+	local gltf = native.decode(native.read("works/models/arcade/machine.gltf"))
+	assert(#gltf.meshes == 1 and gltf.meshes[1].name == cabinet.objects[1].name)
+	for _, part in ipairs(gltf.meshes[1].primitives) do
+		local mat = gltf.materials[part.material + 1]
+		if mat.name == "marquee" then
+			assert(mat.emissiveTexture.index == mat.pbrMetallicRoughness.baseColorTexture.index)
+			assert(mat.emissiveFactor[1] > 0)
+			return
+		end
+	end
+	error("Missing marquee in the arcade export")
+end)
+
+test("Neo Geo cabinet has separate controls, a backlit marquee and a credited export", function()
+	local id = "snk_neo_geo_mvs"
+	local entry = by_scene[id]
+	assert(entry and not entry.launcher and entry.height_mm and entry.display_scale)
+	local dir = "works/models/" .. id .. "/"
+	local gltf = native.decode(native.read(dir .. "machine.gltf"))
+	local credit = native.read(dir .. "attribution.txt"):gsub("%s+", " "):gsub(" $", "")
+	assert(credit:find("Ricardo Reis dos Santos", 1, true) and gltf.asset.copyright == credit)
+	assert(gltf.buffers[1].byteLength == #native.read(dir .. "machine.bin"))
+	local counts, marquee = {}, false
+	for _, mesh in ipairs(gltf.meshes) do
+		local count = 0
+		for _, part in ipairs(mesh.primitives) do
+			local mat = gltf.materials[part.material + 1]
+			if mat.name == "MVS_Marquee" then
+				marquee = mat.emissiveTexture and mat.emissiveFactor[1] > 0
+			end
+			count = count + gltf.accessors[part.indices + 1].count // 3
+		end
+		counts[mesh.name] = count
+	end
+	local prefix = "props/" .. id .. "/MVS_"
+	assert(marquee and counts[prefix .. "Cabinet.geo"])
+	-- Each round control has at least ten bands of 48 quads.
+	assert(counts[prefix .. "Buttons.geo"] >= 15 * 10 * 48 * 2)
+	assert(counts[prefix .. "Joysticks.geo"] >= 2 * 10 * 48 * 2)
+end)
+
+test("Mega Drive II assembly keeps one cartridge and two wired controllers", function()
+	local id = "sega_megadrive"
+	local entry = by_scene[id]
+	assert(entry and entry.name == "Sega Mega Drive" and not entry.launcher)
+	local resources = "project/resources/"
+	local assembly = native.decode(native.read(resources .. "machines/" .. id .. ".scn"))
+	local console = native.decode(native.read(resources .. assembly.instances[1].name))
+	assert(#assembly.instances == 2 and assembly.instances[2].name == "props/tv_medium_size/tv_medium_size.scn")
+	local gltf = native.decode(native.read("works/models/" .. id .. "/machine.gltf"))
+	local meshes = {}
+	for _, mesh in ipairs(gltf.meshes) do meshes[mesh.name] = mesh end
+	assert(#console.objects == 10 and #gltf.meshes == #console.objects + 1)
+	for _, object in ipairs(console.objects) do
+		assert(hg.IsFile(resources .. object.name) and meshes[object.name], object.name)
+	end
+	local dir = "props/" .. id .. "/MD_"
+	for _, part in ipairs({"Cartridge", "Pad_1", "Pad_2", "Lead_1", "Lead_2"}) do
+		assert(meshes[dir .. part .. ".geo"], part)
+	end
+	local chassis = meshes[dir .. "Chassis.geo"]
+	local bounds = gltf.accessors[chassis.primitives[1].attributes.POSITION + 1]
+	assert(math.abs(bounds.max[1] - bounds.min[1] - 0.220) < 0.001)
+	assert(math.abs(bounds.max[3] - bounds.min[3] - 0.212) < 0.001)
+	assert(math.abs(bounds.max[2] - 0.059) < 0.001)
+end)
+
+test("SNES cartridge is seated and independently movable in HARFANG and glTF", function()
+	local prop = native.decode(native.read("project/resources/props/snes/snes.scn"))
+	local gltf = native.decode(native.read("works/models/nintendo_snes/machine.gltf"))
+	local exported = {}
+	for _, node in ipairs(gltf.nodes) do exported[node.name] = node end
+	local bounds = {}
+	for _, node in ipairs(prop.nodes) do
+		local object = prop.objects[node.components[3] + 1]
+		local pos = prop.transforms[node.components[1] + 1].pos
+		local part = exported[node.name]
+		local mesh = gltf.meshes[part.mesh + 1]
+		assert(mesh.name == object.name and hg.IsFile("project/resources/" .. object.name))
+		assert(math.abs(pos[1] - part.translation[1]) < 1e-6 and math.abs(pos[2] - part.translation[2]) < 1e-6)
+		assert(math.abs(pos[3] + part.translation[3]) < 1e-6)
+		local box = gltf.accessors[mesh.primitives[1].attributes.POSITION + 1]
+		bounds[node.name] = {bottom = pos[2] + box.min[2], top = pos[2] + box.max[2]}
+	end
+	local cart, shell = bounds.SNES_Cartridge, bounds.SNES
+	assert(exported.SNES_Cartridge.mesh ~= exported.SNES.mesh)
+	assert(shell.top < 0.075 and shell.top - cart.bottom > 0.04)
+	assert(cart.top - shell.top > 0.045 and cart.top - shell.top < 0.05)
+end)
+
+test("credited glTF assemblies retain their runtime meshes, displays and attributions", function()
+	local displays = {
+		atari_800_xl = "tv_vintage",
+		commodore_amiga_cd32 = "monitor",
+		nintendo_nes = "tv_vintage",
+		sega_dreamcast = "tv_medium_size",
+		sega_master_system = "tv_medium_size",
+		sharp_x68000 = "monitor_cctv",
+		sinclair_zx_spectrum_128k = "tv_medium_size"
+	}
+	local resources = "project/resources/"
+	for id, display in pairs(displays) do
+		assert(by_scene[id] and not by_scene[id].launcher, id)
+		local assembly = native.decode(native.read(resources .. "machines/" .. id .. ".scn"))
+		assert(#assembly.instances == 2 and assembly.instances[1].name == "props/" .. id .. "/" .. id .. ".scn")
+		assert(assembly.instances[2].name == "props/" .. display .. "/" .. display .. ".scn")
+		local dir = "works/models/" .. id .. "/"
+		local gltf = native.decode(native.read(dir .. "machine.gltf"))
+		local credit = native.read(dir .. "attribution.txt"):gsub("%s+", " "):gsub(" $", "")
+		assert(credit:find("https://creativecommons.org/licenses/by/4.0/", 1, true))
+		assert(gltf.asset.copyright == credit, id)
+		assert(gltf.buffers[1].byteLength == #native.read(dir .. "machine.bin"))
+		local meshes = {}
+		for _, mesh in ipairs(gltf.meshes) do meshes[mesh.name] = mesh end
+		for _, instance in ipairs(assembly.instances) do
+			local prop = native.decode(native.read(resources .. instance.name))
+			for _, object in ipairs(prop.objects) do
+				assert(meshes[object.name] and hg.IsFile(resources .. object.name), object.name)
+				meshes[object.name] = nil
+			end
+		end
+		assert(not next(meshes), id)
+		for _, image in ipairs(gltf.images) do
+			assert(hg.IsFile(dir .. image.uri), image.uri)
+		end
+	end
+end)
+
+test("CRT overlays share the runtime boot textures", function()
+	for _, machine in ipairs(machines) do
+		if machine.scene then
+			local dir = "project/resources/screens/" .. machine.scene .. "/"
+			local png = native.read(dir .. "boot.png")
+			assert(png:sub(1, 8) == "\137PNG\r\n\26\n", dir)
+			assert(hg.IsFile(dir .. "Screen.geo"), dir)
+			local glb = native.read("works/models/" .. machine.scene .. "/screen.glb")
+			assert(glb:find(png, 1, true), machine.scene .. " needs a new screen.glb export")
+		end
+	end
+end)
+
+test("per-user display settings and non-destructive INI loading", function()
+	local settings = require("settings")
+	assert(p.settings == root .. "/owl-arcade.ini")
+	assert(settings.load(p).display.fullscreen)
+	assert(native.read(p.settings):find("fullscreen = true", 1, true))
+	local custom = "\239\187\191[Display]\r\n FullScreen = FaLSe ; windowed\r\n[other]\r\nfullscreen = true\r\n"
+	native.write(p.settings, custom)
+	assert(not settings.load(p).display.fullscreen)
+	assert(native.read(p.settings) == custom)
+	native.write(p.settings, "[display]\nfullscreen=0\n")
+	assert(not settings.load(p).display.fullscreen)
+	native.write(p.settings, "[other]\nfullscreen=false\n")
+	assert(settings.load(p).display.fullscreen)
+	native.write(p.settings, "[display]\nfullscreen=invalid\n")
+	assert(settings.load(p).display.fullscreen)
+end)
+
+test("logo stays opaque for three seconds after loading", function()
+	local splash = setmetatable({age = 0}, require("splash"))
+	local opacity
+	function splash:draw(_, _, progress, alpha)
+		assert(progress == 1)
+		opacity = alpha
+	end
+	for _ = 1, 24 do
+		assert(not splash:fade(0, nil, 0.125))
+		assert(opacity == 1 and not splash:show_menu())
+	end
+	assert(not splash:fade(0, nil, 0.35))
+	assert(math.abs(opacity - 0.5) < 0.001 and splash:show_menu())
+	assert(splash:fade(0, nil, 0.35))
+end)
+
+test("only Shift+Escape requests an Owl Arcade exit", function()
+	local down, pressed = {}, {}
+	local view = setmetatable({keyboard = {
+		Down = function(_, key) return down[key] end,
+		Pressed = function(_, key) return pressed[key] end
+	}}, require("view"))
+	pressed[hg.K_Escape] = true
+	assert(not view:quit_requested())
+	down[hg.K_LCtrl] = true
+	assert(not view:quit_requested())
+	down[hg.K_LCtrl] = nil
+	for _, shift in ipairs({hg.K_LShift, hg.K_RShift}) do
+		down[shift] = true
+		assert(view:quit_requested())
+		down[shift] = nil
+	end
+	pressed[hg.K_Escape], down[hg.K_LShift] = nil, true
+	assert(not view:quit_requested())
+end)
+
+test("carousel footer aligns the settings shortcut and version", function()
+	local view = setmetatable({version = "v1.0.1", footer_font = {}}, require("view"))
+	local labels
+	function view:text(_, font, value, x, y, align)
+		assert(font == self.footer_font)
+		labels[value] = {x = x, y = y, align = align}
+	end
+	for _, scale in ipairs({1, 1.5}) do
+		view.x, view.y, view.ui_scale = 1280 * scale, 720 * scale, scale
+		labels = {}
+		view:draw_footer(0, true)
+		local hint, version = labels["F10 Settings"], labels[view.version]
+		assert(hint.y == version.y and hint.y > 0.9 and hint.y < 1)
+		assert(hint.align == hg.DTHA_Left and version.align == hg.DTHA_Right)
+		assert(hint.x > 0 and hint.x < 0.1 and math.abs(hint.x + version.x - 1) < 1e-6)
+		labels = {}
+		view:draw_footer(0)
+		assert(labels[view.version] and not labels["F10 Settings"])
+	end
+end)
+
+test("menu scroll, wrap and short lists", function()
+	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0}, require("view"))
+	local machine = {name = "CPC", entries = {}}
+	local labels, selected
+	function view:text(_, _, value, _, _, _, opacity, accent)
+		assert(opacity >= 0 and opacity <= 1)
+		if opacity > 0 then
+			labels[#labels + 1] = value
+			if accent and value ~= ">>" then
+				assert(not selected)
+				selected = value
+			end
+		end
+	end
+	local function draw(selection, dt)
+		labels, selected = {}, nil
+		view:draw_menu(0, machine, selection, dt)
+		return table.concat(labels, " ")
+	end
+	assert(draw(1, 1) == "CPC")
+	machine.entries[1] = {title = "A"}
+	view:scroll(1)
+	assert(draw(1, 0.02) == "CPC A >>" and view.row_shift == 0)
+	machine.entries[2] = {title = "B"}
+	machine.entries[3] = {title = "C"}
+	for _, step in ipairs({-1, 1}) do
+		local index = step < 0 and 3 or 1
+		view:scroll(step)
+		draw(index, 1 / 60)
+		assert(selected == machine.entries[index].title)
+		assert(view.row_shift * step > 0 and math.abs(view.row_shift) < 1)
+		assert(draw(index, 0.5) == (step < 0 and "CPC C A B >>" or "CPC A B C >>"))
+	end
+end)
+
+test("preflight and isolated paths", function()
+	assert(hg.IsPathAbsolute(p.home) and p.assets == root .. "/project/assets_compiled")
+	local errors, warnings = catalog.preflight(p, machines)
+	assert(#errors >= 5 and #warnings >= 5)
+	assert(hg.IsDir(p.roms .. "mame") and hg.IsDir(p.roms .. "amiga"))
+	assert(#machines == 18)
+	for i = 2, #machines do
+		assert(machines[i - 1].name < machines[i].name)
+	end
+	assert(catalog.wrap(0, 3) == 3 and catalog.wrap(4, 3) == 1 and catalog.wrap(-1, 0) == 1)
+	assert(paths.media_path(root, "sub/file.dsk"))
+	for _, name in ipairs({"../test", "C:/bad", "sub/../test", "foo\\bad", "/absolute", "sub/NUL.txt"}) do
+		assert(not paths.media_path(root, name))
+	end
+end)
+
+test("cache loading, natural order, grouped Amiga disks and MAME XML", function()
+	native.write(p.xml, '<menu><game name="abc"><description>A &amp; B</description></game></menu>')
+	native.write(p.roms .. "mame/abc.zip", "")
+	native.write(p.roms .. "amstrad_cpc/.gitkeep", "")
+	native.write(p.roms .. "amstrad_cpc/Demo 10.dsk", "")
+	native.write(p.roms .. "amstrad_cpc/_pouet/demo/Demo 2.dsk", "")
+	native.write(p.roms .. "amiga/Owl (Disk 1 of 2).adf", "")
+	native.write(p.roms .. "amiga/Owl (Disk 2 of 2).adf", "")
+	native.write(p.manifest, native.encode({platforms = {amstrad_cpc = {
+		{title = "Demo 2", filename = {"_pouet/demo/Demo 2.dsk"}},
+		{title = "Missing", filename = {"unknown.dsk"}}
+	}}}))
+	local counts = catalog.load(p, machines, pouet.load(p))
+	assert(counts.amstrad_cpc == 1 and counts.amiga == 0)
+	local cpc_entries = by_scene.amstrad_cpc_464.entries
+	assert(#cpc_entries == 2 and cpc_entries[1].title == "Demo 2")
+	assert(by_scene.arcade.entries[1].title == "A & B")
+	local amiga = by_scene.commodore_amiga_500.entries[1]
+	assert(amiga.title == "Owl" and #amiga.filename == 2)
+	local process, err = commands.start(p, by_scene.arcade, by_scene.arcade.entries[1])
+	assert(not process and err:find("mame.exe", 1, true))
+end)
+
+test("standard and extended CPC disks, CP/M and BASIC loaders", function()
+	local record = "\0PHX        \0\0\0\16\2\3" .. string.rep("\0", 14)
+	local function pad(value, size)
+		return value .. string.rep("\0", size - #value)
+	end
+	for _, header in ipairs({"EXTENDED CPC DSK File", "MV - CPCEMU Disk-File"}) do
+		local data = pad(pad(header, 48) .. string.pack("<BBI2B", 1, 1, 768, 3), 512)
+		local names = cpc.directory(data .. pad(record, 512))
+		assert(#names == 1 and cpc.autocmd(names, "phX.dsk") == 'run"PHX')
+	end
+	assert(cpc.autocmd({"DISC.BIN"}, "Gryzor.dsk") == "|cpm")
+	assert(cpc.autocmd({"DISC.BIN", "DEMO.BAS"}, "Demo.dsk") == 'run"DEMO')
+end)
+
+test("fullscreen WinUAE, MAME, Caprice32 and Plus arguments", function()
+	for _, name in ipairs({"winuae/winuae64.exe", "winuae/roms/Kickstart 1.3 (34.5).rom", "mame/mame.exe",
+		"caprice/cap32.exe", "caprice/cap32.cfg"}) do
+		native.write(p.emulators .. name, "[system]\nmodel=2\n")
+	end
+	local amiga = commands.build(p, "amiga", by_scene.commodore_amiga_500.entries[1].filename)
+	assert(amiga[4]:find("Kickstart 1.3", 1, true) and amiga[#amiga - 1] == "-1")
+	assert(amiga[6] == "gfx_fullscreen_amiga=fullwindow" and amiga[8] == "gfx_fullscreen_picasso=fullwindow")
+	local mame = commands.build(p, "mame", {"abc.zip"})
+	assert(mame[3] == p.roms .. "mame" and mame[4] == "-nowindow" and mame[5] == "-noswitchres" and mame[6] == "abc")
+	local args, dir = commands.build(p, "amstrad_cpc", {"Demo 10.dsk"})
+	assert(dir == p.emulators .. "caprice" and args[4] == "|cpm")
+	assert(args[5] == "--override=video.scr_window=0" and args[6]:match("Demo 10.dsk$"))
+	native.write(p.roms .. "amstrad_cpc/demo.cpr", "cartridge")
+	local plus = commands.build(p, "amstrad_cpc", {"demo.cpr"})
+	assert(#plus == 4 and plus[3] == "--override=video.scr_window=0")
+	assert(native.read(plus[2]:match("=(.+)")):find("model=3"))
+	assert(native.read(dir .. "/cap32.cfg") == "[system]\nmodel=2\n")
+end)
+
+test("emulator launch waits for black and fades back to the same selection", function()
+	local play = require("emulator").play
+	local machine = {launcher = true, entries = {{}, {filename = {"demo.adf"}}}}
+	local view = {keyboard = {Update = function() end}, win = {}}
+	local is_open, tick, update, start = hg.IsWindowOpen, hg.TickClock, hg.UpdateWindow, commands.start
+	hg.IsWindowOpen = function(win) return win == view.win end
+	hg.TickClock = function() return hg.time_from_ms(25) end
+	hg.UpdateWindow = function() end
+	local phase, last, frames, failure
+	function view:draw(selected, index, message, _, alpha)
+		assert(selected == machine and index == 2 and alpha >= 0 and alpha <= 1)
+		assert(phase == 0 and alpha >= last or phase == 2 and alpha <= last)
+		assert(message == (phase == 2 and failure or nil))
+		last, frames = alpha, frames + 1
+	end
+	function view:black()
+		assert(last == 1 and (phase == 1 or frames > 5))
+		phase, frames = phase + 1, 0
+	end
+	commands.start = function(_, selected, entry)
+		assert(phase == 1 and selected == machine and entry == machine.entries[2])
+		if failure then return nil, failure end
+		local child = native.spawn_emulator({paths.absolute(arg[-1]), "-e", "os.exit(0)"}, root)
+		assert(not pcall(native.cancel_worker, child))
+		return child
+	end
+	assert(play(view, p, machine, 3) == "No media selected")
+	for attempt = 1, 2 do
+		phase, last, frames = 0, 0, 0
+		failure = attempt == 2 and "Missing emulator" or nil
+		assert(play(view, p, machine, 2) == failure)
+		assert(phase == 2 and last == 0 and frames > 5)
+	end
+	hg.IsWindowOpen, hg.TickClock, hg.UpdateWindow, commands.start = is_open, tick, update, start
+end)
+
+test("compressed dumps and invalid archives", function()
+	for _, ext in ipairs({"gz", "xz"}) do
+		local total = 0
+		native.visit_dump("tests/fixtures/dump.json." .. ext, function(prod)
+			assert(prod.name == "Sample")
+			total = total + 1
+		end)
+		assert(total == 1)
+	end
+	assert(not pcall(native.zip, p.roms .. "mame/abc.zip"))
+	assert(not media.prepare("amiga", "tests/fixtures/disks.zip", root))
+	local path = media.prepare("amstrad_cpc", "tests/fixtures/disks.zip", root)
+	assert(path == root .. "/Demo (Disk 1 Side A).dsk" and native.read(path) == "test media A")
+end)
+
+test("rank, retry, recursive links, mirror fallback, partial refresh and ZIP cache", function()
+	local dump = root .. "/local.json"
+	local function prod(id, name, platform, rank, uri)
+		return {id = id, name = name, platforms = {{name = platform}}, rank = rank, download = uri}
+	end
+	local base = "https://example.invalid/"
+	native.write(dump, native.encode({prods = {
+		prod("1", "Other", "Amiga AGA", 1, base .. "other.adf"),
+		prod("2", "Second", "Amstrad CPC", 20, base .. "page"),
+		prod("3", "First", "Amstrad CPC", 10, base .. "fail.dsk"),
+		prod("4", "Amiga", "Amiga OCS/ECS", 1, base .. "first.adf"),
+		prod("5", "Missing", "Amstrad CPC", 1)
+	}}))
+	local data = pouet.update(p, {dump = dump, metadata = true, limit = 1})
+	assert(data.platforms.amstrad_cpc[1].title == "First" and data.platforms.amiga[1].id == "4")
+	local calls = {}
+	local function get(url)
+		table.insert(calls, url)
+		if url == base .. "page" then
+			return '<a href="level2">Next</a>', "text/html", "", url
+		elseif url == base .. "level2" then
+			return "<a href='https://files.scene.org/view/demo.zip'>Zip</a>", "text/html", "", url
+		elseif url == "https://files.scene.org/get:de-https/demo.zip" then
+			return native.read("tests/fixtures/disks.zip"), "application/zip", 'filename="../demo.zip"', url
+		end
+		error("unavailable")
+	end
+	local opts = {dump = dump, keys = {"amstrad_cpc"}, limit = 1, get = get}
+	local result = pouet.update(p, opts)
+	local entry = result.platforms.amstrad_cpc[1]
+	assert(entry.title == "Second" and entry.launchable and #calls == 5)
+	assert(entry.download.local_archive == "_pouet/2-second/demo.zip")
+	assert(native.read(p.roms .. "amstrad_cpc/" .. entry.filename[1]) == "test media A")
+	assert(result.platforms.amiga[1].title == "Amiga")
+	assert(download.filename(base .. "fetch.php?media=tmp%3Ademo.zip") == "demo.zip")
+	assert(pouet.update(p, opts).platforms.amstrad_cpc[1].download.status == "cached")
+end)
+
+test("Pouet settings preserve other INI options and handle keyboard input", function()
+	local settings = require("settings")
+	local Menu = require("library_menu")
+	local home = paths.new(p.project, root .. "/menu")
+	local custom = "\239\187\191[display]\r\nfullscreen = false\r\n[Pouet]\r\nLimit = 49 ; keep\r\n[other]\r\nx = y\r\n"
+	native.write(home.settings, custom)
+	local m = Menu.new(home, true)
+	local function press(key)
+		local function down(_, code) return code == key end
+		return m:update({Pressed = down, Down = down}, 0.02)
+	end
+	press(hg.K_Return)
+	assert(m.message:find("Offline") and not m.worker)
+	press(hg.K_Down)
+	press(hg.K_Left)
+	press(hg.K_Down)
+	press(hg.K_Right)
+	press(hg.K_Down)
+	press(hg.K_Enter)
+	assert(press(hg.K_Escape) == "close")
+	local cfg = settings.load(home)
+	assert(not cfg.display.fullscreen and cfg.pouet.platform == "amiga")
+	assert(cfg.pouet.limit == 50 and cfg.pouet.ranking == "party")
+	local file = native.read(home.settings)
+	assert(file:find("Limit = 50 ; keep\r\n", 1, true) and file:find("[other]\r\nx = y\r\n", 1, true))
+	assert(file:sub(1, 3) == custom:sub(1, 3))
+	m = Menu.new(home, true)
+	press(hg.K_Up)
+	assert(m.row == 5 and press(hg.K_F10) == "close")
+end)
+
+test("Pouet top four, thumbs, index refresh, cancellation and non-destructive resume", function()
+	local home = paths.new(p.project, root .. "/pouet jobs")
+	local function prod(id, votes, place, rank)
+		return {id = id, voteup = tostring(votes), party_place = tostring(place), rank = rank,
+			platforms = {{name = "Amstrad CPC"}}, download = "https://example.invalid/" .. id .. ".dsk"}
+	end
+	local list = {prod(1, 20, 1, 2), prod(2, 45, 4, 1), prod(3, 60, 5, 5),
+		prod(4, 30, 1, 4), prod(5, 60, 0, 3), prod(6, 40, 0, 6), prod(1, 20, 1, 2)}
+	list[6].placings = {{ranking = "9"}, {ranking = "2"}}
+	local data = native.encode({prods = list})
+	local filename = "pouetdatadump-prods-20261230.json"
+	local info = {filename = filename, url = "https://data.pouet.net/" .. filename, size_in_bytes = #data}
+	local function get(url)
+		if url == pouet.index then return native.encode({latest = {prods = info}}) end
+		assert(url == info.url)
+		return data
+	end
+	pouet.update(home, {get = get, dump_only = true})
+	assert(not hg.IsFile(home.manifest) and pouet.current(home).filename == filename)
+	local keys = {"amstrad_cpc"}
+	local function ids(mode)
+		local result = {}
+		for _, prod in ipairs(pouet.select(home.cache .. filename, keys, mode).amstrad_cpc) do
+			table.insert(result, prod.id)
+		end
+		return table.concat(result, ",")
+	end
+	assert(ids("party") == "4,1,6,2")
+	assert(ids("thumbs") == "5,3,2,6,4,1")
+	local calls = {}
+	local opts = {keys = keys, resume = true, ranking = "party", limit = 2,
+		get = function(url)
+			calls[#calls + 1] = url
+			return "test disk", "application/octet-stream", "", url
+		end,
+		progress = function(s)
+			if s.done == 1 then error("simulated interruption") end
+		end}
+	assert(not pcall(pouet.update, home, opts))
+	assert(#calls == 1 and pouet.load(home).platforms.amstrad_cpc[1].id == "4")
+	opts.progress = nil
+	local result = pouet.update(home, opts).platforms.amstrad_cpc
+	assert(#calls == 2 and #result == 2 and result[2].id == "1")
+	opts.limit, opts.ranking = 1, "thumbs"
+	result = pouet.update(home, opts).platforms.amstrad_cpc
+	assert(#calls == 3 and #result == 3 and result[1].id == "5")
+	local saved = native.read(home.manifest)
+	info.filename = "pouetdatadump-prods-20270101.json"
+	info.url = "https://data.pouet.net/" .. info.filename
+	info.size_in_bytes = #data + 1
+	assert(not pcall(pouet.update, home, {get = get, dump_only = true}))
+	assert(native.read(home.manifest) == saved and pouet.current(home).filename == filename)
+end)
+
+test("only managed downloads can be cancelled", function()
+	local normal = native.spawn({paths.absolute(arg[-1]), "-e", "os.exit(0)"}, root)
+	assert(not pcall(native.cancel_worker, normal))
+	local process = native.spawn({paths.absolute(arg[-1]), "-e", "require('harfang').Sleep(10000000000)"}, root, true)
+	native.cancel_worker(process)
+	local deadline = hg.time_now() + hg.time_from_ms(2000)
+	local code
+	repeat
+		hg.Sleep(hg.time_from_ms(5))
+		code = native.poll(process)
+	until code or hg.time_now() > deadline
+	assert(code and code ~= 0 and not pcall(native.cancel_worker, process))
+end)
+
+test("Windows argv quoting and nonblocking exit status", function()
+	local exe = paths.absolute(arg[-1])
+	local script = root .. "/test command.lua"
+	native.write(script, "io.write(arg[1])")
+	local text = 'run"PHX test & space\\'
+	assert(native.capture({exe, script, text}, root) == text)
+	local process = native.spawn({exe, "-e", "os.exit(17)"}, root, true)
+	local code
+	repeat
+		hg.Sleep(hg.time_from_ms(5))
+		code = native.poll(process)
+	until code
+	assert(code == 17)
+end)
+
+print("Passed", passed, "test groups")

@@ -1,0 +1,146 @@
+#ifndef Runtime
+  #error Run 4-build_installer.ps1 from the repository root.
+#endif
+
+[Setup]
+AppId={{6B191B12-E9C7-41A6-8663-14017F5344B5}
+AppName=Owl Arcade
+AppVersion={#OwlVersion}
+VersionInfoVersion={#OwlVersion}.0
+VersionInfoProductVersion={#OwlVersion}.0
+VersionInfoProductTextVersion={#OwlVersion}
+AppPublisher=astrofra
+AppPublisherURL=https://github.com/astrofra/owl-arcade
+DefaultDirName={localappdata}\Programs\Owl Arcade
+DefaultGroupName=Owl Arcade
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+WizardStyle=modern
+UninstallDisplayIcon={app}\OwlArcade.exe
+SourceDir=..
+OutputDir=dist
+OutputBaseFilename=OwlArcade-Setup-x64
+Compression=lzma2/fast
+SolidCompression=yes
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[Dirs]
+Name: "{app}\bin\emulators\caprice\rom"
+Name: "{app}\bin\emulators\winuae\roms"
+Name: "{app}\bin\emulators\mame"
+
+[Files]
+Source: "{#Runtime}\launcher_noconsole.exe"; DestDir: "{app}"; DestName: "OwlArcade.exe"; Flags: ignoreversion
+Source: "{#Runtime}\lua.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Runtime}\lua54.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Runtime}\harfang.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Runtime}\glfw3.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Runtime}\audio_xmp.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#CrtDir}\msvcp140.dll"; DestDir: "{app}"
+Source: "{#CrtDir}\vcruntime140.dll"; DestDir: "{app}"
+Source: "{#CrtDir}\vcruntime140_1.dll"; DestDir: "{app}"
+Source: "build\native\Release\owl_native.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "project\*.lua"; DestDir: "{app}\data"; Flags: ignoreversion
+Source: "project\launcher.json"; DestDir: "{app}\data"; Flags: ignoreversion
+Source: "project\mame.xml"; DestDir: "{app}\data"; Flags: ignoreversion
+Source: "project\assets_compiled\*"; Excludes: "*.meta,*.editor,*.cab,*.db,*.txt,*.prj,*.sh,*.hdr"; DestDir: "{app}\data\assets_compiled"; Flags: ignoreversion recursesubdirs
+Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "version.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "img\hero-animation.gif"; DestDir: "{app}\img"; Flags: ignoreversion
+Source: "build\licenses\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "works\models\commodore_amiga_500\amiga-memories.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "works\models\arcade\demo-shadow-2026.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "works\models\atari_800_xl\attribution.txt"; DestDir: "{app}\licenses"; DestName: "atari_800_xl.txt"; Flags: ignoreversion
+Source: "works\models\commodore_amiga_cd32\attribution.txt"; DestDir: "{app}\licenses"; DestName: "commodore_amiga_cd32.txt"; Flags: ignoreversion
+Source: "works\models\nintendo_nes\attribution.txt"; DestDir: "{app}\licenses"; DestName: "nintendo_nes.txt"; Flags: ignoreversion
+Source: "works\models\snk_neo_geo_mvs\attribution.txt"; DestDir: "{app}\licenses"; DestName: "snk_neo_geo_mvs.txt"; Flags: ignoreversion
+Source: "works\models\sega_dreamcast\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sega_dreamcast.txt"; Flags: ignoreversion
+Source: "works\models\sega_master_system\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sega_master_system.txt"; Flags: ignoreversion
+Source: "works\models\sharp_x68000\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sharp_x68000.txt"; Flags: ignoreversion
+Source: "works\models\sinclair_zx_spectrum_128k\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sinclair_zx_spectrum_128k.txt"; Flags: ignoreversion
+
+; Bundle emulator programs only. Firmware and the user library are provisioned separately.
+Source: "bin\emulators\winuae\winuae64.exe"; DestDir: "{app}\bin\emulators\winuae"; Flags: ignoreversion
+Source: "bin\emulators\caprice\cap32.exe"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
+Source: "bin\emulators\caprice\*.dll"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
+Source: "bin\emulators\caprice\cap32.cfg"; DestDir: "{app}\bin\emulators\caprice"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "bin\emulators\caprice\COPYING.txt"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
+Source: "bin\emulators\caprice\README.md"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
+Source: "bin\emulators\caprice\licenses\*"; DestDir: "{app}\bin\emulators\caprice\licenses"; Flags: ignoreversion
+Source: "bin\emulators\caprice\resources\*"; DestDir: "{app}\bin\emulators\caprice\resources"; Flags: ignoreversion
+Source: "bin\emulators\caprice\tools\cpcxfs\cpcxfsw.exe"; DestDir: "{app}\bin\emulators\caprice\tools\cpcxfs"; Flags: ignoreversion
+Source: "bin\emulators\caprice\tools\samdisk\*"; DestDir: "{app}\bin\emulators\caprice\tools\samdisk"; Flags: ignoreversion
+Source: "{code:FirmwareRoot}\caprice\rom\*.rom"; DestDir: "{app}\bin\emulators\caprice\rom"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
+Source: "{code:FirmwareRoot}\caprice\rom\system.cpr"; DestDir: "{app}\bin\emulators\caprice\rom"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
+Source: "{code:FirmwareRoot}\winuae\roms\firmware.file"; DestDir: "{app}\bin\emulators\winuae\roms"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
+Source: "{code:FirmwareRoot}\winuae\roms\kick*.rom"; DestDir: "{app}\bin\emulators\winuae\roms"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
+
+[Icons]
+Name: "{group}\Owl Arcade"; Filename: "{app}\OwlArcade.exe"; WorkingDir: "{app}"
+Name: "{group}\Owl Arcade emulators"; Filename: "{app}\bin\emulators"
+Name: "{autodesktop}\Owl Arcade"; Filename: "{app}\OwlArcade.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\OwlArcade.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Owl Arcade}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+var
+  FirmwarePage: TInputQueryWizardPage;
+
+procedure SelectFirmware(Sender: TObject);
+var
+  Folder: String;
+begin
+  Folder := FirmwarePage.Values[0];
+  if BrowseForFolder('Select the bin\emulators folder', Folder, False) then
+    FirmwarePage.Values[0] := Folder;
+end;
+
+procedure InitializeWizard;
+var
+  Browse: TNewButton;
+begin
+  FirmwarePage := CreateInputQueryPage(wpSelectDir, 'Optional firmware import',
+    'Use an existing Owl Arcade emulator folder.',
+    'Select the bin\emulators folder containing caprice\rom or winuae\roms. ' +
+    'Leave this field empty to set up firmware later. Existing files are preserved.');
+  FirmwarePage.Add('Emulator folder', False);
+  FirmwarePage.Values[0] := ExpandConstant('{param:FIRMWAREDIR|}');
+  Browse := TNewButton.Create(FirmwarePage);
+  Browse.Parent := FirmwarePage.Surface;
+  Browse.Caption := WizardForm.DirBrowseButton.Caption;
+  Browse.Width := WizardForm.DirBrowseButton.Width;
+  Browse.Height := WizardForm.DirBrowseButton.Height;
+  Browse.Left := FirmwarePage.SurfaceWidth - Browse.Width;
+  Browse.Top := FirmwarePage.Edits[0].Top;
+  Browse.OnClick := @SelectFirmware;
+  FirmwarePage.Edits[0].Width := Browse.Left - ScaleX(8);
+end;
+
+function FirmwareRoot(Param: String): String;
+begin
+  Result := RemoveBackslashUnlessRoot(Trim(FirmwarePage.Values[0]));
+end;
+
+function ImportFirmware: Boolean;
+begin
+  Result := FirmwareRoot('') <> '';
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = FirmwarePage.ID) and ImportFirmware then
+  begin
+    Result := DirExists(FirmwareRoot('') + '\caprice\rom') or DirExists(FirmwareRoot('') + '\winuae\roms');
+    if not Result then
+      SuppressibleMsgBox('Select a folder containing caprice\rom or winuae\roms, or clear the field.', mbError, MB_OK, IDOK);
+  end;
+end;

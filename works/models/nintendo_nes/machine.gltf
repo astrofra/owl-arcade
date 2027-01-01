@@ -1,0 +1,1686 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1796,
+      "max": [
+        0.12799999117851257,
+        0.09039954841136932,
+        -0.019973307847976685
+      ],
+      "min": [
+        -0.12799999117851257,
+        0.04961910843849182,
+        -0.2350125014781952
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1796,
+      "max": [
+        1.0,
+        0.9999991655349731,
+        0.9999995231628418
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -0.9999992847442627
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1796,
+      "max": [
+        0.9978168606758118,
+        0.9631105661392212
+      ],
+      "min": [
+        0.0021831393241882324,
+        0.0021831393241882324
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 4050,
+      "max": [
+        1795
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 500,
+      "max": [
+        0.12269369512796402,
+        0.035496994853019714,
+        -0.022167056798934937
+      ],
+      "min": [
+        -0.09542669355869293,
+        0.024641670286655426,
+        -0.23334649205207825
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 500,
+      "max": [
+        1.0,
+        0.9979945421218872,
+        0.9979945421218872
+      ],
+      "min": [
+        -1.0,
+        -0.9979945421218872,
+        -0.9999351501464844
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 500,
+      "max": [
+        0.9099154472351074,
+        0.4991200566291809
+      ],
+      "min": [
+        0.6216211318969727,
+        0.13547199964523315
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5125,
+      "count": 2550,
+      "max": [
+        499
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 918,
+      "max": [
+        0.12269369512796402,
+        0.03606950864195824,
+        -0.15049754083156586
+      ],
+      "min": [
+        0.05165409669280052,
+        0.01571023091673851,
+        -0.23334649205207825
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 918,
+      "max": [
+        1.0,
+        0.9999998807907104,
+        0.999998927116394
+      ],
+      "min": [
+        -0.9999997615814209,
+        -1.0,
+        -0.9999991655349731
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 918,
+      "max": [
+        0.8440330624580383,
+        0.9907171130180359
+      ],
+      "min": [
+        0.009282943792641163,
+        0.009282946586608887
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5125,
+      "count": 3684,
+      "max": [
+        917
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 2161,
+      "max": [
+        0.1071905717253685,
+        0.09039956331253052,
+        -0.021560929715633392
+      ],
+      "min": [
+        -0.10655957460403442,
+        0.0015640966594219208,
+        -0.23501211404800415
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 2161,
+      "max": [
+        1.0,
+        0.9999992847442627,
+        0.9999990463256836
+      ],
+      "min": [
+        -1.0,
+        -0.9999990463256836,
+        -0.9999990463256836
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 2161,
+      "max": [
+        0.9951058626174927,
+        0.9632712602615356
+      ],
+      "min": [
+        0.004894137382507324,
+        0.004894137382507324
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5125,
+      "count": 5286,
+      "max": [
+        2160
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 1905,
+      "max": [
+        0.12799999117851257,
+        0.0499177910387516,
+        -0.019052334129810333
+      ],
+      "min": [
+        -0.12799999117851257,
+        0.002636004239320755,
+        -0.23505041003227234
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5126,
+      "count": 1905,
+      "max": [
+        1.0,
+        1.0,
+        0.9999990463256836
+      ],
+      "min": [
+        -1.0,
+        -0.9999990463256836,
+        -1.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 1905,
+      "max": [
+        0.9969807267189026,
+        0.9971989393234253
+      ],
+      "min": [
+        0.003962589427828789,
+        0.003962576389312744
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5125,
+      "count": 3945,
+      "max": [
+        1904
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5126,
+      "count": 3401,
+      "max": [
+        0.07291320711374283,
+        0.04332573711872101,
+        0.17877241969108582
+      ],
+      "min": [
+        -0.09859772026538849,
+        9.313225746154785E-10,
+        -0.03258933126926422
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5126,
+      "count": 3401,
+      "max": [
+        1.0,
+        0.9999990463256836,
+        0.9999991655349731
+      ],
+      "min": [
+        -1.0,
+        -0.9999990463256836,
+        -0.9999994039535522
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5126,
+      "count": 3401,
+      "max": [
+        0.9974253177642822,
+        0.9968845844268799
+      ],
+      "min": [
+        0.0010965131223201752,
+        0.001096487045288086
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5125,
+      "count": 12150,
+      "max": [
+        3400
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 24,
+      "componentType": 5126,
+      "count": 2546,
+      "max": [
+        0.08280590921640396,
+        0.019318291917443275,
+        0.23505039513111115
+      ],
+      "min": [
+        -0.04132762551307678,
+        0.001168721355497837,
+        0.11228832602500916
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 25,
+      "componentType": 5126,
+      "count": 2546,
+      "max": [
+        0.9998555183410645,
+        0.9999991655349731,
+        0.9999449253082275
+      ],
+      "min": [
+        -0.9998555183410645,
+        -0.9999996423721313,
+        -0.9999449253082275
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 26,
+      "componentType": 5126,
+      "count": 2546,
+      "max": [
+        0.9999634027481079,
+        0.9872122406959534
+      ],
+      "min": [
+        3.6716461181640625E-05,
+        0.0021831393241882324
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 27,
+      "componentType": 5125,
+      "count": 7788,
+      "max": [
+        2545
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 28,
+      "componentType": 5126,
+      "count": 3338,
+      "max": [
+        0.07785254716873169,
+        0.02105160430073738,
+        0.230115607380867
+      ],
+      "min": [
+        -0.03293073922395706,
+        0.01650775969028473,
+        0.1207866221666336
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 29,
+      "componentType": 5126,
+      "count": 3338,
+      "max": [
+        0.9999802112579346,
+        0.9999991655349731,
+        0.9999792575836182
+      ],
+      "min": [
+        -0.9999802112579346,
+        -0.002100059064105153,
+        -0.9999792575836182
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 30,
+      "componentType": 5126,
+      "count": 3338,
+      "max": [
+        0.9966596364974976,
+        0.9989895224571228
+      ],
+      "min": [
+        0.005250266287475824,
+        0.0010105371475219727
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 31,
+      "componentType": 5125,
+      "count": 13188,
+      "max": [
+        3337
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 32,
+      "componentType": 5126,
+      "count": 1740,
+      "max": [
+        0.07278665900230408,
+        0.003962930291891098,
+        0.22503402829170227
+      ],
+      "min": [
+        -0.030892973765730858,
+        0.0034580091014504433,
+        0.12271465361118317
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 33,
+      "componentType": 5126,
+      "count": 1740,
+      "max": [
+        0.9479959607124329,
+        -0.2245904505252838,
+        0.9476851224899292
+      ],
+      "min": [
+        -0.9479852318763733,
+        -0.9999990463256836,
+        -0.9483470916748047
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 34,
+      "componentType": 5126,
+      "count": 1740,
+      "max": [
+        0.8101751804351807,
+        0.8505069613456726
+      ],
+      "min": [
+        0.1286512017250061,
+        0.4744911789894104
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 35,
+      "componentType": 5125,
+      "count": 7452,
+      "max": [
+        1739
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 36,
+      "componentType": 5126,
+      "count": 1456,
+      "max": [
+        28.23916244506836,
+        4.468568325042725,
+        40.06808853149414
+      ],
+      "min": [
+        -28.924251556396484,
+        -33.23686981201172,
+        1.9984014443252818E-15
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 37,
+      "componentType": 5126,
+      "count": 1456,
+      "max": [
+        0.999984622001648,
+        0.999984622001648,
+        0.999984622001648
+      ],
+      "min": [
+        -0.999984622001648,
+        -0.999984622001648,
+        -0.999984622001648
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 38,
+      "componentType": 5126,
+      "count": 1456,
+      "max": [
+        0.98779296875,
+        0.99169921875
+      ],
+      "min": [
+        0.0019550323486328125,
+        0.00246429443359375
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 39,
+      "componentType": 5126,
+      "count": 1456,
+      "max": [
+        0.99169921875,
+        0.9873046875
+      ],
+      "min": [
+        0.0078125,
+        0.0078125
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 40,
+      "componentType": 5125,
+      "count": 4434,
+      "max": [
+        1455
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "generator": "Harfang Exporter",
+    "version": "2.0",
+    "copyright": "NES Console and Controller by Daz (https://sketchfab.com/Darren.Hogan). https://sketchfab.com/3d-models/nes-console-and-controller-ffd427134d5e44b4850628030aa66236 Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Owl Arcade baked transforms, merged identical UV sets, resized textures, converted the materials to OpenPBR and paired the wired controller and console with a separate TV."
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 21552,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 21552,
+      "byteOffset": 21552,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14368,
+      "byteOffset": 43104,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16200,
+      "byteOffset": 57472,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 6000,
+      "byteOffset": 73672,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 6000,
+      "byteOffset": 79672,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 4000,
+      "byteOffset": 85672,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10200,
+      "byteOffset": 89672,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11016,
+      "byteOffset": 99872,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11016,
+      "byteOffset": 110888,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7344,
+      "byteOffset": 121904,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14736,
+      "byteOffset": 129248,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 25932,
+      "byteOffset": 143984,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 25932,
+      "byteOffset": 169916,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17288,
+      "byteOffset": 195848,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 21144,
+      "byteOffset": 213136,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 22860,
+      "byteOffset": 234280,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 22860,
+      "byteOffset": 257140,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15240,
+      "byteOffset": 280000,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15780,
+      "byteOffset": 295240,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 40812,
+      "byteOffset": 311020,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 40812,
+      "byteOffset": 351832,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 27208,
+      "byteOffset": 392644,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 48600,
+      "byteOffset": 419852,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 30552,
+      "byteOffset": 468452,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 30552,
+      "byteOffset": 499004,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 20368,
+      "byteOffset": 529556,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 31152,
+      "byteOffset": 549924,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 40056,
+      "byteOffset": 581076,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 40056,
+      "byteOffset": 621132,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 26704,
+      "byteOffset": 661188,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 52752,
+      "byteOffset": 687892,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 20880,
+      "byteOffset": 740644,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 20880,
+      "byteOffset": 761524,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13920,
+      "byteOffset": 782404,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 29808,
+      "byteOffset": 796324,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17472,
+      "byteOffset": 826132,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17472,
+      "byteOffset": 843604,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11648,
+      "byteOffset": 861076,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11648,
+      "byteOffset": 872724,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17736,
+      "byteOffset": 884372,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 902108,
+      "uri": "machine.bin"
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/WhitePlastic_color",
+      "uri": "../../../project/resources/props/nintendo_nes/WhitePlastic_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/WhitePlastic_orm",
+      "uri": "../../../project/resources/props/nintendo_nes/WhitePlastic_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/WhitePlastic_normal",
+      "uri": "../../../project/resources/props/nintendo_nes/WhitePlastic_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Misc_color",
+      "uri": "../../../project/resources/props/nintendo_nes/Misc_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Misc_orm",
+      "uri": "../../../project/resources/props/nintendo_nes/Misc_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Misc_normal",
+      "uri": "../../../project/resources/props/nintendo_nes/Misc_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Metal_color",
+      "uri": "../../../project/resources/props/nintendo_nes/Metal_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Metal_orm",
+      "uri": "../../../project/resources/props/nintendo_nes/Metal_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Metal_normal",
+      "uri": "../../../project/resources/props/nintendo_nes/Metal_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/DarkPlastic_color",
+      "uri": "../../../project/resources/props/nintendo_nes/DarkPlastic_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/DarkPlastic_orm",
+      "uri": "../../../project/resources/props/nintendo_nes/DarkPlastic_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/DarkPlastic_normal",
+      "uri": "../../../project/resources/props/nintendo_nes/DarkPlastic_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/LightPlastic_color",
+      "uri": "../../../project/resources/props/nintendo_nes/LightPlastic_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/LightPlastic_orm",
+      "uri": "../../../project/resources/props/nintendo_nes/LightPlastic_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/LightPlastic_normal",
+      "uri": "../../../project/resources/props/nintendo_nes/LightPlastic_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Cable_color",
+      "uri": "../../../project/resources/props/nintendo_nes/Cable_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Cable_orm",
+      "uri": "../../../project/resources/props/nintendo_nes/Cable_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/nintendo_nes/Cable_normal",
+      "uri": "../../../project/resources/props/nintendo_nes/Cable_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_vintage/TX_TV_02a_ALB",
+      "uri": "../../../project/resources/props/tv_vintage/TX_TV_02a_ALB.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_vintage/TX_TV_02a_ORM",
+      "uri": "../../../project/resources/props/tv_vintage/TX_TV_02a_ORM.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_vintage/TX_TV_02a_NRM",
+      "uri": "../../../project/resources/props/tv_vintage/TX_TV_02a_NRM.png"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "WhitePlastic",
+      "normalTexture": {
+        "index": 2
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Misc",
+      "normalTexture": {
+        "index": 5
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicRoughnessTexture": {
+          "index": 4
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Metal",
+      "normalTexture": {
+        "index": 8
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 6
+        },
+        "metallicRoughnessTexture": {
+          "index": 7
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "DarkPlastic",
+      "normalTexture": {
+        "index": 11
+      },
+      "occlusionTexture": {
+        "index": 10
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 9
+        },
+        "metallicRoughnessTexture": {
+          "index": 10
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "LightPlastic",
+      "normalTexture": {
+        "index": 14
+      },
+      "occlusionTexture": {
+        "index": 13
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 12
+        },
+        "metallicRoughnessTexture": {
+          "index": 13
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Cable",
+      "normalTexture": {
+        "index": 17
+      },
+      "occlusionTexture": {
+        "index": 16
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 15
+        },
+        "metallicRoughnessTexture": {
+          "index": 16
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "WhitePlastic",
+      "normalTexture": {
+        "index": 2
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Misc",
+      "normalTexture": {
+        "index": 5
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicRoughnessTexture": {
+          "index": 4
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Metal",
+      "normalTexture": {
+        "index": 8
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 6
+        },
+        "metallicRoughnessTexture": {
+          "index": 7
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "MI_Television_02a",
+      "normalTexture": {
+        "index": 20
+      },
+      "occlusionTexture": {
+        "index": 19
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 18
+        },
+        "metallicRoughnessTexture": {
+          "index": 19
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "props/nintendo_nes/NES_Upper.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Buttons.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 5,
+            "POSITION": 4,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Ports.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 9,
+            "POSITION": 8,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Trim.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 13,
+            "POSITION": 12,
+            "TEXCOORD_0": 14
+          },
+          "indices": 15,
+          "material": 3,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Base.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 17,
+            "POSITION": 16,
+            "TEXCOORD_0": 18
+          },
+          "indices": 19,
+          "material": 4,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Cable.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 21,
+            "POSITION": 20,
+            "TEXCOORD_0": 22
+          },
+          "indices": 23,
+          "material": 5,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Controller.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 25,
+            "POSITION": 24,
+            "TEXCOORD_0": 26
+          },
+          "indices": 27,
+          "material": 6,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Controller_Face.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 29,
+            "POSITION": 28,
+            "TEXCOORD_0": 30
+          },
+          "indices": 31,
+          "material": 7,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/nintendo_nes/NES_Controller_Screws.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 33,
+            "POSITION": 32,
+            "TEXCOORD_0": 34
+          },
+          "indices": 35,
+          "material": 8,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/tv_vintage/SM_Television_02a_40.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 37,
+            "POSITION": 36,
+            "TEXCOORD_0": 38,
+            "TEXCOORD_1": 39
+          },
+          "indices": 40,
+          "material": 9,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "NES_Upper",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "NES_Buttons",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "NES_Ports",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "NES_Trim",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "NES_Base",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 5,
+      "name": "NES_Cable",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 6,
+      "name": "NES_Controller",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "NES_Controller_Face",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 8,
+      "name": "NES_Controller_Screws",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "children": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "name": "nintendo_nes",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        -0.05000000074505806,
+        0.0,
+        0.23899999260902405
+      ]
+    },
+    {
+      "mesh": 9,
+      "name": "SM_Television_02a",
+      "rotation": [
+        -0.7071068286895752,
+        0.0,
+        0.0,
+        0.7071068286895752
+      ],
+      "scale": [
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "children": [
+        10
+      ],
+      "name": "tv_vintage",
+      "rotation": [
+        0.0,
+        -0.060313109308481216,
+        0.0,
+        0.9981794953346252
+      ],
+      "scale": [
+        0.8600000143051147,
+        0.8600000143051147,
+        0.8600000143051147
+      ],
+      "translation": [
+        0.057999998331069946,
+        0.0,
+        -0.3310000002384186
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        9,
+        11
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    },
+    {
+      "source": 2
+    },
+    {
+      "source": 3
+    },
+    {
+      "source": 4
+    },
+    {
+      "source": 5
+    },
+    {
+      "source": 6
+    },
+    {
+      "source": 7
+    },
+    {
+      "source": 8
+    },
+    {
+      "source": 9
+    },
+    {
+      "source": 10
+    },
+    {
+      "source": 11
+    },
+    {
+      "source": 12
+    },
+    {
+      "source": 13
+    },
+    {
+      "source": 14
+    },
+    {
+      "source": 15
+    },
+    {
+      "source": 16
+    },
+    {
+      "source": 17
+    },
+    {
+      "source": 18
+    },
+    {
+      "source": 19
+    },
+    {
+      "source": 20
+    }
+  ],
+  "scene": 0
+}

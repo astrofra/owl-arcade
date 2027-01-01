@@ -1,0 +1,5 @@
+SNK Neo-Geo MVS Arcade Cabinet - Game-Ready Prop by Ricardo Reis dos Santos (https://sketchfab.com/KingRichard3d).
+https://sketchfab.com/3d-models/snk-neo-geo-mvs-arcade-cabinet-game-ready-prop-030393a473044ef88ddda10b2ed5309f
+Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+Owl Arcade rebuilt the buttons and joysticks, beveled the cabinet, weighted the normals, reshaped the separate screen and adapted the materials to OpenPBR.
+The bundled game still and marquee artwork retain their original rights.

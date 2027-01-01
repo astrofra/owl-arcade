@@ -1,0 +1,2729 @@
+{
+  "canvas": {
+    "clear_color": true,
+    "clear_z": true,
+    "color": [
+      0,
+      0,
+      0,
+      255
+    ]
+  },
+  "environment": {
+    "ambient": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "brdf_map": "core/pbr/brdf.dds",
+    "current_camera": null,
+    "fog_color": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "fog_far": 0.0,
+    "fog_near": 0.0,
+    "probe": {
+      "irradiance_map": "core/pbr/probe.hdr.irradiance",
+      "parallax": 0.0,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "radiance_map": "core/pbr/probe.hdr.radiance",
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "type": "sphere"
+    }
+  },
+  "key_values": null,
+  "nodes": [
+    {
+      "components": [
+        0,
+        4294967295,
+        0,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 0,
+      "name": "MD_Chassis"
+    },
+    {
+      "components": [
+        1,
+        4294967295,
+        1,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 1,
+      "name": "MD_Controls"
+    },
+    {
+      "components": [
+        2,
+        4294967295,
+        2,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 2,
+      "name": "MD_Vents_and_feet"
+    },
+    {
+      "components": [
+        3,
+        4294967295,
+        3,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 3,
+      "name": "MD_Cartridge"
+    },
+    {
+      "components": [
+        4,
+        4294967295,
+        4,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 4,
+      "name": "MD_Cartridge_label"
+    },
+    {
+      "components": [
+        5,
+        4294967295,
+        5,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 5,
+      "name": "MD_Player_ports"
+    },
+    {
+      "components": [
+        6,
+        4294967295,
+        6,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 6,
+      "name": "MD_Pad_1"
+    },
+    {
+      "components": [
+        7,
+        4294967295,
+        7,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 7,
+      "name": "MD_Lead_1"
+    },
+    {
+      "components": [
+        8,
+        4294967295,
+        8,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 8,
+      "name": "MD_Pad_2"
+    },
+    {
+      "components": [
+        9,
+        4294967295,
+        9,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 9,
+      "name": "MD_Lead_2"
+    }
+  ],
+  "objects": [
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Graphite"
+        },
+        {
+          "name": "MD_Markings"
+        },
+        {
+          "name": "MD_Polished"
+        },
+        {
+          "name": "MD_Lower_case"
+        },
+        {
+          "name": "MD_Recess"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0253713,
+                0.0265487,
+                0.0342302,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.47,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.46,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0041162,
+                0.0045598,
+                0.0060406,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.219,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0151752,
+                0.0151752,
+                0.0199178,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.52,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0012017,
+                0.0012017,
+                0.002263,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.6,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Chassis.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Recess"
+        },
+        {
+          "name": "MD_Polished"
+        },
+        {
+          "name": "MD_Badge"
+        },
+        {
+          "name": "MD_Switch"
+        },
+        {
+          "name": "MD_Dpad"
+        },
+        {
+          "name": "MD_Power"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0012017,
+                0.0012017,
+                0.002263,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.6,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0041162,
+                0.0045598,
+                0.0060406,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.219,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.265,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.3,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0083731,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.325,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.8122415,
+                0.0055217,
+                0.002263,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.2,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.012,
+                0.004,
+                45.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Controls.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Lower_case"
+        },
+        {
+          "name": "MD_Cable"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0151752,
+                0.0151752,
+                0.0199178,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.52,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0090215,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.57,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Vents_and_feet.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Cartridge"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0096963,
+                0.0096963,
+                0.0118813,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.432,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Cartridge.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Label"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.318,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Cartridge_label.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Polished"
+        },
+        {
+          "name": "MD_Recess"
+        },
+        {
+          "name": "MD_Cable"
+        },
+        {
+          "name": "MD_Dpad"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0041162,
+                0.0045598,
+                0.0060406,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.219,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0012017,
+                0.0012017,
+                0.002263,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.6,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0090215,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.57,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0083731,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.325,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Player_ports.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Pad"
+        },
+        {
+          "name": "MD_Dpad"
+        },
+        {
+          "name": "MD_Button"
+        },
+        {
+          "name": "MD_XYZ"
+        },
+        {
+          "name": "MD_Pad_print"
+        },
+        {
+          "name": "MD_ABC"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0169881,
+                0.0179364,
+                0.0242229,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.485,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0083731,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.325,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.7445302,
+                0.0041162,
+                0.0103978,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.3,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.425,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.455,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.39,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Pad_1.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Cable"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0090215,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.57,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Lead_1.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Pad"
+        },
+        {
+          "name": "MD_Dpad"
+        },
+        {
+          "name": "MD_Button"
+        },
+        {
+          "name": "MD_XYZ"
+        },
+        {
+          "name": "MD_Pad_print"
+        },
+        {
+          "name": "MD_ABC"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0169881,
+                0.0179364,
+                0.0242229,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.485,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0083731,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.325,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.7445302,
+                0.0041162,
+                0.0103978,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.3,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.425,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.455,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "path": "props/sega_megadrive/markings.png",
+              "stage": 0
+            }
+          ],
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.39,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Pad_2.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "MD_Cable"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "cw",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.0055217,
+                0.0060406,
+                0.0090215,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.1,
+                0.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1.0,
+                0.57,
+                1.5,
+                0.0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1.0,
+                1.0,
+                1.0,
+                0.0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_megadrive/MD_Lead_2.geo"
+    }
+  ],
+  "transforms": [
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scl": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ]
+}

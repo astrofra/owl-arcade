@@ -1,0 +1,116 @@
+# Run in a separate PowerShell process after building the installer.
+param([switch]$ImportFirmware)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$setup = "$root\dist\OwlArcade-Setup-x64.exe"
+$version = (Get-Content -LiteralPath "$root\version.txt" -Raw).Trim()
+# Inno Setup pads the text version in the Windows version resource.
+if ((Get-Item -LiteralPath $setup).VersionInfo.ProductVersion.Trim() -ne $version) {
+    throw "Installer version differs from version.txt ($version)."
+}
+$key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B191B12-E9C7-41A6-8663-14017F5344B5}_is1'
+if (Test-Path -LiteralPath $key) { throw 'Use a clean test account. Owl Arcade is already installed.' }
+
+$work = New-Item -ItemType Directory -Path "$root\build\install-$([guid]::NewGuid())"
+$app = "$work\Owl Arcade"
+$env:OWL_ARCADE_HOME = "$work\User Library"
+$env:OWL_ARCADE_SMOKE = '1'
+$env:HARFANG_ROOT = $null
+$env:LUA_CPATH = $null
+$env:LUA_PATH = $null
+
+function Invoke-TestProcess([string]$File, [string]$Directory, [string]$Arguments = '') {
+    $options = @{FilePath=$File; WorkingDirectory=$Directory; PassThru=$true; WindowStyle='Hidden'}
+    if ($Arguments) { $options.ArgumentList = $Arguments }
+    $process = Start-Process @options
+    if (!$process.WaitForExit(120000)) { throw "Timeout running $File" }
+    if ($process.ExitCode -ne 0) { throw "$File exited with $($process.ExitCode)" }
+}
+
+Write-Host "Testing $setup in $work"
+$flags = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+$extra = ''
+if ($ImportFirmware) {
+    $src = "$work\Mock emulators"
+    foreach ($folder in 'caprice\rom','winuae\roms') {
+        New-Item -ItemType Directory -Force "$src\$folder" | Out-Null
+    }
+    Set-Content -LiteralPath "$src\caprice\rom\cpc6128.rom" -Value 'fixture'
+    Set-Content -LiteralPath "$src\winuae\roms\firmware.file" -Value 'fixture'
+    $extra = "/FIRMWAREDIR=""$src"""
+}
+Invoke-TestProcess $setup $root "$flags /NOICONS /DIR=""$app"" /LOG=""$work\install.log"" $extra"
+try {
+    if ((Get-Content -LiteralPath "$app\version.txt" -Raw).Trim() -ne $version -or
+        (Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion) -ne $version) {
+        throw "Installed version differs from version.txt ($version)."
+    }
+    foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
+        'licenses\demo-shadow-2026.txt','data\assets_compiled\machines\arcade.scn',
+        'data\assets_compiled\props\arcade\arcade_42.geo','data\assets_compiled\props\arcade\arcade_orm.png',
+        'data\assets_compiled\screens\arcade\Screen.geo','data\assets_compiled\screens\arcade\boot.png',
+        'data\assets_compiled\machines\sega_megadrive.scn','data\assets_compiled\props\sega_megadrive\sega_megadrive.scn',
+        'data\assets_compiled\props\sega_megadrive\MD_Chassis.geo','data\assets_compiled\props\sega_megadrive\markings.png',
+        'data\assets_compiled\screens\sega_megadrive\Screen.geo','data\assets_compiled\screens\sega_megadrive\boot.png',
+        'data\assets_compiled\props\snes\SNES_42.geo','data\assets_compiled\props\snes\SNES_Cartridge.geo',
+        'licenses\amiga-memories.txt','data\assets_compiled\props\a500_cpu\a500_cpu.scn',
+        'data\assets_compiled\props\a500_cpu\a500_ao.png',
+        'data\assets_compiled\props\a500_cpu\amiga_case_grey-light.png','data\assets_compiled\props\a500_cpu\case_orm.png',
+        'data\assets_compiled\props\a500_cpu\case_normal.png','data\assets_compiled\props\a500_cpu\keys_light.png',
+        'data\settings.lua','data\splash.lua','data\assets_compiled\core\shader\splash.fsb','data\assets_compiled\core\shader\splash.vsb',
+        'data\library_menu.lua','data\assets_compiled\core\shader\library.fsb','data\assets_compiled\core\shader\library.vsb',
+        'data\emulator.lua','data\assets_compiled\core\shader\fade.fsb','data\assets_compiled\core\shader\fade.vsb',
+        'data\assets_compiled\fonts\ROBOTO-BLACK.TTF','data\assets_compiled\fonts\ROBOTO-LIGHT.TTF',
+        'data\assets_compiled\fonts\ROBOTO-MEDIUMITALIC.TTF',
+        'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
+        if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
+    }
+    if (Test-Path -LiteralPath "$app\data\assets_compiled\props\a500_cpu\contact.png") { throw 'Obsolete A500 floor mask.' }
+    foreach ($credit in Get-ChildItem -Path "$root\works\models\*\attribution.txt" -File) {
+        $id = $credit.Directory.Name
+        foreach ($path in "licenses\$id.txt", "data\assets_compiled\machines\$id.scn",
+            "data\assets_compiled\props\$id\$id.scn", "data\assets_compiled\screens\$id\boot.png",
+            "data\assets_compiled\screens\$id\Screen.geo") {
+            if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
+        }
+        if ((Get-FileHash -LiteralPath $credit.FullName).Hash -ne (Get-FileHash -LiteralPath "$app\licenses\$id.txt").Hash) {
+            throw "Incorrect installed attribution for $id"
+        }
+    }
+    $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
+        Where-Object { $_.Name -match '\.py[cw]?$|\.rom$|\.cpr$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
+    if ($ImportFirmware) {
+        if ($unwanted.Count -ne 2) { throw "Unexpected imported files. $unwanted" }
+        foreach ($file in $unwanted) {
+            if ((Get-Content -LiteralPath $file.FullName) -ne 'fixture') { throw "Unexpected file. $file" }
+        }
+    } elseif ($unwanted) { throw "Unexpected payload. $unwanted" }
+    Invoke-TestProcess "$app\OwlArcade.exe" $app
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
+    $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"
+    if (!(Select-String -LiteralPath $ini -Pattern '^fullscreen\s*=\s*true$')) { throw 'Missing fullscreen default.' }
+    $windowed = "[display]`r`nfullscreen = false`r`n"
+    Set-Content -LiteralPath $ini -Value $windowed -NoNewline
+    Set-Content -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf" -Value 'test'
+    & "$app\lua.exe" "$app\data\main.lua" --smoke *> "$work\runtime.log"
+    if (!(Select-String -LiteralPath "$work\runtime.log" -Pattern '^Display windowed 1280x720 ')) {
+        throw "Installed runtime failed to switch to windowed mode."
+    }
+    if (!(Select-String -LiteralPath "$work\runtime.log" -SimpleMatch "Owl Arcade v$version")) {
+        throw "Installed runtime did not report v$version."
+    }
+    if ($LASTEXITCODE -or !(Select-String -Path "$work\runtime.log" -Pattern 'Smoke OK')) {
+        throw "Installed runtime failed. See $work\runtime.log"
+    }
+} finally {
+    Invoke-TestProcess "$app\unins000.exe" $root "$flags /LOG=""$work\uninstall.log"""
+}
+if ((Test-Path -LiteralPath "$app\OwlArcade.exe") -or !(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf")) {
+    throw 'Uninstall failed or removed user files.'
+}
+if ((Get-Content -LiteralPath $ini -Raw) -ne $windowed) { throw 'User display settings were changed or lost.' }
+if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\winuae\roms\firmware.file")) {
+    throw 'Uninstall removed imported firmware.'
+}
+Write-Host 'Install, launcher, standalone Lua, uninstall and user data checks passed.'

@@ -3,7 +3,7 @@
 	"depth_test": "less",
 	"face_culling": "cw",
 	"flags": [],
-	"program": "core/shader/pbr.hps",
+	"program": "core/shader/openpbr.hps",
 	"textures": [
 		{
 			"name": "uBaseOpacityMap",
@@ -25,5 +25,57 @@
 	"write_b": true,
 	"write_g": true,
 	"write_r": true,
-	"write_z": true
+	"write_z": true,
+	"values": [
+		{
+			"name": "uOpenPBRBaseColor",
+			"type": "vec4",
+			"value": [
+				1,
+				1,
+				1,
+				1
+			]
+		},
+		{
+			"name": "uOpenPBRBase",
+			"type": "vec4",
+			"value": [
+				1,
+				0,
+				0,
+				1
+			]
+		},
+		{
+			"name": "uOpenPBRSpecularColor",
+			"type": "vec4",
+			"value": [
+				1,
+				1,
+				1,
+				1
+			]
+		},
+		{
+			"name": "uOpenPBRSpecular",
+			"type": "vec4",
+			"value": [
+				1,
+				0.5,
+				1.5,
+				0
+			]
+		},
+		{
+			"name": "uOpenPBREmission",
+			"type": "vec4",
+			"value": [
+				1,
+				1,
+				1,
+				0
+			]
+		}
+	]
 }

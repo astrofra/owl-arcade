@@ -1,0 +1,1763 @@
+{
+  "canvas": {
+    "clear_color": true,
+    "clear_z": true,
+    "color": [
+      0,
+      0,
+      0,
+      255
+    ]
+  },
+  "environment": {
+    "ambient": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "brdf_map": "core/pbr/brdf.dds",
+    "current_camera": null,
+    "fog_color": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "fog_far": 0,
+    "fog_near": 0,
+    "probe": {
+      "irradiance_map": "core/pbr/probe.hdr.irradiance",
+      "parallax": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "radiance_map": "core/pbr/probe.hdr.radiance",
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ],
+      "type": "sphere"
+    }
+  },
+  "key_values": null,
+  "nodes": [
+    {
+      "components": [
+        0,
+        4294967295,
+        0,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 0,
+      "name": "DC_Case"
+    },
+    {
+      "components": [
+        1,
+        4294967295,
+        1,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 1,
+      "name": "DC_Buttons"
+    },
+    {
+      "components": [
+        2,
+        4294967295,
+        2,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 2,
+      "name": "DC_Bottom"
+    },
+    {
+      "components": [
+        3,
+        4294967295,
+        3,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 3,
+      "name": "DC_Laser"
+    },
+    {
+      "components": [
+        4,
+        4294967295,
+        4,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 4,
+      "name": "DC_Disc_Reader"
+    },
+    {
+      "components": [
+        5,
+        4294967295,
+        5,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 5,
+      "name": "DC_Disc_Reader_Top"
+    },
+    {
+      "components": [
+        6,
+        4294967295,
+        6,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 6,
+      "name": "DC_Spindle"
+    },
+    {
+      "components": [
+        7,
+        4294967295,
+        7,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 7,
+      "name": "DC_Hub"
+    },
+    {
+      "components": [
+        8,
+        4294967295,
+        8,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 8,
+      "name": "DC_Indicator"
+    },
+    {
+      "components": [
+        9,
+        4294967295,
+        9,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 9,
+      "name": "DC_Front_ports"
+    },
+    {
+      "components": [
+        10,
+        4294967295,
+        10,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 10,
+      "name": "DC_Back_ports"
+    },
+    {
+      "components": [
+        11,
+        4294967295,
+        11,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 11,
+      "name": "DC_Disc"
+    },
+    {
+      "components": [
+        12,
+        4294967295,
+        12,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 12,
+      "name": "DC_Door"
+    },
+    {
+      "components": [
+        13,
+        4294967295,
+        13,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 13,
+      "name": "DC_Hinge"
+    }
+  ],
+  "objects": [
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Case.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Buttons.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Bottom.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "alpha",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Laser.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Disc_Reader.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Disc_Reader_Top.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Spindle.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Case"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Case_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Case_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Case_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Hub.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "DC_Power"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                0.62,
+                0.105,
+                0.006,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                0,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                0.25,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                0.14,
+                0.012,
+                68
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Indicator.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Door_and_ports"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Door_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Door_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Door_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Front_ports.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Door_and_ports"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Door_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Door_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Door_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Back_ports.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Disc"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "alpha",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Disc_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Disc_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Disc_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Disc.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Door_and_ports"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Door_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Door_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Door_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Door.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "Door_and_ports"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_dreamcast/Door_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_dreamcast/Door_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_dreamcast/Door_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_dreamcast/DC_Hinge.geo"
+    }
+  ],
+  "transforms": [
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

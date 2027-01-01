@@ -1,0 +1,1210 @@
+{
+  "canvas": {
+    "clear_color": true,
+    "clear_z": true,
+    "color": [
+      0,
+      0,
+      0,
+      255
+    ]
+  },
+  "environment": {
+    "ambient": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "brdf_map": "core/pbr/brdf.dds",
+    "current_camera": null,
+    "fog_color": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "fog_far": 0,
+    "fog_near": 0,
+    "probe": {
+      "irradiance_map": "core/pbr/probe.hdr.irradiance",
+      "parallax": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "radiance_map": "core/pbr/probe.hdr.radiance",
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ],
+      "type": "sphere"
+    }
+  },
+  "key_values": null,
+  "nodes": [
+    {
+      "components": [
+        0,
+        4294967295,
+        0,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 0,
+      "name": "SMS_Console"
+    },
+    {
+      "components": [
+        1,
+        4294967295,
+        1,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 1,
+      "name": "SMS_Cable_1"
+    },
+    {
+      "components": [
+        2,
+        4294967295,
+        2,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 2,
+      "name": "SMS_Cable_2"
+    },
+    {
+      "components": [
+        3,
+        4294967295,
+        3,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 3,
+      "name": "SMS_Card_1"
+    },
+    {
+      "components": [
+        4,
+        4294967295,
+        4,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 4,
+      "name": "SMS_Card_2"
+    },
+    {
+      "components": [
+        5,
+        4294967295,
+        5,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 5,
+      "name": "SMS_Cartridge"
+    },
+    {
+      "components": [
+        6,
+        4294967295,
+        6,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 6,
+      "name": "SMS_Pad_1"
+    },
+    {
+      "components": [
+        7,
+        4294967295,
+        7,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "disabled": false,
+      "idx": 7,
+      "name": "SMS_Pad_2"
+    }
+  ],
+  "objects": [
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "details_mat"
+        },
+        {
+          "name": "top_mat"
+        },
+        {
+          "name": "bottom_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/details_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/details_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/details_normal.png"
+            }
+          ]
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/top_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/top_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/top_normal.png"
+            }
+          ]
+        },
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/bottom_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/bottom_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/bottom_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Console.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "game_and_cable_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/game_and_cable_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/game_and_cable_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/game_and_cable_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Cable_1.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "game_and_cable_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/game_and_cable_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/game_and_cable_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/game_and_cable_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Cable_2.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "game_and_cable_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/game_and_cable_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/game_and_cable_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/game_and_cable_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Card_1.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "game_and_cable_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/game_and_cable_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/game_and_cable_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/game_and_cable_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Card_2.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "game_and_cable_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/game_and_cable_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/game_and_cable_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/game_and_cable_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Cartridge.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "controller_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/controller_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/controller_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/controller_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Pad_1.geo"
+    },
+    {
+      "bones": [],
+      "material_infos": [
+        {
+          "name": "controller_mat"
+        }
+      ],
+      "materials": [
+        {
+          "blend_mode": "opaque",
+          "depth_test": "less",
+          "face_culling": "disabled",
+          "flags": [],
+          "program": "core/shader/openpbr.hps",
+          "values": [
+            {
+              "name": "uOpenPBRBaseColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRBase",
+              "type": "vec4",
+              "value": [
+                1,
+                0.1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecularColor",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "name": "uOpenPBRSpecular",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1.5,
+                0
+              ]
+            },
+            {
+              "name": "uOpenPBREmission",
+              "type": "vec4",
+              "value": [
+                1,
+                1,
+                1,
+                0
+              ]
+            }
+          ],
+          "write_a": true,
+          "write_b": true,
+          "write_g": true,
+          "write_r": true,
+          "write_z": true,
+          "textures": [
+            {
+              "name": "uBaseOpacityMap",
+              "stage": 0,
+              "path": "props/sega_master_system/controller_color.png"
+            },
+            {
+              "name": "uOcclusionRoughnessMetalnessMap",
+              "stage": 1,
+              "path": "props/sega_master_system/controller_orm.png"
+            },
+            {
+              "name": "uNormalMap",
+              "stage": 2,
+              "path": "props/sega_master_system/controller_normal.png"
+            }
+          ]
+        }
+      ],
+      "name": "props/sega_master_system/SMS_Pad_2.geo"
+    }
+  ],
+  "transforms": [
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "scl": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

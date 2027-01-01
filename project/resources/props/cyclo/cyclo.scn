@@ -58,10 +58,17 @@
 					"depth_test": "less",
 					"face_culling": "cw",
 					"flags": [],
-					"program": "core/shader/pbr.hps",
+					"program": "core/shader/openpbr.hps",
+					"textures": [
+						{
+							"name": "uOcclusionRoughnessMetalnessMap",
+							"path": "props/cyclo/cyclo_ORM.png",
+							"stage": 1
+						}
+					],
 					"values": [
 						{
-							"name": "uBaseOpacityColor",
+							"name": "uOpenPBRBaseColor",
 							"type": "vec4",
 							"value": [
 								0.18987345695495605,
@@ -71,23 +78,43 @@
 							]
 						},
 						{
-							"name": "uOcclusionRoughnessMetalnessColor",
+							"name": "uOpenPBRBase",
 							"type": "vec4",
 							"value": [
-								1.0,
-								0.10000000149011612,
-								0.026000000536441803,
-								0.03124999813735485
+								1,
+								0,
+								0,
+								1.0
 							]
 						},
 						{
-							"name": "uSelfColor",
+							"name": "uOpenPBRSpecularColor",
 							"type": "vec4",
 							"value": [
-								0.0,
-								0.0,
-								0.0,
-								-1.0
+								0.65,
+								0.65,
+								0.65,
+								1
+							]
+						},
+						{
+							"name": "uOpenPBRSpecular",
+							"type": "vec4",
+							"value": [
+								1,
+								0.3,
+								1.5,
+								0
+							]
+						},
+						{
+							"name": "uOpenPBREmission",
+							"type": "vec4",
+							"value": [
+								1,
+								1,
+								1,
+								0
 							]
 						}
 					],

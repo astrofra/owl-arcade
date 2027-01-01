@@ -1,0 +1,45 @@
+# Changelog
+
+## Unreleased
+
+- Add the SNK Neo Geo MVS display cabinet with rounded buttons, rebuilt joysticks, weighted normals and a separate curved screen.
+- Fix the camera and spotlight across all 18 machines. Slide models parallel to the screen with less motion blur.
+- Calibrate chassis scale from [hardware measurements](documentation/lineup.md), standardize shared TV sizes and align the projected silhouettes. Scale both cabinets to fit the tabletop view.
+
+## 1.1.0 — 2027-01-01
+
+### Pouët library
+
+- Open settings with F10 to update the production index and download 1–999 productions per platform. Choose Amstrad CPC, Amiga OCS/ECS or both.
+- Rank by positive votes or the best party result from first to fourth place. Positive votes break party ties.
+- Start downloads on demand. Escape cancels the batch. Resume by production ID, keeping completed imports and restarting any interrupted file.
+
+### Display and controls
+
+- Start in a borderless window at desktop resolution. Set `fullscreen = false` under `[display]` in `owl-arcade.ini` for a 1280 × 720 window.
+- Hold the animated owl logo for three seconds after loading, then fade into the carousel. Space or an arrow key skips the intro.
+- Animate machine names and title lists, scale text with the display and align the F10 shortcut and version in Roboto Medium Italic. The logo, settings and progress bars share a blue accent.
+- Fade to black before launching Caprice32, WinUAE or MAME in full screen. Escape closes the active emulator and fades back to the same title. Shift+Escape quits Owl Arcade.
+
+### Machines and artwork
+
+- Expand the carousel to 17 machines. New display models include the Atari 800 XL, Sharp X68000, ZX Spectrum 128K, Mega Drive II, Amiga CD32, NES, Dreamcast and Master System. Include model credits in glTF exports and Setup.
+- Add the *Amiga Memories* A500 with the Kickstart 1.3 disk prompt. Bake ambient occlusion across 23 parts on UV1 and use surface curvature for worn plastic and polished edges.
+- Add the *Ghosts ’n Goblins* cabinet to the MAME entry with a backlit marquee, curved CRT and dedicated camera framing.
+- Bevel the Atari keyboard and front panel and apply weighted normals. Seat the SNES cartridge in its slot and keep it independently movable in Blender, HARFANG and glTF.
+- Export editable glTF 2.0 assemblies and UV-mapped screen overlays. Replace calibration grids with boot prompts, console logos and arcade artwork. Add filtered CRT scanlines and widen the framing for the PC-FX and SNES.
+- Blend the matte cyclorama into the blue backdrop with distance fog while retaining subtle floor reflections. Tighten the spotlight clipping range to 0.70–4.50 m and replace the A500 floor mask with real-time shadows.
+
+## 1.0.1 — 2027-01-01
+
+- Display the version in the bottom-right corner of the museum window.
+- Use the root `version.txt` for the Lua interface, HTTP user agent and Inno Setup metadata.
+- Check that the installer, Windows app registration and running application report the same version.
+
+## 1.0.0 — 2027-01-01
+
+- Ported the museum, emulator launchers and Pouët cache to Lua 5.4 and HARFANG 4.0.0.
+- Converted 169 materials to OpenPBR and adjusted the camera framing.
+- Added a native Windows module for process control, HTTP, JSON, compressed archives and MAME XML.
+- Moved Pouët updates to a background process and added offline mode.
+- Added an x64 Inno Setup installer with Caprice32, WinUAE and optional firmware import.
