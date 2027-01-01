@@ -1,0 +1,4 @@
+NES Console and Controller by Daz (https://sketchfab.com/Darren.Hogan).
+https://sketchfab.com/3d-models/nes-console-and-controller-ffd427134d5e44b4850628030aa66236
+Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+Owl Arcade baked transforms, merged identical UV sets, resized textures, converted the materials to OpenPBR and paired the wired controller and console with a separate TV.

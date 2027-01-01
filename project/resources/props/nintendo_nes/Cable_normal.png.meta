@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "default": {
+      "compression": "BC5",
+      "srgb": 0,
+      "generate-mips": true,
+      "type": "NormalMap"
+    }
+  }
+}

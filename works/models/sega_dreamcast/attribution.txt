@@ -1,0 +1,4 @@
+Sega Dreamcast by Zerescas (https://sketchfab.com/zerescas).
+https://sketchfab.com/3d-models/sega-dreamcast-f82d99e4739e42f4abfc37cb97918cfc
+Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+Owl Arcade scaled the console, merged identical UV sets, resized textures, adapted the shell to opaque OpenPBR, lit the power indicator and added a separate TV.

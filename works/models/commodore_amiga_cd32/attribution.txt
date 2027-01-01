@@ -1,0 +1,5 @@
+Retro console Amiga CD32 by Scar56 (https://sketchfab.com/Scar56), credited in the downloaded glTF.
+The same model is currently listed under Zgon (https://sketchfab.com/Z-gon).
+https://sketchfab.com/3d-models/retro-console-amiga-cd32-db60410314e1467381d3751c213c3696
+Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+Owl Arcade rotated and scaled the console, resized its textures, converted the materials to OpenPBR and added a separate monitor.

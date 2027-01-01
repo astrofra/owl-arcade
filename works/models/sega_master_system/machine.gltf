@@ -1,0 +1,1603 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 22949,
+      "max": [
+        0.1776774376630783,
+        0.07019001245498657,
+        -0.051276952028274536
+      ],
+      "min": [
+        -0.1903679519891739,
+        0.000149565254105255,
+        -0.2269117683172226
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 22949,
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 22949,
+      "max": [
+        1.9243894815444946,
+        0.9990234375
+      ],
+      "min": [
+        0.0009765625,
+        0.0009765625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 24021,
+      "max": [
+        6970
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5125,
+      "count": 36813,
+      "max": [
+        18641
+      ],
+      "min": [
+        6971
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5125,
+      "count": 12501,
+      "max": [
+        22948
+      ],
+      "min": [
+        18642
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 3258,
+      "max": [
+        0.08171764761209488,
+        0.030230768024921417,
+        0.2269117385149002
+      ],
+      "min": [
+        -0.11478196829557419,
+        0.0001779794692993164,
+        -0.061817266047000885
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 3258,
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 3258,
+      "max": [
+        0.9982650876045227,
+        0.9990234375
+      ],
+      "min": [
+        0.00097658671438694,
+        0.02417910099029541
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5125,
+      "count": 15816,
+      "max": [
+        3257
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 2777,
+      "max": [
+        0.0877297893166542,
+        0.012162284925580025,
+        0.21998997032642365
+      ],
+      "min": [
+        -0.1963217854499817,
+        0.00016513699665665627,
+        -0.044570378959178925
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 2777,
+      "max": [
+        0.9968007206916809,
+        0.9999581575393677,
+        0.9980003833770752
+      ],
+      "min": [
+        -0.9995595812797546,
+        -0.9999581575393677,
+        -0.9978456497192383
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 2777,
+      "max": [
+        1.998265027999878,
+        0.9990234375
+      ],
+      "min": [
+        0.050388190895318985,
+        0.02417910099029541
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5125,
+      "count": 13224,
+      "max": [
+        2776
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 1326,
+      "max": [
+        0.16945509612560272,
+        0.0025518632028251886,
+        0.061031274497509
+      ],
+      "min": [
+        0.08452056348323822,
+        0.0001800886821001768,
+        -0.03490457683801651
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 1326,
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -0.9999672174453735
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 1326,
+      "max": [
+        1.9642926454544067,
+        0.9990234375
+      ],
+      "min": [
+        1.0009765625,
+        0.02231776714324951
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5125,
+      "count": 4536,
+      "max": [
+        1325
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 1326,
+      "max": [
+        0.19990135729312897,
+        0.006912593729794025,
+        0.05754272639751434
+      ],
+      "min": [
+        0.12258335947990417,
+        0.00015822978457435966,
+        -0.036914195865392685
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5126,
+      "count": 1326,
+      "max": [
+        0.9967238903045654,
+        0.9999576807022095,
+        0.9992497563362122
+      ],
+      "min": [
+        -0.9967216849327087,
+        -0.9999955892562866,
+        -0.9992464184761047
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5126,
+      "count": 1326,
+      "max": [
+        1.9642926454544067,
+        0.9990234375
+      ],
+      "min": [
+        1.0009765625,
+        0.02377110719680786
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5125,
+      "count": 4536,
+      "max": [
+        1325
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5126,
+      "count": 2008,
+      "max": [
+        0.32027679681777954,
+        0.01748400740325451,
+        -0.0030847713351249695
+      ],
+      "min": [
+        0.20058795809745789,
+        0.00033892691135406494,
+        -0.08831654489040375
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5126,
+      "count": 2008,
+      "max": [
+        0.9928050637245178,
+        1.0,
+        0.9921186566352844
+      ],
+      "min": [
+        -0.9963239431381226,
+        -1.0,
+        -0.9967162609100342
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 24,
+      "componentType": 5126,
+      "count": 2008,
+      "max": [
+        1.965580701828003,
+        0.9990234375
+      ],
+      "min": [
+        1.0009765625,
+        0.023781120777130127
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 25,
+      "componentType": 5125,
+      "count": 6522,
+      "max": [
+        2007
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 26,
+      "componentType": 5126,
+      "count": 7046,
+      "max": [
+        -0.10758066922426224,
+        0.023863758891820908,
+        0.08296385407447815
+      ],
+      "min": [
+        -0.23499253392219543,
+        0.000501696951687336,
+        -0.024425067007541656
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 27,
+      "componentType": 5126,
+      "count": 7046,
+      "max": [
+        0.9999734163284302,
+        1.0,
+        0.9999734163284302
+      ],
+      "min": [
+        -0.9999734163284302,
+        -1.0,
+        -0.9999734163284302
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 28,
+      "componentType": 5126,
+      "count": 7046,
+      "max": [
+        0.9976565837860107,
+        0.9990234375
+      ],
+      "min": [
+        0.0009765625,
+        0.0009765625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 29,
+      "componentType": 5125,
+      "count": 28920,
+      "max": [
+        7045
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 30,
+      "componentType": 5126,
+      "count": 7046,
+      "max": [
+        -0.19028452038764954,
+        0.01484027598053217,
+        0.11509455740451813
+      ],
+      "min": [
+        -0.32027679681777954,
+        0.0,
+        0.021147727966308594
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 31,
+      "componentType": 5126,
+      "count": 7046,
+      "max": [
+        0.999939501285553,
+        1.0,
+        0.9997898936271667
+      ],
+      "min": [
+        -0.9999619722366333,
+        -1.0,
+        -0.999775230884552
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 32,
+      "componentType": 5126,
+      "count": 7046,
+      "max": [
+        0.9976565837860107,
+        0.9990234375
+      ],
+      "min": [
+        0.0009765625,
+        0.0009765625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 33,
+      "componentType": 5125,
+      "count": 28920,
+      "max": [
+        7045
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 34,
+      "componentType": 5126,
+      "count": 461,
+      "max": [
+        54.97210693359375,
+        79.99173736572266,
+        38.72110366821289
+      ],
+      "min": [
+        -54.97210693359375,
+        0.0,
+        -38.72110366821289
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 35,
+      "componentType": 5126,
+      "count": 461,
+      "max": [
+        1.0,
+        0.9999909996986389,
+        1.0
+      ],
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 36,
+      "componentType": 5126,
+      "count": 461,
+      "max": [
+        0.994687020778656,
+        0.9958379864692688
+      ],
+      "min": [
+        -0.45238301157951355,
+        0.004333972930908203
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 37,
+      "componentType": 5125,
+      "count": 1284,
+      "max": [
+        460
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "generator": "Harfang Exporter",
+    "version": "2.0",
+    "copyright": "Sega Master System by dark_igorek (https://sketchfab.com/dark_igorek). https://sketchfab.com/3d-models/sega-master-system-0ec998c9b9de4e7f956cab56bbca3c0f Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Owl Arcade removed the presentation floor, baked transforms, resized and packed the textures for OpenPBR and added a separate TV."
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 275388,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 275388,
+      "byteOffset": 275388,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 183592,
+      "byteOffset": 550776,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 96084,
+      "byteOffset": 734368,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 147252,
+      "byteOffset": 830452,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 50004,
+      "byteOffset": 977704,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 39096,
+      "byteOffset": 1027708,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 39096,
+      "byteOffset": 1066804,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 26064,
+      "byteOffset": 1105900,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 63264,
+      "byteOffset": 1131964,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 33324,
+      "byteOffset": 1195228,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 33324,
+      "byteOffset": 1228552,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 22216,
+      "byteOffset": 1261876,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 52896,
+      "byteOffset": 1284092,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15912,
+      "byteOffset": 1336988,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15912,
+      "byteOffset": 1352900,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10608,
+      "byteOffset": 1368812,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 18144,
+      "byteOffset": 1379420,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15912,
+      "byteOffset": 1397564,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 15912,
+      "byteOffset": 1413476,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10608,
+      "byteOffset": 1429388,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 18144,
+      "byteOffset": 1439996,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 24096,
+      "byteOffset": 1458140,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 24096,
+      "byteOffset": 1482236,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16064,
+      "byteOffset": 1506332,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 26088,
+      "byteOffset": 1522396,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 84552,
+      "byteOffset": 1548484,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 84552,
+      "byteOffset": 1633036,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 56368,
+      "byteOffset": 1717588,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 115680,
+      "byteOffset": 1773956,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 84552,
+      "byteOffset": 1889636,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 84552,
+      "byteOffset": 1974188,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 56368,
+      "byteOffset": 2058740,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 115680,
+      "byteOffset": 2115108,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5532,
+      "byteOffset": 2230788,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5532,
+      "byteOffset": 2236320,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3688,
+      "byteOffset": 2241852,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5136,
+      "byteOffset": 2245540,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2250676,
+      "uri": "machine.bin"
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/details_color",
+      "uri": "../../../project/resources/props/sega_master_system/details_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/details_orm",
+      "uri": "../../../project/resources/props/sega_master_system/details_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/details_normal",
+      "uri": "../../../project/resources/props/sega_master_system/details_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/top_color",
+      "uri": "../../../project/resources/props/sega_master_system/top_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/top_orm",
+      "uri": "../../../project/resources/props/sega_master_system/top_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/top_normal",
+      "uri": "../../../project/resources/props/sega_master_system/top_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/bottom_color",
+      "uri": "../../../project/resources/props/sega_master_system/bottom_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/bottom_orm",
+      "uri": "../../../project/resources/props/sega_master_system/bottom_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/bottom_normal",
+      "uri": "../../../project/resources/props/sega_master_system/bottom_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/game_and_cable_color",
+      "uri": "../../../project/resources/props/sega_master_system/game_and_cable_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/game_and_cable_orm",
+      "uri": "../../../project/resources/props/sega_master_system/game_and_cable_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/game_and_cable_normal",
+      "uri": "../../../project/resources/props/sega_master_system/game_and_cable_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/controller_color",
+      "uri": "../../../project/resources/props/sega_master_system/controller_color.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/controller_orm",
+      "uri": "../../../project/resources/props/sega_master_system/controller_orm.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/sega_master_system/controller_normal",
+      "uri": "../../../project/resources/props/sega_master_system/controller_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_medium_size/T_MediumTV_01_BaseColor",
+      "uri": "../../../project/resources/props/tv_medium_size/T_MediumTV_01_BaseColor.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_medium_size/T_MediumTV_01_ORM",
+      "uri": "../../../project/resources/props/tv_medium_size/T_MediumTV_01_ORM.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "props/tv_medium_size/T_MediumTV_01_Normal",
+      "uri": "../../../project/resources/props/tv_medium_size/T_MediumTV_01_Normal.png"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "details_mat",
+      "normalTexture": {
+        "index": 2
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "top_mat",
+      "normalTexture": {
+        "index": 5
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicRoughnessTexture": {
+          "index": 4
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "bottom_mat",
+      "normalTexture": {
+        "index": 8
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 6
+        },
+        "metallicRoughnessTexture": {
+          "index": 7
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "game_and_cable_mat",
+      "normalTexture": {
+        "index": 11
+      },
+      "occlusionTexture": {
+        "index": 10
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 9
+        },
+        "metallicRoughnessTexture": {
+          "index": 10
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "game_and_cable_mat",
+      "normalTexture": {
+        "index": 11
+      },
+      "occlusionTexture": {
+        "index": 10
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 9
+        },
+        "metallicRoughnessTexture": {
+          "index": 10
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "game_and_cable_mat",
+      "normalTexture": {
+        "index": 11
+      },
+      "occlusionTexture": {
+        "index": 10
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 9
+        },
+        "metallicRoughnessTexture": {
+          "index": 10
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "game_and_cable_mat",
+      "normalTexture": {
+        "index": 11
+      },
+      "occlusionTexture": {
+        "index": 10
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 9
+        },
+        "metallicRoughnessTexture": {
+          "index": 10
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "game_and_cable_mat",
+      "normalTexture": {
+        "index": 11
+      },
+      "occlusionTexture": {
+        "index": 10
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 9
+        },
+        "metallicRoughnessTexture": {
+          "index": 10
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "controller_mat",
+      "normalTexture": {
+        "index": 14
+      },
+      "occlusionTexture": {
+        "index": 13
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 12
+        },
+        "metallicRoughnessTexture": {
+          "index": 13
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "controller_mat",
+      "normalTexture": {
+        "index": 14
+      },
+      "occlusionTexture": {
+        "index": 13
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 12
+        },
+        "metallicRoughnessTexture": {
+          "index": 13
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "MT_MediumTV_01",
+      "normalTexture": {
+        "index": 17
+      },
+      "occlusionTexture": {
+        "index": 16
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 15
+        },
+        "metallicRoughnessTexture": {
+          "index": 16
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "props/sega_master_system/SMS_Console.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 4,
+          "material": 1,
+          "mode": 4
+        },
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2
+          },
+          "indices": 5,
+          "material": 2,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sega_master_system/SMS_Cable_1.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 7,
+            "POSITION": 6,
+            "TEXCOORD_0": 8
+          },
+          "indices": 9,
+          "material": 3,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sega_master_system/SMS_Cable_2.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 11,
+            "POSITION": 10,
+            "TEXCOORD_0": 12
+          },
+          "indices": 13,
+          "material": 4,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sega_master_system/SMS_Card_1.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 15,
+            "POSITION": 14,
+            "TEXCOORD_0": 16
+          },
+          "indices": 17,
+          "material": 5,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sega_master_system/SMS_Card_2.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 19,
+            "POSITION": 18,
+            "TEXCOORD_0": 20
+          },
+          "indices": 21,
+          "material": 6,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sega_master_system/SMS_Cartridge.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 23,
+            "POSITION": 22,
+            "TEXCOORD_0": 24
+          },
+          "indices": 25,
+          "material": 7,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sega_master_system/SMS_Pad_1.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 27,
+            "POSITION": 26,
+            "TEXCOORD_0": 28
+          },
+          "indices": 29,
+          "material": 8,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/sega_master_system/SMS_Pad_2.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 31,
+            "POSITION": 30,
+            "TEXCOORD_0": 32
+          },
+          "indices": 33,
+          "material": 9,
+          "mode": 4
+        }
+      ]
+    },
+    {
+      "name": "props/tv_medium_size/SM_MediumTV_01_LOD0_41.geo",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 35,
+            "POSITION": 34,
+            "TEXCOORD_0": 36
+          },
+          "indices": 37,
+          "material": 10,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SMS_Console",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "SMS_Cable_1",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "SMS_Cable_2",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "SMS_Card_1",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "SMS_Card_2",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 5,
+      "name": "SMS_Cartridge",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 6,
+      "name": "SMS_Pad_1",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "SMS_Pad_2",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "children": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "name": "sega_master_system",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        -0.02500000037252903,
+        0.0,
+        0.21299999952316284
+      ]
+    },
+    {
+      "mesh": 8,
+      "name": "SM_MediumTV_01_LOD0",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "children": [
+        9
+      ],
+      "name": "tv_medium_size",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        0.4749999940395355,
+        0.4749999940395355,
+        0.4749999940395355
+      ],
+      "translation": [
+        0.02800000086426735,
+        0.0,
+        -0.23499999940395355
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        8,
+        10
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    },
+    {
+      "source": 2
+    },
+    {
+      "source": 3
+    },
+    {
+      "source": 4
+    },
+    {
+      "source": 5
+    },
+    {
+      "source": 6
+    },
+    {
+      "source": 7
+    },
+    {
+      "source": 8
+    },
+    {
+      "source": 9
+    },
+    {
+      "source": 10
+    },
+    {
+      "source": 11
+    },
+    {
+      "source": 12
+    },
+    {
+      "source": 13
+    },
+    {
+      "source": 14
+    },
+    {
+      "source": 15
+    },
+    {
+      "source": 16
+    },
+    {
+      "source": 17
+    }
+  ],
+  "scene": 0
+}
