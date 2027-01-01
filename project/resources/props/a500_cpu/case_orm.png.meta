@@ -1,7 +1,9 @@
 {
   "profiles": {
     "default": {
-      "compression": "BC3"
+      "compression": "BC7",
+      "srgb": 0,
+      "generate-mips": true
     }
   }
 }

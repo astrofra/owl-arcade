@@ -68,19 +68,20 @@ Run `pwsh -File .\5-export_models.ps1 -Machine arcade` to update the cabinet. If
 
 ### Amiga 500 source
 
-The [Amiga model folder](works/models/commodore_amiga_500) includes the original `a500_cpu.FBX` from *Amiga Memories* and its [MIT license](works/models/commodore_amiga_500/amiga-memories.txt). Normal builds use the baked assets in the checkout. To regenerate them, install [geo_ao](https://github.com/astrofra/harfang3d/tree/hg-version/tools/geo_ao) under `HARFANG_ROOT\install\geo_ao`, put FFmpeg on `PATH` and run these commands from the repository root.
+The [Amiga model folder](works/models/commodore_amiga_500) includes the original `a500_cpu.FBX` from *Amiga Memories* and its [MIT license](works/models/commodore_amiga_500/amiga-memories.txt). The app and installer use the baked assets in the checkout. Only texture regeneration requires Python 3, FFmpeg and [geo_ao](https://github.com/astrofra/harfang3d/tree/hg-version/tools/geo_ao) with `--surface` support. Use `-Baker` and `-Python` to override the executables.
 
 ```powershell
 .\0-build_native.bat
+python -m pip install numpy scipy Pillow
 pwsh -File .\works\models\commodore_amiga_500\import.ps1
 pwsh -File .\5-export_models.ps1 -Machine commodore_amiga_500
 ```
 
-The importer runs HARFANG's FBX converter in `build/a500`, removes collapsed cover triangles and maps 24 material slots to OpenPBR. It packs the case roughness, tints the keyboard mask and clamps the embossed logo to its UV tile. The machine scene positions the computer, monitor and joystick.
+The importer converts the FBX in `build/a500`, removes collapsed cover triangles and maps 24 material slots to OpenPBR. `bake-ao.lua` joins the 23 parts in millimetres for baking and returns UV1 to each part without changing UV0 or local transforms.
 
-`bake-ao.lua` temporarily joins the 23 computer parts in millimetres. This lets keys, vents and case panels occlude one another. `geo_ao` bakes a 2048 × 2048 linear BC4 atlas with 4 texels of padding, up to 96 samples per texel and an 18 mm ray limit. The script replaces UV1 on each part while preserving UV0 and local transforms. Rebuild the atlas after changing the relative placement of the parts.
+`geo_ao --surface` bakes a 2048² atlas with 4 texels of padding, up to 128 rays per texel, 32 mm reach and a 4 mm curvature radius. `patina.py` raises linear visibility to the power 2.4 for the BC4 AO map. It uses signed curvature and seeded 3D noise to age the original case swatch, darken recesses and polish raised edges. The BC7 roughness map retains the FBX specular grain.
 
-OpenPBR samples `uAmbientMap` on stage 6 using UV1 and multiplies indirect light visibility by the atlas red channel. The glTF export binds the same PNG to `occlusionTexture` on `TEXCOORD_1`, preserves texture clamping and leaves tangent generation to the viewer.
+OpenPBR samples `uAmbientMap` on stage 6 using UV1 for indirect light. On both shell materials, `uOpenPBRSurface.z = 1` also routes base color and ORM to UV1. Key legends and the embossed logo normal map stay on UV0. The glTF export preserves these assignments and leaves tangent generation to the viewer.
 
 ## Build and test the installer
 

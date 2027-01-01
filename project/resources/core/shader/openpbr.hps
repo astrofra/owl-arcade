@@ -34,6 +34,12 @@
 			]}
 		},
 		{
+			"name": "uOpenPBRSurface", "type": "Vec4", "value": [0.0, 0.0, 0.0, 0.0],
+			"ui": {"group": "Baked surface", "fields": [
+				{"channel": "z", "label": "Base and ORM on UV1", "min": 0, "max": 1}
+			]}
+		},
+		{
 			"name": "uOpenPBREmission", "type": "Vec4", "value": [1.0, 1.0, 1.0, 0.0],
 			"ui": {"group": "Emission", "fields": [
 				{"channel": "rgb", "label": "Emission color", "hdr": true},

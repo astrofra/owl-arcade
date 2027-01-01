@@ -34,13 +34,19 @@ test("OpenPBR program, uniforms and texture stages", function()
 			assert(v.type == "vec4" and #v.value == 4, path)
 			values[v.name] = v.value
 		end
-		for _, uniform in ipairs(uniforms) do
-			assert(values[uniform.name], path .. " missing " .. uniform.name)
-		end
+		local ambient = false
 		for _, texture in ipairs(material.textures or {}) do
 			assert(stages[texture.name] == texture.stage and hg.IsFile(resources .. texture.path), path)
+			if texture.name == "uAmbientMap" then
+				ambient = true
+			end
 			if texture.name == "uSelfMap" then
 				assert(values.uOpenPBREmission[4] > 0, path)
+			end
+		end
+		for _, uniform in ipairs(uniforms) do
+			if uniform.name ~= "uOpenPBRSurface" or ambient then
+				assert(values[uniform.name], path .. " missing " .. uniform.name)
 			end
 		end
 		checked = checked + 1
@@ -81,17 +87,29 @@ test("Amiga 500 runtime and glTF include the complete computer", function()
 	local atlas = "props/a500_cpu/a500_ao.png"
 	local profile = native.decode(native.read(resources .. atlas .. ".meta")).profiles.default
 	assert(profile.compression == "BC4" and profile.srgb == 0 and profile["generate-mips"])
+	for _, file in ipairs({atlas, "props/a500_cpu/amiga_case_grey-light.png", "props/a500_cpu/case_orm.png"}) do
+		local width, height = string.unpack(">I4I4", native.read(resources .. file), 17)
+		assert(width == 2048 and height == 2048, file)
+	end
 	assert(#computer.objects == 23)
 	for _, obj in ipairs(computer.objects) do
 		local mesh = meshes[obj.name]
 		assert(hg.IsFile(resources .. obj.name) and mesh, obj.name)
 		for _, material in ipairs(obj.materials) do
-			local ao
+			local ao, surfaceUV, shell
 			for _, texture in ipairs(material.textures) do
 				if texture.name == "uAmbientMap" then
 					ao = texture.path
+				elseif texture.path == "props/a500_cpu/case_orm.png" then
+					shell = true
 				end
 			end
+			for _, uniform in ipairs(material.values) do
+				if uniform.name == "uOpenPBRSurface" then
+					surfaceUV = uniform.value[3]
+				end
+			end
+			assert(surfaceUV == (shell and 1 or 0), obj.name)
 			assert(ao == atlas, obj.name)
 		end
 		for _, part in ipairs(mesh.primitives) do
@@ -106,12 +124,18 @@ test("Amiga 500 runtime and glTF include the complete computer", function()
 			assert(image.uri == "../../../project/resources/" .. atlas, obj.name)
 		end
 	end
-	local cover
+	local cover, shells = nil, 0
 	for _, mat in ipairs(gltf.materials) do
-		if mat.name == "a500_top" then
-			cover = mat
+		local pbr = mat.pbrMetallicRoughness
+		if mat.name == "a500_top" then cover = mat end
+		if pbr.baseColorTexture and (mat.name == "a500_top" or mat.name == "a500_case") then
+			shells = shells + 1
+			assert(pbr.baseColorTexture.texCoord == 1 and pbr.metallicRoughnessTexture.texCoord == 1)
+		elseif pbr.baseColorTexture then
+			assert((pbr.baseColorTexture.texCoord or 0) == 0, mat.name)
 		end
 	end
+	assert(shells == 2 and (cover.normalTexture.texCoord or 0) == 0)
 	local tex = gltf.textures[cover.normalTexture.index + 1]
 	local sampler = gltf.samplers[tex.sampler + 1]
 	assert(sampler.wrapS == 33071 and sampler.wrapT == 33071, "Amiga logo must not repeat")

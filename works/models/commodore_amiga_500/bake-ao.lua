@@ -2,7 +2,7 @@
 -- Keep the 23 object transforms, slot indices and authored UV0 on the actual model.
 local hg = require("harfang")
 local native = require("owl_native")
-local mode, folder, path = arg[1], arg[2], arg[3]
+local mode, folder, path, shell_path = arg[1], arg[2], arg[3], arg[4]
 local scene = native.decode(native.read(folder .. "/a500_cpu.scn"))
 local header = "HGFF " .. string.pack("<I4", 2)
 -- HARFANG Geometry v2: positions, polygons, bindings, normals, colors, tangent frames,
@@ -74,7 +74,9 @@ end
 
 local matrices, merged = {}, {{}, {}, {}, {}}
 local offset, cursor = 0, 1
-local atlas = mode == "split" and read_geometry(path)[8]
+local baked = mode == "split" and read_geometry(path)
+local atlas = baked and baked[8]
+local shell = {}
 for _, node in ipairs(scene.nodes) do
 	local obj = scene.objects[node.components[3] + 1]
 	local file = folder .. "/" .. obj.name:match("[^/]+$")
@@ -85,6 +87,19 @@ for _, node in ipairs(scene.nodes) do
 		local length = #mesh[3] * 2
 		mesh[8] = atlas:sub(cursor, cursor + length - 1)
 		assert(#mesh[8] == length, "Incomplete AO atlas")
+		-- Pass only the shell triangles to the finish bake, in assembly millimetres.
+		-- Each corner stores XYZ and UV1 so a stain can cross an atlas seam.
+		for _, uniform in ipairs(obj.materials[1].values) do
+			if uniform.name == "uOpenPBRSurface" and uniform.value[3] == 1 then
+				assert(#obj.materials == 1, "Expected a single shell material")
+				local first = (cursor - 1) // 8
+				for corner = first, first + length // 8 - 1 do
+					local index = string.unpack("<I4", baked[3], corner * 4 + 1)
+					local xyz = baked[1]:sub(index * 12 + 1, index * 12 + 12)
+					shell[#shell + 1] = xyz .. atlas:sub(corner * 8 + 1, corner * 8 + 8)
+				end
+			end
+		end
 		-- glTF requires consecutive TEXCOORD sets, including on the two untextured labels.
 		if #mesh[7] == 0 then
 			mesh[7] = string.rep("\0", length)
@@ -114,6 +129,8 @@ for _, node in ipairs(scene.nodes) do
 end
 if atlas then
 	assert(cursor == #atlas + 1, "Unexpected AO atlas size")
+	assert(#shell > 0, "Missing A500 shell")
+	native.write(shell_path, table.concat(shell))
 else
 	for i, blocks in ipairs(merged) do
 		merged[i] = table.concat(blocks)

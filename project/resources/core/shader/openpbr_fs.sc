@@ -14,7 +14,11 @@ SAMPLER2D(uBaseOpacityMap, 0);
 SAMPLER2D(uOcclusionRoughnessMetalnessMap, 1);
 SAMPLER2D(uNormalMap, 2);
 SAMPLER2D(uSelfMap, 4);
+#if USE_AMBIENT_MAP
 SAMPLER2D(uAmbientMap, 6);
+// HARFANG reserves xy for curvature and scattering. z selects baked base and ORM maps.
+uniform vec4 uOpenPBRSurface;
+#endif
 
 // Fit to assetc's cmft probes with harfang/tests/openpbr_ibl.lua. Only the
 // prefiltered environment lookup uses this mapping. Keep material roughness intact.
@@ -81,9 +85,17 @@ void main() {
 	}
 #endif
 
+#if USE_BASE_COLOR_OPACITY_MAP || USE_OCCLUSION_ROUGHNESS_METALNESS_MAP
+	// Keep the tangent-space normal map on its authored UV0, including embossed decals.
+	vec2 surfaceUV = vTexCoord0;
+#if USE_AMBIENT_MAP
+	if (uOpenPBRSurface.z > 0.5)
+		surfaceUV = vTexCoord1;
+#endif
+#endif
 	vec3 orm = vec3(uOpenPBRBase.w, uOpenPBRSpecular.y, uOpenPBRBase.z);
 #if USE_OCCLUSION_ROUGHNESS_METALNESS_MAP
-	orm = texture2D(uOcclusionRoughnessMetalnessMap, vTexCoord0).rgb;
+	orm = texture2D(uOcclusionRoughnessMetalnessMap, surfaceUV).rgb;
 	orm.r *= uOpenPBRBase.w;
 #endif
 	orm = clamp(orm, vec3_splat(0.0), vec3_splat(1.0));
@@ -94,7 +106,7 @@ void main() {
 #else
 	vec4 base = uOpenPBRBaseColor;
 #if USE_BASE_COLOR_OPACITY_MAP
-	vec4 tex = texture2D(uBaseOpacityMap, vTexCoord0);
+	vec4 tex = texture2D(uBaseOpacityMap, surfaceUV);
 	base = vec4(sRGB2linear(tex.rgb), base.a * tex.a);
 #endif
 	OpenPBRSurface m;
@@ -164,7 +176,7 @@ void main() {
 	// core/pbr/brdf.dds stores roughness from 1 to 0 down the rows (also recorded in B).
 	vec2 brdf = texture2D(uBrdfMap, clamp(vec2(NoV, 1.0 - m.roughness), halfTexel, 1.0 - halfTexel)).xy;
 #if USE_AMBIENT_MAP
-	// geo_ao stores linear visibility on UV1, independent of the tiled ORM on UV0.
+	// geo_ao stores linear visibility on UV1.
 	orm.r *= texture2D(uAmbientMap, vTexCoord1).r;
 #endif
 	color += orm.r * OpenPBRIndirect(m, d, NoV, irradiance, uAmbientColor.rgb, radiance, brdf, specularScale);

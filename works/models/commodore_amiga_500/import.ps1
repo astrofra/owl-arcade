@@ -1,6 +1,10 @@
 #requires -Version 7.3
 # Rebuild only the Amiga 500 prop. The machine scene owns placement and accessories.
-param([string]$HarfangRoot = $env:HARFANG_ROOT)
+param(
+    [string]$HarfangRoot = $env:HARFANG_ROOT,
+    [string]$Baker,
+    [string]$Python = 'python'
+)
 
 $ErrorActionPreference = 'Stop'
 if (!$HarfangRoot) { $HarfangRoot = 'C:\works\dev\harfang' }
@@ -9,8 +13,16 @@ $work = "$root\build\a500"
 $out = "$work\prop"
 $destination = "$root\project\resources\props\a500_cpu"
 $runtime = "$HarfangRoot\install\lua_bullet\hg_lua"
-$baker = "$HarfangRoot\install\geo_ao\geo_ao.exe"
-if (!(Test-Path -LiteralPath $baker)) { throw "Missing $baker" }
+$candidates = if ($Baker) { $Baker } else {
+    "$HarfangRoot\install\geo_ao\geo_ao.exe"
+    "$HarfangRoot\build\astlan-bullet\tools\geo_ao\Release\geo_ao.exe"
+}
+$Baker = $candidates | Where-Object {
+    (Test-Path -LiteralPath $_) -and ((& $_ --help 2>&1) -match '--surface')
+} | Select-Object -First 1
+if (!$Baker) { throw 'Set -Baker to a geo_ao executable with --surface support.' }
+& $Python -c 'import numpy, PIL, scipy.ndimage'
+if ($LASTEXITCODE) { throw 'Install NumPy, Pillow and SciPy to bake the Amiga textures.' }
 if (!(Test-Path -LiteralPath "$root\build\native\Release\owl_native.dll")) { throw 'Run 0-build_native.bat first.' }
 $shader = 'core/shader/openpbr.hps'
 New-Item -ItemType Directory -Force -Path $work, $out | Out-Null
@@ -36,12 +48,9 @@ $clamp = [ordered]@{compression='BC3'; 'wrap-U'='Clamp'; 'wrap-V'='Clamp'}
 $normal = [ordered]@{type='NormalMap'; compression='BC5'; 'wrap-U'='Clamp'; 'wrap-V'='Clamp'}
 Write-Map 'keyboard MASK' 'keys_light' 'lutrgb=r=val*237/255:g=val*229/255:b=val*221/255,scale=4096:1068:flags=lanczos' $clamp
 Write-Map 'keyboard MASK' 'keys_dark' 'lutrgb=r=val*161/255:g=val*154/255:b=val*146/255,scale=4096:1068:flags=lanczos' $clamp
-# Convert grayscale specular noise to dielectric ORM. The raised logo occupies just one UV tile.
-Write-Map 'a500_case_spec' 'case_orm' 'lutrgb=r=255:g=180-val*0.25:b=0' $color
+# The raised logo occupies just one UV tile. The two shell maps are baked below.
 Write-Map 'Amiga_cpu_logo_normal' 'case_normal' 'scale=640:120:flags=lanczos' $normal
-foreach ($file in 'amiga_case_grey-light','commodore_logo_white') {
-    Write-Map $file $file 'null' $color
-}
+Write-Map 'commodore_logo_white' 'commodore_logo_white' 'null' $color
 
 function New-Map($name, $stage, $file) {
     [ordered]@{name=$name; stage=$stage; path="props/a500_cpu/$file.png"}
@@ -72,15 +81,17 @@ foreach ($obj in $scene.objects) {
         $base = @(1, 1, 1, 1)
         $roughness = 0.56
         $emission = @(1, 1, 1, 0)
+        $surfaceUV = 0
         $maps = @()
         switch ($name) {
             { $_ -in 'a500_top','a500_case' } {
-                $maps += New-Map uBaseOpacityMap 0 'amiga_case_grey-light'
-                $maps += New-Map uOcclusionRoughnessMetalnessMap 1 case_orm
-                if ($name -eq 'a500_top') { $maps += New-Map uNormalMap 2 case_normal }
                 if ($file -match '^(Drive|power)_text') {
-                    $maps = @()
                     $base = @(0.54, 0.48, 0.42, 1)
+                } else {
+                    $surfaceUV = 1
+                    $maps += New-Map uBaseOpacityMap 0 'amiga_case_grey-light'
+                    $maps += New-Map uOcclusionRoughnessMetalnessMap 1 case_orm
+                    if ($name -eq 'a500_top') { $maps += New-Map uNormalMap 2 case_normal }
                 }
             }
             'a500_black' { $base = @(0.005, 0.005, 0.006, 1); $roughness = 0.87 }
@@ -107,6 +118,7 @@ foreach ($obj in $scene.objects) {
             [ordered]@{name='uOpenPBRBase'; type='vec4'; value=@(1, 0.12, 0, 1)}
             [ordered]@{name='uOpenPBRSpecularColor'; type='vec4'; value=@(1, 1, 1, 1)}
             [ordered]@{name='uOpenPBRSpecular'; type='vec4'; value=@(1, $roughness, 1.5, 0)}
+            [ordered]@{name='uOpenPBRSurface'; type='vec4'; value=@(0, 0, $surfaceUV, 0)}
             [ordered]@{name='uOpenPBREmission'; type='vec4'; value=$emission}
         )
     }
@@ -119,10 +131,18 @@ try {
     $env:LUA_CPATH = "$runtime\?.dll;$root\build\native\Release\?.dll"
     & "$runtime\lua.exe" "$PSScriptRoot\bake-ao.lua" merge $out "$work\assembly.geo"
     if ($LASTEXITCODE) { throw 'Cannot assemble A500 geometry for baking.' }
-    & $baker "$work\assembly.geo" --output "$work\baked.geo" --texture "$out\a500_ao.png" --size 2048 --distance 18 --samples 96 --padding 4
+    & $Baker "$work\assembly.geo" --output "$work\baked.geo" --texture "$work\surface.png" --size 2048 --distance 32 --samples 128 --padding 4 --surface --curvature-radius 4
     if ($LASTEXITCODE) { throw 'A500 ambient occlusion bake failed.' }
-    & "$runtime\lua.exe" "$PSScriptRoot\bake-ao.lua" split $out "$work\baked.geo"
+    & "$runtime\lua.exe" "$PSScriptRoot\bake-ao.lua" split $out "$work\baked.geo" "$work\shell.bin"
     if ($LASTEXITCODE) { throw 'Cannot distribute A500 ambient occlusion UVs.' }
+    & $Python "$PSScriptRoot\patina.py" $work
+    if ($LASTEXITCODE) { throw 'A500 surface texture generation failed.' }
+    foreach ($file in 'amiga_case_grey-light','case_orm','a500_ao') {
+        $compression = if ($file -eq 'a500_ao') { 'BC4' } else { 'BC7' }
+        Write-AssetJson "$out\$file.png.meta" @{profiles = @{default = [ordered]@{
+            compression=$compression; srgb=0; 'generate-mips'=$true
+        }}}
+    }
 } finally {
     $env:LUA_CPATH = $previousPath
 }

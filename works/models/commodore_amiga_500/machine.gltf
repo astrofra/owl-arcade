@@ -4024,10 +4024,12 @@
       },
       "pbrMetallicRoughness": {
         "baseColorTexture": {
-          "index": 24
+          "index": 24,
+          "texCoord": 1
         },
         "metallicRoughnessTexture": {
-          "index": 25
+          "index": 25,
+          "texCoord": 1
         },
         "baseColorFactor": [
           1,
@@ -4099,10 +4101,12 @@
       },
       "pbrMetallicRoughness": {
         "baseColorTexture": {
-          "index": 24
+          "index": 24,
+          "texCoord": 1
         },
         "metallicRoughnessTexture": {
-          "index": 25
+          "index": 25,
+          "texCoord": 1
         },
         "baseColorFactor": [
           1,

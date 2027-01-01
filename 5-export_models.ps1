@@ -59,6 +59,10 @@ function Set-MaterialFactors($gltf, $scene) {
                     $gltf.images += [ordered]@{name=($file -replace '\.png$',''); mimeType='image/png'}
                 }
                 $mat.occlusionTexture = [ordered]@{index=$ambientMaps[$file]; texCoord=1}
+                if ($u.uOpenPBRSurface -and $u.uOpenPBRSurface[2] -gt 0.5) {
+                    if ($pbr.baseColorTexture) { $pbr.baseColorTexture.texCoord = 1 }
+                    if ($pbr.metallicRoughnessTexture) { $pbr.metallicRoughnessTexture.texCoord = 1 }
+                }
             }
             $emission = $u.uOpenPBREmission
             if ($emission[3] -gt 0) {
