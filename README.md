@@ -10,7 +10,9 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse nine
 
 Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32 and WinUAE for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no firmware, disks or downloaded productions.
 
-Start **Owl Arcade** from the Start menu. Left and Right change machines. Up and Down select a title. Space launches it. Close the emulator to resume. Escape exits.
+Start **Owl Arcade** from the Start menu. The loading screen fades into the carousel when the first machine is ready. Press Space to skip the intro or use an arrow key to start navigating immediately.
+
+Left and Right change machines. Up and Down scroll through titles. Space launches the highlighted title. Close the emulator to resume. Escape exits.
 
 | Platform | Media under `roms\` | Required files under the installation's `bin\emulators\` |
 | --- | --- | --- |
@@ -36,7 +38,7 @@ tests\run.bat
 
 - `native/` builds `owl_native.dll` against the Lua headers in `harfang3d/extern/lua/src` and `build/lua-cmake-bullet/extern/lua/Release/lua54.lib`. Use `-DLUA_LIB=...` to override the import library.
 - WinHTTP handles downloads. Win32 handles process creation and polling. The module uses HARFANG's nlohmann/json and Assimp's pugixml sources. The static x64 /MD dependencies are minizip-ng, zlib, bzip2, zstd and liblzma. Their default prefix is `build/sfm/installed/x64-windows-static-md-release` under `HARFANG_ROOT`. Override with `0-build_native.bat -DDEPS_ROOT=...`.
-- `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders all nine entries offline and exits.
+- `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders the intro and all nine carousel entries offline with a fixed time step, then exits.
 - `install/lua_bullet/hg_lua/` supplies the interpreter, launcher and runtime DLLs. The installed launcher reads `data/launcher.json` and runs `data/main.lua`.
 
 ## Export machine models

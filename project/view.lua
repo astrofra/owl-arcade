@@ -1,10 +1,15 @@
 local hg = require("harfang")
 local catalog = require("catalog")
 local native = require("owl_native")
+local Splash = require("splash")
 local View = {}
 View.__index = View
 
 local flags = hg.RF_VSync | hg.RF_MSAA4X | hg.RF_MaxAnisotropy
+
+local function tint(r, g, b, a)
+	return {hg.MakeUniformSetValue("u_color", hg.Vec4(r, g, b, a))}
+end
 
 -- These two televisions extend above the usual desktop framing.
 local tv_views = {
@@ -33,6 +38,17 @@ function View.open(p)
 	self.win = hg.RenderInit("OWL ARCADE", self.x, self.y, flags)
 	hg.AddAssetsFolder(p.assets)
 	self.keyboard = hg.Keyboard()
+	self.program = hg.LoadProgramFromAssets("core/shader/font")
+	self.white = tint(1, 1, 1, 1)
+	self.mint = tint(0.36, 0.93, 0.84, 1)
+	self.shadow = tint(0, 0, 0, 0.55)
+	self.state = hg.ComputeRenderState(hg.BM_Alpha, hg.DT_Always, hg.FC_Disabled)
+	self.version = "v" .. version
+	self.version_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 16, 256, 1, "v0123456789.")
+	print("Owl Arcade " .. self.version)
+	self.splash = Splash.new()
+	self:loading(0.08)
+
 	self.audio = hg.AudioInit()
 	if self.audio and hg.IsFile(p.assets .. "/sfx/sfx_woosh_high.wav") then
 		self.sound = hg.LoadWAVSoundAsset("sfx/sfx_woosh_high.wav")
@@ -60,6 +76,7 @@ function View.open(p)
 	self.camera = camera
 	self.default_rot = camera:GetTransform():GetRot()
 	self.fov = 28
+	self:loading(0.45)
 
 	local config = hg.ForwardPipelineAAAConfig()
 	self.aaa = hg.CreateForwardPipelineAAAFromAssets("core", config, hg.BR_Equal, hg.BR_Equal)
@@ -74,14 +91,29 @@ function View.open(p)
 
 	self.large = hg.LoadFontFromAssets("fonts/ROBOTO-THIN.TTF", 86)
 	self.small = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 24, 1024, 1, glyphs())
-	self.version = "v" .. version
-	self.version_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUM.TTF", 16, 256, 1, "v0123456789.")
-	print("Owl Arcade " .. self.version)
-	self.program = hg.LoadProgramFromAssets("core/shader/font")
-	self.white = {hg.MakeUniformSetValue("u_color", hg.Vec4(1, 1, 1, 1))}
-	self.shadow = {hg.MakeUniformSetValue("u_color", hg.Vec4(0, 0, 0, 0.55))}
-	self.state = hg.ComputeRenderState(hg.BM_Alpha, hg.DT_Always, hg.FC_Disabled)
+	self:loading(0.75)
 	return self
+end
+
+function View:loading(progress)
+	local _, w, h = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
+	self.x, self.y = w, h
+	if w > 0 and h > 0 then
+		hg.SetView2D(0, 0, 0, w, h, -1, 1, hg.CF_Color | hg.CF_Depth, hg.Color.Black, 1, 0)
+		hg.SetViewMode(0, hg.VM_Sequential)
+		self.splash:draw(0, self, progress, 1)
+		self:draw_version(0)
+	end
+	self.frame = hg.Frame()
+	hg.UpdateWindow(self.win)
+	hg.SetViewMode(0, hg.VM_Default)
+end
+
+function View:skip_intro()
+	if self.splash then
+		hg.DestroyProgram(self.splash.shader)
+		self.splash = nil
+	end
 end
 
 function View:attach_screen(node, name)
@@ -111,6 +143,7 @@ function View:attach_screen(node, name)
 end
 
 function View:select(machine, direction)
+	self.menu_age, self.row_shift, self.direction = 0, 0, direction
 	if self.previous then
 		self.scene:DestroyNode(self.previous)
 		self.scene:GarbageCollect()
@@ -147,20 +180,73 @@ function View:select(machine, direction)
 	return not machine.scene or self.current ~= nil
 end
 
-function View:text(id, font, value, x, y, align)
-	local pos = hg.Vec3(self.x * x, self.y * y, 0)
+function View:text(id, font, value, x, y, align, opacity, accent)
+	opacity = opacity or 1
+	if opacity <= 0 then
+		return
+	end
+	local color = accent and self.mint or self.white
+	local shadow = self.shadow
+	if opacity < 1 then
+		color = accent and tint(0.36, 0.93, 0.84, opacity) or tint(1, 1, 1, opacity)
+		shadow = tint(0, 0, 0, 0.55 * opacity)
+	end
+	local pos = hg.Vec3(math.floor(self.x * x + 0.5), math.floor(self.y * y + 0.5), 0)
 	hg.DrawText(id, font, value, self.program, "u_tex", 0, hg.Mat4.Identity,
-		pos + hg.Vec3(2, 2, 0), align, hg.DTVA_Center, self.shadow, {}, self.state)
+		pos + hg.Vec3(2, 2, 0), align, hg.DTVA_Center, shadow, {}, self.state)
 	hg.DrawText(id, font, value, self.program, "u_tex", 0, hg.Mat4.Identity,
-		pos, align, hg.DTVA_Center, self.white, {}, self.state)
+		pos, align, hg.DTVA_Center, color, {}, self.state)
 end
 
-function View:draw(machine, selection, message, seconds, snap)
+function View:draw_version(id)
+	self:text(id, self.version_font, self.version, 1 - 16 / self.x, 1 - 18 / self.y, hg.DTHA_Right)
+end
+
+function View:scroll(step)
+	self.row_shift = math.min(1, math.max(-1, self.row_shift + step))
+end
+
+local function ease(t)
+	t = math.min(1, math.max(0, t))
+	return t * t * (3 - 2 * t)
+end
+
+function View:draw_menu(id, machine, selection, seconds)
+	self.menu_age = self.menu_age + seconds
+	local title = ease(self.menu_age / 0.36)
+	self:text(id, self.large, machine.name, 0.95 + self.direction * 0.025 * (1 - title),
+		0.78, hg.DTHA_Right, title)
+	local entries = machine.entries
+	local count = math.min(10, #entries)
+	self.row_shift = self.row_shift * math.exp(-26 * seconds)
+	if math.abs(self.row_shift) < 0.003 or #entries < 2 then
+		self.row_shift = 0
+	end
+	if count == 0 then
+		return
+	end
+	-- Include one extra row at either edge so wrapping scrolls like an ordinary step.
+	for i = -1, count do
+		local row = i + self.row_shift
+		local visible = math.min(1, 1 + row, count - row)
+		if visible > 0 then
+			local item = entries[catalog.wrap(selection + i, #entries)]
+			local enter = ease((self.menu_age - 0.018 * math.max(0, i)) / 0.24)
+			local x = 0.05 - 0.012 * (1 - enter)
+			self:text(id, self.small, item.title, x, 0.45 + row * 0.04, hg.DTHA_Left,
+				enter * visible, i == 0)
+		end
+	end
+	self:text(id, self.small, ">>", 0.045 - 0.006 * math.abs(self.row_shift), 0.45,
+		hg.DTHA_Right, ease(self.menu_age / 0.24), true)
+end
+
+function View:draw(machine, selection, message, seconds)
 	local reset
 	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
 	local transform = self.rig:GetTransform()
 	local delta = self.target - transform:GetPos().x
-	local remaining = snap and 0 or math.exp(-4 * seconds)
+	local remaining = math.exp(-4 * seconds)
 	local x = self.target - delta * remaining
 	transform:SetPos(hg.Vec3(x, 0, 0))
 	local camera = self.camera:GetTransform()
@@ -173,19 +259,17 @@ function View:draw(machine, selection, message, seconds, snap)
 		local id = hg.SubmitSceneToPipeline(0, self.scene, hg.IntRect(0, 0, self.x, self.y), true,
 			self.pipeline, self.res, self.aaa, self.config, self.frame)
 		hg.SetView2D(id, 0, 0, self.x, self.y, -1, 1, hg.CF_Depth, hg.Color.Black, 1, 0)
-		self:text(id, self.large, machine.name, 0.95, 0.78, hg.DTHA_Right)
-		local entries = machine.entries
-		for i = 0, math.min(10, #entries) - 1 do
-			local item = entries[catalog.wrap(selection + i, #entries)]
-			self:text(id, self.small, item.title, 0.05, 0.45 + i * 0.04, hg.DTHA_Left)
+		hg.SetViewMode(id, hg.VM_Sequential)
+		if not self.splash or self.splash:show_menu() then
+			self:draw_menu(id, machine, selection, seconds)
+			if message then
+				self:text(id, self.small, message, 0.5, 0.10, hg.DTHA_Center)
+			end
 		end
-		if #entries > 0 then
-			self:text(id, self.small, ">>", 0.045, 0.45, hg.DTHA_Right)
+		if self.splash and self.splash:fade(id, self, seconds) then
+			self:skip_intro()
 		end
-		if message then
-			self:text(id, self.small, message, 0.5, 0.10, hg.DTHA_Center)
-		end
-		self:text(id, self.version_font, self.version, 1 - 16 / self.x, 1 - 18 / self.y, hg.DTHA_Right)
+		self:draw_version(id)
 	end
 	self.frame = hg.Frame()
 	hg.UpdateWindow(self.win)
@@ -193,6 +277,7 @@ function View:draw(machine, selection, message, seconds, snap)
 end
 
 function View:close()
+	self:skip_intro()
 	if self.audio then
 		hg.StopAllSources()
 		if self.sound then

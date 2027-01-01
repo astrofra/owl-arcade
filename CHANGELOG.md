@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show an animated owl and loading bar, then fade into the first machine. Space and arrow keys skip the intro.
+- Animate machine names and title lists, highlight the selection and scroll smoothly across list boundaries.
 - Export the eight HARFANG machine scenes to glTF 2.0 for editing.
 - Add eight UV-mapped screen overlays and editable Blender files with alignment grids.
 - Show static boot prompts and logo cards on the eight CRTs, with filtered scanlines and wider framing for the PC-FX and SNES.

@@ -47,6 +47,8 @@ try {
         throw "Installed version differs from version.txt ($version)."
     }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
+        'data\splash.lua','data\assets_compiled\core\shader\splash.fsb','data\assets_compiled\core\shader\splash.vsb',
+        'data\assets_compiled\fonts\ROBOTO-BLACK.TTF','data\assets_compiled\fonts\ROBOTO-LIGHT.TTF',
         'data\assets_compiled\core\shader\openpbr.hps','bin\emulators\caprice\cap32.exe','bin\emulators\winuae\winuae64.exe') {
         if (!(Test-Path -LiteralPath "$app\$path")) { throw "Missing $path" }
     }

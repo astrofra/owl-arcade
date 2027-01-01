@@ -77,11 +77,17 @@ local function run(view, machines, options, worker)
 	end
 	select_machine(0)
 
-	local tick = 0
+	local tick, smoke_frames = 0, 16
 	while hg.IsWindowOpen(view.win) do
 		keyboard:Update()
 		if keyboard:Pressed(hg.K_Escape) then
 			break
+		end
+		local launch = keyboard:Pressed(hg.K_Space)
+		if not options.smoke and view.splash and (launch or keyboard:Down(hg.K_Left) or keyboard:Down(hg.K_Right)
+			or keyboard:Down(hg.K_Up) or keyboard:Down(hg.K_Down)) then
+			view:skip_intro()
+			launch = false
 		end
 		local dt = math.min(0.1, hg.time_to_sec_f(hg.TickClock()))
 		if active and native.poll(active) then
@@ -98,7 +104,10 @@ local function run(view, machines, options, worker)
 		end
 
 		if options.smoke then
-			if tick > 0 and tick % 10 == 0 then
+			-- Exercise the full intro and camera transitions with a fixed time step.
+			dt = 0.1
+			if tick > 0 and tick % smoke_frames == 0 then
+				assert(ready and not view.splash, "Carousel transition did not finish")
 				select_machine(1)
 			end
 		elseif not active then
@@ -112,6 +121,7 @@ local function run(view, machines, options, worker)
 				held = 0
 			elseif held <= 0 or keyboard:Pressed(hg.K_Up) or keyboard:Pressed(hg.K_Down) then
 				selection = selection + step
+				view:scroll(step)
 				held = held == 0 and 0.3 or 0.065
 			else
 				held = held - dt
@@ -120,7 +130,7 @@ local function run(view, machines, options, worker)
 
 		local machine = machines[current]
 		selection = catalog.wrap(selection, #machine.entries)
-		if not options.smoke and not active and ready and keyboard:Pressed(hg.K_Space) then
+		if not options.smoke and not active and ready and launch then
 			active, message = commands.start(p, machine, machine.entries[selection])
 			delay = 4
 			if message then
@@ -130,9 +140,9 @@ local function run(view, machines, options, worker)
 		delay = delay - dt
 		local status = active and "Emulator running - close it to return to Owl Arcade"
 			or (delay > 0 and message) or (worker and "Updating Pouet library...")
-		ready = view:draw(machine, selection, status, dt, options.smoke)
+		ready = view:draw(machine, selection, status, dt)
 		tick = tick + 1
-		if options.smoke and tick >= #machines * 10 + 3 then
+		if options.smoke and tick >= #machines * smoke_frames + 3 then
 			print("Smoke OK", #machines, "machines", tick, "frames")
 			return
 		end
@@ -157,9 +167,10 @@ local function main()
 	if #errors > 0 then
 		error(table.concat(errors, "\n") .. "\nRun 1-compile_resources.bat or reinstall Owl Arcade.")
 	end
-	local counts = catalog.load(p, machines, pouet.load(p))
 	local view = View.open(p)
 	local ok, err = xpcall(function()
+		local counts = catalog.load(p, machines, pouet.load(p))
+		view:loading(0.90)
 		local worker
 		if not options.offline then
 			worker = refresh(counts)

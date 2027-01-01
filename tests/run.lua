@@ -76,6 +76,41 @@ test("CRT overlays share the runtime boot textures", function()
 	end
 end)
 
+test("menu scroll, wrap and short lists", function()
+	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0}, require("view"))
+	local machine = {name = "CPC", entries = {}}
+	local labels, selected
+	function view:text(_, _, value, _, _, _, opacity, accent)
+		assert(opacity >= 0 and opacity <= 1)
+		if opacity > 0 then
+			labels[#labels + 1] = value
+			if accent and value ~= ">>" then
+				assert(not selected)
+				selected = value
+			end
+		end
+	end
+	local function draw(selection, dt)
+		labels, selected = {}, nil
+		view:draw_menu(0, machine, selection, dt)
+		return table.concat(labels, " ")
+	end
+	assert(draw(1, 1) == "CPC")
+	machine.entries[1] = {title = "A"}
+	view:scroll(1)
+	assert(draw(1, 0.02) == "CPC A >>" and view.row_shift == 0)
+	machine.entries[2] = {title = "B"}
+	machine.entries[3] = {title = "C"}
+	for _, step in ipairs({-1, 1}) do
+		local index = step < 0 and 3 or 1
+		view:scroll(step)
+		draw(index, 1 / 60)
+		assert(selected == machine.entries[index].title)
+		assert(view.row_shift * step > 0 and math.abs(view.row_shift) < 1)
+		assert(draw(index, 0.5) == (step < 0 and "CPC C A B >>" or "CPC A B C >>"))
+	end
+end)
+
 test("preflight and isolated paths", function()
 	assert(hg.IsPathAbsolute(p.home) and p.assets == root .. "/project/assets_compiled")
 	local errors, warnings = catalog.preflight(p, machines)

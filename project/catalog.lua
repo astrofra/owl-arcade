@@ -23,7 +23,8 @@ function M.preflight(p, machines)
 	local errors, warnings = {}, {}
 	for _, asset in ipairs({
 		"background.scn", "core/shader/font.fsb", "core/shader/font.vsb", "core/shader/openpbr.hps",
-		"core/shader/openpbr_var-0_pipe-forward-cfg-0.fsb", "fonts/ROBOTO-THIN.TTF", "fonts/ROBOTO-MEDIUM.TTF"
+		"core/shader/openpbr_var-0_pipe-forward-cfg-0.fsb", "core/shader/splash.fsb", "core/shader/splash.vsb",
+		"fonts/ROBOTO-THIN.TTF", "fonts/ROBOTO-MEDIUM.TTF", "fonts/ROBOTO-BLACK.TTF", "fonts/ROBOTO-LIGHT.TTF"
 	}) do
 		if not hg.IsFile(p.assets .. "/" .. asset) then
 			errors[#errors + 1] = "Missing compiled asset " .. asset
