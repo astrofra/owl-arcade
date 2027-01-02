@@ -3,6 +3,7 @@
 #endif
 
 #define AppleWinRelease SourcePath + "..\bin\emulators\applewin\release.ini"
+#define ViceRelease SourcePath + "..\bin\emulators\vice\release.ini"
 
 [Setup]
 AppId={{6B191B12-E9C7-41A6-8663-14017F5344B5}
@@ -32,6 +33,7 @@ SolidCompression=yes
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 #if Ver >= EncodeVer(6,7,2)
 Name: "applewin"; Description: "Download AppleWin x64 for Apple //e from GitHub (4 MB)"; GroupDescription: "Optional emulators"
+Name: "vice"; Description: "Download VICE 3.11 for Commodore 64 from GitHub (44 MB)"; GroupDescription: "Optional emulators"
 #endif
 
 [Dirs]
@@ -76,7 +78,10 @@ Source: "works\models\sinclair_zx_spectrum_128k\attribution.txt"; DestDir: "{app
 ; Bundle emulator programs only. Firmware and the user library are provisioned separately.
 Source: "bin\emulators\applewin\release.ini"; DestDir: "{app}\bin\emulators\applewin"; Flags: ignoreversion
 Source: "bin\emulators\applewin\install.ps1"; DestDir: "{app}\bin\emulators\applewin"; Flags: ignoreversion
+Source: "bin\emulators\vice\release.ini"; DestDir: "{app}\bin\emulators\vice"; Flags: ignoreversion
+Source: "bin\emulators\vice\install.ps1"; DestDir: "{app}\bin\emulators\vice"; Flags: ignoreversion
 #if Ver >= EncodeVer(6,7,2)
+Source: "{#ReadIni(ViceRelease, "VICE", "Url")}"; DestName: "VICE.zip"; DestDir: "{app}\bin\emulators\vice"; ExternalSize: 71224178; Hash: "{#ReadIni(ViceRelease, "VICE", "SHA256")}"; Excludes: "C128\*,C64DTV\*,CBM-II\*,doc\*,PET\*,PLUS4\*,SCPU64\*,VIC20\*,c1541.exe,cartconv.exe,NEWS,petcat.exe,unzip.exe,vsid.exe,x128.exe,x64dtv.exe,xcbm2.exe,xcbm5x0.exe,xpet.exe,xplus4.exe,xscpu64.exe,xvic.exe"; Flags: external download extractarchive recursesubdirs ignoreversion; Tasks: vice
 Source: "{#ReadIni(AppleWinRelease, "AppleWin", "Url")}"; DestName: "AppleWin.zip"; DestDir: "{app}\bin\emulators\applewin"; ExternalSize: 3106223; Hash: "{#ReadIni(AppleWinRelease, "AppleWin", "SHA256")}"; Excludes: "*.dsk,*.po,*.sym,*.chm,*.inf,AppleWin.exe,Debugger*.txt,History.txt"; Flags: external download extractarchive ignoreversion; Tasks: applewin
 #endif
 Source: "bin\emulators\mednafen\mednafen.exe"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion

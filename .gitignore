@@ -12,6 +12,10 @@ __pycache__/
 /roms/nintendo_nes/
 /roms/sega_dreamcast/
 /roms/nec_pcfx/
+/roms/commodore_64/
+/bin/emulators/vice/*
+!/bin/emulators/vice/release.ini
+!/bin/emulators/vice/install.ps1
 /bin/emulators/mednafen/*
 !/bin/emulators/mednafen/mednafen.exe
 !/bin/emulators/mednafen/*.dll
