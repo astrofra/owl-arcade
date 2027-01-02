@@ -13,6 +13,17 @@ __pycache__/
 /roms/sega_dreamcast/
 /roms/nec_pcfx/
 /roms/commodore_64/
+/roms/atari_vcs_2600/
+/stella/
+/bin/emulators/stella/*
+!/bin/emulators/stella/Stella.exe
+!/bin/emulators/stella/SDL2.dll
+!/bin/emulators/stella/Copyright.txt
+!/bin/emulators/stella/License.txt
+!/bin/emulators/stella/README-SDL.txt
+!/bin/emulators/stella/SDL2-LICENSE.txt
+!/bin/emulators/stella/THIRD_PARTY.md
+!/bin/emulators/stella/stella-*-src.tar.xz
 /bin/emulators/vice/*
 !/bin/emulators/vice/release.ini
 !/bin/emulators/vice/install.ps1

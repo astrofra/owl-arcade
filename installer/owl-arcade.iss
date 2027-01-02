@@ -93,6 +93,17 @@ Source: "bin\emulators\mednafen\COPYING"; DestDir: "{app}\bin\emulators\mednafen
 Source: "bin\emulators\mednafen\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
 Source: "bin\emulators\mednafen\Documentation\*"; DestDir: "{app}\bin\emulators\mednafen\Documentation"; Flags: ignoreversion recursesubdirs
 Source: "bin\emulators\mednafen\mednafen-1.32.1.tar.xz"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\stella\Stella.exe"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "bin\emulators\stella\SDL2.dll"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "bin\emulators\stella\License.txt"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "bin\emulators\stella\Copyright.txt"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "bin\emulators\stella\README-SDL.txt"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "bin\emulators\stella\SDL2-LICENSE.txt"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "bin\emulators\stella\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "bin\emulators\stella\stella-7.0-src.tar.xz"; DestDir: "{app}\bin\emulators\stella"; Flags: ignoreversion
+Source: "{#CrtDir}\msvcp140.dll"; DestDir: "{app}\bin\emulators\stella"
+Source: "{#CrtDir}\vcruntime140.dll"; DestDir: "{app}\bin\emulators\stella"
+Source: "{#CrtDir}\vcruntime140_1.dll"; DestDir: "{app}\bin\emulators\stella"
 Source: "bin\emulators\flycast\flycast.exe"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
 Source: "bin\emulators\flycast\LICENSE"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
 Source: "bin\emulators\flycast\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
