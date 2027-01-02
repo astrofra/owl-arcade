@@ -127,7 +127,8 @@ function M.preflight(p, machines)
 		"core/shader/openpbr_var-0_pipe-forward-cfg-0.fsb", "core/shader/splash.fsb", "core/shader/splash.vsb",
 		"core/shader/library.fsb", "core/shader/library.vsb", "fonts/ROBOTO-MEDIUMITALIC.TTF",
 		"core/shader/fade.fsb", "core/shader/fade.vsb",
-		"fonts/ROBOTO-THIN.TTF", "fonts/ROBOTO-MEDIUM.TTF", "fonts/ROBOTO-BLACK.TTF", "fonts/ROBOTO-LIGHT.TTF"
+		"fonts/ROBOTO-THIN.TTF", "fonts/ROBOTO-MEDIUM.TTF", "fonts/ROBOTO-BLACK.TTF", "fonts/ROBOTO-LIGHT.TTF",
+		"fonts/IBMPlexMono-SemiBold.ttf", "fonts/MaterialIcons-Regular.ttf"
 	}) do
 		if not hg.IsFile(p.assets .. "/" .. asset) then
 			errors[#errors + 1] = "Missing compiled asset " .. asset
@@ -255,6 +256,33 @@ local function local_entries(p, key)
 	return entries
 end
 
+-- Keep the carousel order independent of the F10 download ranking.
+function M.sort(machine, mode)
+	machine.sort_mode = mode
+	local keys = {}
+	for _, entry in ipairs(machine.entries) do
+		local date = entry.released or entry.year or ""
+		local votes = entry.voteup or -1
+		local first, second = votes, date
+		if mode == "newest" then first, second = date, votes end
+		keys[entry] = {first, second, sort_key(entry.title)}
+	end
+	table.sort(machine.entries, function(a, b)
+		local x, y = keys[a], keys[b]
+		if x[1] ~= y[1] then return x[1] > y[1] end
+		if x[2] ~= y[2] then return x[2] > y[2] end
+		if x[3] ~= y[3] then return x[3] < y[3] end
+		return a.filename[1] < b.filename[1]
+	end)
+	machine.default_selection = 1
+	for i, entry in ipairs(machine.entries) do
+		if entry.source == "pouet" then
+			machine.default_selection = i
+			break
+		end
+	end
+end
+
 function M.load(p, machines, manifest)
 	local counts = {}
 	for _, machine in ipairs(machines) do
@@ -272,28 +300,14 @@ function M.load(p, machines, manifest)
 				end
 			end
 		end
-		local sort_keys = {}
-		machine.has_years = false
 		for _, entry in ipairs(entries) do
 			entry.year = media.year(entry.year)
-			if entry.year then machine.has_years = true end
-			sort_keys[entry] = sort_key(entry.title)
+			entry.party_place = media.placing(entry.party_place)
+			entry.voteup = math.tointeger(entry.voteup)
+			entry.released = media.year(entry.released) and tostring(entry.released)
 		end
-		table.sort(entries, function(a, b)
-			if sort_keys[a] == sort_keys[b] then
-				return a.filename[1] < b.filename[1]
-			end
-			return sort_keys[a] < sort_keys[b]
-		end)
 		machine.entries = entries
-		-- A local game or MAME parent set can sort ahead of the first demo.
-		machine.default_selection = 1
-		for i, entry in ipairs(entries) do
-			if entry.source == "pouet" then
-				machine.default_selection = i
-				break
-			end
-		end
+		M.sort(machine, machine.sort_mode or "votes")
 		print(("%s: %d titles"):format(machine.name, #entries))
 	end
 	return counts

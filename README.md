@@ -12,7 +12,11 @@ Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtim
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
-Left and Right change machines. Up and Down scroll through titles. **Space** fades to black and launches the selection in full screen. **Escape** exits the active emulator and fades back to the same title. **F10** opens [Pouët settings](#pouët-cache). **Shift+Escape** quits Owl Arcade from the carousel or settings.
+Left and Right change machines. Up and Down scroll through titles. **Enter** launches the selection in full screen. **Escape** exits the active emulator and fades back to the same title. **F10** opens [Pouët settings](#pouët-cache). **Shift+Escape** quits Owl Arcade from the carousel or settings.
+
+**Space** switches all machines between **Top rated** (most thumbs up, the default) and **Newest** (latest release date). The selection returns to the first demo. The order lasts for the session and leaves the download ranking unchanged.
+
+The trophy column shows the best party place. Gold, silver and bronze mark the podium. A blank grey square means no recorded place. The blue column counts thumbs up, including zero. The menu uses [IBM Plex Mono SemiBold](https://fonts.google.com/specimen/IBM+Plex+Mono) ([OFL](project/resources/fonts/IBMPlexMono-OFL.txt)) and [Material Icons](https://developers.google.com/fonts/docs/material_icons) ([Apache 2.0](project/resources/fonts/MaterialIcons-LICENSE.txt)).
 
 The selector shows the release year beside each title. Missing Pouët dates fall back to the party year or earliest recorded competition. Local MAME sets use `mame.xml`. Unknown years stay blank. Older libraries pick up years from the cached Pouët dump on first launch.
 
@@ -135,12 +139,12 @@ Press **F10** from the carousel. Use Up and Down to select a row, Left and Right
 
 1. **Update Pouët dump** checks the [official feed](https://data.pouet.net/) and indexes the latest productions locally.
 2. Select a single machine, **CPC + Amiga** (default) or **All machines**. The limit applies separately to each machine (1–999, default 50). Arcade always uses its fixed selection.
-3. **Most thumbs up** sorts by positive votes, then Pouët rank. **Party top 4** keeps the best recorded place from 1 to 4, then breaks ties by positive votes and Pouët rank.
+3. **Most thumbs up** sorts by positive votes, then Pouët rank. **Party top 4 first** prioritizes places 1 through 4, then fills remaining slots by upvotes. Both modes include zero-vote productions if needed.
 4. **Download / resume** uses the local index or fetches one if missing. The carousel pauses during the batch. Escape cancels the current job. Press Escape or F10 again to return.
 
 ![Pouët keyboard settings](img/pouet-settings.jpg)
 
-Each machine opens on its first Pouët demo. Up and Down change the picture on the CRT. **Download / resume** caches screenshots in `db/screenshots/`. The carousel fetches missing previews in the background. Empty lists, local files and unavailable screenshots show the original boot artwork.
+Each machine opens on its first Pouët demo in the current order. Up and Down change the picture on the CRT. **Download / resume** caches screenshots in `db/screenshots/`. The carousel fetches missing previews in the background. Empty lists, local files and unavailable screenshots show the original boot artwork.
 
 The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable menu and preview downloads. Cached images still work offline.
 
@@ -212,7 +216,7 @@ Supply a 1 MiB [PC-FX BIOS](https://mednafen.github.io/documentation/pcfx.html#S
 | Checkout or custom library | `<library>\roms\nec_pcfx\pcfx.rom` |
 | Mednafen fallback | `bin\emulators\mednafen\firmware\pcfx.rom` |
 
-Owl Arcade checks the BIOS size before fading out. A missing BIOS leaves the disc visible. Add the file and press **Space** again. [Mednafen 1.32.1](bin/emulators/mednafen/THIRD_PARTY.md) runs in full screen with aspect correction. **Enter** maps to Run and **Escape** returns to the carousel.
+Owl Arcade checks the BIOS size before fading out. A missing BIOS leaves the disc visible. Add the file and press **Enter** again. [Mednafen 1.32.1](bin/emulators/mednafen/THIRD_PARTY.md) runs in full screen with aspect correction. **Enter** maps to Run and **Escape** returns to the carousel.
 
 ### Sega Dreamcast
 
@@ -252,7 +256,7 @@ Owl Arcade preserves the original downloads and adds `-f` only when full screen 
 1. Install [MAME](https://www.mamedev.org/release.php) 0.277 or later under `bin\emulators\mame\`. Rebuild the native module with `0-build_native.bat` when updating a development checkout.
 2. Open **F10 → Platform → Arcade (MAME) → Download / resume**. Pouët lists [Cruisin 5 by Abyss](https://www.pouet.net/prod.php?which=94113) under Wild. Owl Arcade matches ID 94113 and extracts only `roms/arkcrsn5.zip` from the [final release](https://files.scene.org/view/parties/2023/revision23/wild/abyss-cruisin5-cruise_back-roms-102pct.zip).
 3. Place your `arkanoid.zip` or complete `cruisin5.zip` in the library's `roms\mame\` directory. The release includes five demo ROMs. The [MAME driver](https://github.com/mamedev/mame/blob/mame0289/src/mame/taito/arkanoid.cpp) also needs three 512-byte colour PROMs.
-4. Select **Arcade → Cruisin 5** and press **Space**. Owl Arcade checks the local ZIPs again, matches PROMs by CRC32 and writes them beside the extracted ZIP in `media\cruisin5\`. Source archives remain unchanged. Missing PROMs leave the demo saved and show a prompt.
+4. Select **Arcade → Cruisin 5** and press **Enter**. Owl Arcade checks the local ZIPs again, matches PROMs by CRC32 and writes them beside the extracted ZIP in `media\cruisin5\`. Source archives remain unchanged. Missing PROMs leave the demo saved and show a prompt.
 
 ## OpenPBR migration
 

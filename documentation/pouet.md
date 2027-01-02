@@ -1,6 +1,8 @@
 # Pouët download targets
 
-F10 follows the carousel order. The CLI and `[pouet] platform` use the folder keys below. `both` selects CPC and Amiga OCS/ECS. `all` visits every machine once. The limit applies per machine. A platform with no party results can still have entries under **Most thumbs up**.
+F10 follows the carousel order. The CLI and `[pouet] platform` use the folder keys below. `both` selects CPC and Amiga OCS/ECS. `all` visits every machine once. The limit applies per machine. **Party top 4 first** prioritizes places 1–4, then considers every remaining eligible ID by thumbs up. Unavailable links and incompatible media do not fill slots. Small or curated catalogues may end below the requested count. Previously saved titles remain available.
+
+The carousel sorts the local library independently. **Top rated** uses votes, then release date. **Newest** reverses these criteria. Natural title order breaks ties. The local dump supplies dates and refreshes votes and best competition places for older libraries. [Pouët’s special codes 97–99](https://github.com/psenough/pouet.net/blob/master/submitprod.php#L518-L520) count as unplaced.
 
 | F10 | CLI key and folder under `roms/` | Pouët category or curated production IDs |
 |---|---|---|

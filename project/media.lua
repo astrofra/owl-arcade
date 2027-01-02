@@ -65,6 +65,12 @@ function M.year(value)
 	if year and year >= 1900 and year < 2100 then return tostring(year) end
 end
 
+-- Pouët reserves 97, 98 and 99 for disqualified, inapplicable and unshown entries.
+function M.placing(value)
+	local n = math.tointeger(value)
+	if n and n > 0 and (n < 97 or n > 99) then return n end
+end
+
 local function priority(name)
 	local score = 0
 	name = name:lower()

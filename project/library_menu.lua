@@ -47,7 +47,7 @@ function Menu:rows()
 	local rows = {
 		{"Update Pouët dump", self.date},
 		{"Platform", pouet.labels[cfg.platform]},
-		{"Ranking", cfg.ranking == "party" and "Party top 4" or "Most thumbs up"},
+		{"Ranking", cfg.ranking == "party" and "Party top 4 first" or "Most thumbs up"},
 		{batch and "Productions per platform" or "Productions", tostring(cfg.limit)},
 		{"Download / resume", "Enter"}
 	}
@@ -150,8 +150,7 @@ function Menu:poll(dt)
 	elseif state.pcfx_notice and self.config.platform == "nec_pcfx" then
 		self.message = state.pcfx_notice
 	elseif state.total == 0 then
-		self.message = not singles[self.config.platform] and self.config.ranking == "party" and "No top 4 results. Try Most thumbs up."
-			or "No matching production. Update the Pouët dump."
+		self.message = "No matching production. Update the Pouët dump."
 	elseif state.done then
 		self.message = ("%d / %d saved   ·   %d ready   ·   %d unavailable"):format(
 			state.done, state.total, state.ready, state.failed)

@@ -405,11 +405,15 @@ test("carousel footer aligns the settings shortcut and version", function()
 end)
 
 test("menu scroll, wrap and short lists", function()
-	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0}, require("view"))
+	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0, x = 1280, ui_scale = 1,
+		icons = {}, mono = {}}, require("view"))
+	function view:badge() end
+	function view:short_title(title) return title end
 	local machine = {name = "CPC", entries = {}}
 	local labels, selected
-	function view:text(_, _, value, _, _, _, opacity, accent)
+	function view:text(_, font, value, _, _, _, opacity, accent)
 		assert(opacity >= 0 and opacity <= 1)
+		if font == self.icons or font == self.mono then return end
 		if opacity > 0 then
 			labels[#labels + 1] = value
 			if accent and value ~= ">>" then
@@ -439,13 +443,18 @@ test("menu scroll, wrap and short lists", function()
 	end
 end)
 
-test("release years share the title animation and keep undated rows aligned", function()
+test("party, votes, year and title move together and reserve columns for missing data", function()
 	local view = setmetatable({menu_age = 0, row_shift = 0, direction = 0, x = 1280, ui_scale = 1,
 		hint = {}, small = {}}, require("view"))
-	local machine = {name = "Amiga", has_years = true, entries = {
-		{title = "First", year = "1992"}, {title = "Local"}, {title = "Third", year = "2019"}
+	local machine = {name = "Amiga", entries = {
+		{title = "First", year = "1992", party_place = 2, voteup = 175},
+		{title = "Local"}, {title = "Third", year = "2019", voteup = 0}
 	}}
-	local labels = {}
+	local labels, badges = {}, {}
+	function view:short_title(title) return title end
+	function view:badge(_, x, y, value, color, opacity)
+		badges[#badges + 1] = {x = x, y = y, value = value, opacity = opacity}
+	end
 	function view:text(_, font, value, x, y, align, opacity, accent)
 		-- A short list also draws a fading copy at the opposite edge.
 		if not accent and labels[value] and labels[value].accent then return end
@@ -453,15 +462,53 @@ test("release years share the title animation and keep undated rows aligned", fu
 	end
 	view:draw_menu(0, machine, 1, 0.15)
 	local year, title = labels["1992"], labels.First
+	assert(labels["TOP RATED"] and badges[1].value == 2 and badges[2].value == 175)
+	assert(badges[1].x < badges[2].x and badges[2].x < year.x)
+	assert(badges[1].y == title.y and badges[2].opacity == title.opacity)
+	assert(not badges[3].value and not badges[4].value and not badges[5].value and badges[6].value == 0)
 	assert(year.font == view.hint and title.font == view.small and year.x < title.x)
 	assert(year.y == title.y and year.opacity == title.opacity and year.accent and title.accent)
 	assert(math.abs((title.x - year.x) - (labels.Third.x - labels["2019"].x)) < 1e-6)
+	machine.sort_mode = "newest"
 	view:draw_menu(0, machine, 1, 1)
+	assert(labels.NEWEST)
 	assert(labels.Local.x == labels.First.x and labels.Local.x == labels.Third.x)
 	labels = {}
 	view:scroll(-1)
 	view:draw_menu(0, machine, 3, 0.01)
 	assert(labels["2019"].y == labels.Third.y and labels["2019"].accent)
+end)
+
+test("carousel sorts by votes or full release date and preserves the mode on reload", function()
+	local home = paths.new(p.project, root .. "/carousel sorting")
+	local machine = {name = "CPC", folder = "amstrad_cpc"}
+	local entries = {}
+	for i, info in ipairs({
+		{10, "2024-01-30", 97}, {2, "2024-10-12", 98}, {2, "2024-10-21", 99},
+		{2, "2024-00-00", 4}, {0, "2023", 5}, {0}
+	}) do
+		local name = i .. ".dsk"
+		local file = "_pouet/" .. name
+		native.write(home.roms .. "amstrad_cpc/" .. file, "disk")
+		entries[i] = {id = i, title = name, source = "pouet", filename = {file},
+			voteup = info[1], released = info[2], year = media.year(info[2]), party_place = info[3]}
+	end
+	local manifest = {platforms = {amstrad_cpc = entries}}
+	local function order()
+		local result = {}
+		for i, item in ipairs(machine.entries) do result[i] = item.id end
+		return table.concat(result)
+	end
+	catalog.load(home, {machine}, manifest)
+	assert(machine.sort_mode == "votes" and order() == "132456")
+	assert(not entries[1].party_place and not entries[2].party_place and not entries[3].party_place)
+	assert(entries[4].party_place == 4 and entries[5].party_place == 5)
+	catalog.sort(machine, "newest")
+	assert(order() == "321456" and machine.default_selection == 1)
+	catalog.load(home, {machine}, manifest)
+	assert(order() == "321456" and machine.sort_mode == "newest")
+	catalog.sort(machine, "votes")
+	assert(order() == "132456")
 end)
 
 test("preflight and isolated paths", function()
@@ -497,8 +544,8 @@ test("cache loading, natural order, grouped Amiga disks and MAME XML", function(
 	local cpc_entries = by_scene.amstrad_cpc_464.entries
 	assert(#cpc_entries == 2 and cpc_entries[1].title == "Demo 2")
 	assert(by_scene.arcade.entries[1].title == "A & B")
-	assert(by_scene.arcade.has_years and by_scene.arcade.entries[1].year == "1986")
-	assert(not by_scene.amstrad_cpc_464.has_years and not media.year("198?"))
+	assert(by_scene.arcade.entries[1].year == "1986")
+	assert(not cpc_entries[1].year and not media.year("198?"))
 	local amiga = by_scene.commodore_amiga_500.entries[1]
 	assert(amiga.title == "Owl" and #amiga.filename == 2)
 	local process, err = commands.start(p, by_scene.arcade, by_scene.arcade.entries[1])
@@ -782,7 +829,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 	pouet.update(home, opts)
 	assert(calls == 14 and state.cached == 14)
 	opts.keys, opts.ranking = {"nec_pcfx"}, "party"
-	assert(#pouet.update(home, opts).platforms.nec_pcfx == 1 and state.total == 0)
+	assert(#pouet.update(home, opts).platforms.nec_pcfx == 1 and state.total == 1 and state.cached == 1)
 end)
 
 test("A broken staged ZIP cannot replace a saved download", function()
@@ -1691,11 +1738,11 @@ test("Pouet screenshots survive resume, corrupt transfers and offline selection 
 	local machine = {name = "CPC", folder = "amstrad_cpc"}
 	native.write(home.roms .. "amstrad_cpc/A.dsk", "local disk")
 	catalog.load(home, {machine}, pouet.load(home))
-	assert(machine.default_selection == 2 and machine.entries[2].id == entry.id)
+	assert(machine.default_selection == 1 and machine.entries[1].id == entry.id)
 	local preview = screenshots.new(home, true)
-	local changed, pic = preview:update(machine.entries[2], 0)
-	assert(changed and pic and not preview:update(machine.entries[2], 1))
-	changed, pic = preview:update(machine.entries[1], 0)
+	local changed, pic = preview:update(machine.entries[1], 0)
+	assert(changed and pic and not preview:update(machine.entries[1], 1))
+	changed, pic = preview:update(machine.entries[2], 0)
 	assert(changed and not pic)
 	changed, pic = preview:update(nil, 0)
 	assert(changed and not pic)
@@ -1758,7 +1805,8 @@ test("Pouet years and screenshot URLs migrate offline from the local dump", func
 	local filename = "pouetdatadump-prods-20261230.json"
 	local dump = home.cache .. filename
 	local prods = {
-		{releaseDate = "1992-00-00", party_year = 1993,
+		{releaseDate = "1992-08-03", party_year = 1993, party_place = 98, voteup = 132,
+			placings = {{ranking = 99}, {ranking = 3}, {ranking = 2}},
 			screenshot = "http://content.pouet.net/files/screenshots/00000/00000001.gif"},
 		{releaseDate = "0000-00-00", party_year = "2001"},
 		{placings = {{year = 2018}, {year = "2014"}}},
@@ -1779,6 +1827,7 @@ test("Pouet years and screenshot URLs migrate offline from the local dump", func
 	local old = pouet.load(home).platforms.amiga
 	assert(old[1].year == "1992" and old[2].year == "2001" and old[3].year == "2014" and not old[4].year)
 	assert(old[1].title == "Demo" and old[1].filename[1] == "1.adf")
+	assert(old[1].released == "1992-08-03" and old[1].party_place == 2 and old[1].voteup == 132)
 	assert(old[1].screenshot == "https://content.pouet.net/files/screenshots/00000/00000001.gif")
 	assert(not hg.IsDir(home.screenshots))
 	assert(native.decode(native.read(home.manifest)).platforms.amiga[1].year == "1992")
@@ -1789,6 +1838,30 @@ test("Pouet years and screenshot URLs migrate offline from the local dump", func
 		get = function() requested = true end})
 	assert(not requested)
 	assert(#refreshed.platforms.amiga == 4 and refreshed.platforms.amiga[3].year == "2013")
+end)
+
+test("party downloads fill 50 slots after missing links, including unranked and zero-vote demos", function()
+	local home = paths.new(p.project, root .. "/party fallback")
+	local dump, prods = home.cache .. "prods.json", {}
+	for i = 1, 51 do
+		prods[i] = {id = i, rank = i, name = "Test " .. i, platforms = {{name = "Amstrad CPC"}},
+			party_place = i == 1 and 4 or i == 2 and 1 or i == 3 and 5 or 0,
+			voteup = i == 4 and 10 or 0, download = "https://example.invalid/" .. i .. ".dsk"}
+	end
+	prods[#prods + 1] = prods[1]
+	native.write(dump, native.encode({prods = prods}))
+	local calls, state = 0
+	local opts = {dump = dump, keys = {"amstrad_cpc"}, ranking = "party",
+		progress = function(s) state = s end,
+		get = function(url)
+			calls = calls + 1
+			if url == prods[2].download then error("missing production") end
+			return "test disk", "application/octet-stream", "", url
+		end}
+	local entries = pouet.update(home, opts).platforms.amstrad_cpc
+	assert(#entries == 50 and calls == 51 and state.done == 50 and state.failed == 1)
+	assert(entries[1].id == "1" and entries[2].id == "4" and entries[3].id == "3")
+	assert(entries[50].id == "51" and entries[50].voteup == 0)
 end)
 
 test("Pouet top four, thumbs, index refresh, cancellation and non-destructive resume", function()
@@ -1819,7 +1892,7 @@ test("Pouet top four, thumbs, index refresh, cancellation and non-destructive re
 		end
 		return table.concat(result, ",")
 	end
-	assert(ids("party") == "4,1,6,2")
+	assert(ids("party") == "4,1,6,2,5,3")
 	assert(ids("thumbs") == "5,3,2,6,4,1")
 	local calls = {}
 	local opts = {keys = keys, resume = true, ranking = "party", limit = 2,

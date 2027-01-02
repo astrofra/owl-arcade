@@ -8,6 +8,10 @@ local View = {}
 View.__index = View
 
 local settings_hint = "F10 Settings"
+local sort_hint, play_hint = "Space Sort", "Enter Launch"
+local trophy, thumbs, calendar = utf8.char(0xea23), utf8.char(0xe8dc), utf8.char(0xe916)
+local medals = {{1.0, 0.79, 0.35}, {0.83, 0.88, 0.94}, {0.92, 0.61, 0.40}}
+local placed, votes, neutral = {0.65, 0.72, 0.83}, {0.52, 0.71, 0.98}, {0.27, 0.31, 0.38}
 local flags = hg.RF_VSync | hg.RF_MSAA4X | hg.RF_MaxAnisotropy | hg.RF_FlipAfterRender | hg.RF_FlushAfterRender
 
 local function new_window(w, h, mode, position)
@@ -94,7 +98,15 @@ function View.open(p, offline)
 	self.shadow = tint(0, 0, 0, 0.55)
 	self.state = hg.ComputeRenderState(hg.BM_Alpha, hg.DT_Always, hg.FC_Disabled)
 	self.version = "v" .. version
-	self.footer_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUMITALIC.TTF", 16 * scale, 512, 1, "v0123456789. " .. settings_hint)
+	self.footer_font = hg.LoadFontFromAssets("fonts/ROBOTO-MEDIUMITALIC.TTF", 16 * scale, 512, 1,
+		"v0123456789. " .. settings_hint .. sort_hint .. play_hint)
+	self.mono = hg.LoadFontFromAssets("fonts/IBMPlexMono-SemiBold.ttf", 17 * scale, 512, 1, "0123456789TOP RATEDNEWEST")
+	self.icons = hg.LoadFontFromAssets("fonts/MaterialIcons-Regular.ttf", 19 * scale, 512, 1, trophy .. thumbs .. calendar)
+	local layout = hg.VertexLayout()
+	layout:Begin()
+	layout:Add(hg.A_Position, 3, hg.AT_Float)
+	layout:End()
+	self.square = hg.Vertices(layout, 6)
 	print("Owl Arcade " .. self.version)
 	self.splash = Splash.new(self)
 	self.triangle = self.splash.triangle
@@ -254,7 +266,7 @@ local function place_assembly(scene, node, machine)
 end
 
 function View:select(machine, direction)
-	self.menu_age, self.row_shift, self.direction = 0, 0, direction
+	self.menu_age, self.list_age, self.row_shift, self.direction = 0, 0, 0, direction
 	-- On reversal, bring the outgoing assembly back from its current position.
 	-- On another quick step, keep the more visible of the two assemblies.
 	if self.previous and self.previous_scene == machine.scene then
@@ -308,7 +320,7 @@ end
 
 function View:text(id, font, value, x, y, align, opacity, accent, max_width)
 	opacity = opacity or 1
-	if opacity <= 0 then
+	if opacity <= 0 or value == "" then
 		return
 	end
 	local color = accent and self.mint or self.white
@@ -334,10 +346,14 @@ function View:text(id, font, value, x, y, align, opacity, accent, max_width)
 		pos, align, hg.DTVA_Center, color, {}, self.state)
 end
 
-function View:draw_footer(id, show_settings)
+function View:draw_footer(id, show_settings, machine)
 	local inset, y = 16 * self.ui_scale / self.x, 1 - 18 * self.ui_scale / self.y
 	if show_settings then
 		self:text(id, self.footer_font, settings_hint, inset, y, hg.DTHA_Left)
+		if machine and #machine.entries > 0 then
+			local controls = machine.launcher and (play_hint .. "      " .. sort_hint) or sort_hint
+			self:text(id, self.footer_font, controls, 0.5, y, hg.DTHA_Center)
+		end
 	end
 	self:text(id, self.footer_font, self.version, 1 - inset, y, hg.DTHA_Right)
 end
@@ -351,11 +367,67 @@ local function ease(t)
 	return t * t * (3 - 2 * t)
 end
 
+-- The fade shader takes clip-space vertices. Snap both edges to whole pixels.
+function View:badge(id, x, y, value, color, opacity)
+	if opacity <= 0 then return end
+	local size = math.floor(25 * self.ui_scale + 0.5)
+	local left, top = math.floor(x * self.x - size / 2 + 0.5), math.floor(y * self.y - size / 2 + 0.5)
+	local l, r = 2 * left / self.x - 1, 2 * (left + size) / self.x - 1
+	local t, b = 1 - 2 * top / self.y, 1 - 2 * (top + size) / self.y
+	local quad = self.square
+	quad:Begin(0):SetPos(hg.Vec3(l, t, 0)):End()
+	quad:Begin(1):SetPos(hg.Vec3(l, b, 0)):End()
+	quad:Begin(2):SetPos(hg.Vec3(r, t, 0)):End()
+	quad:Begin(3):SetPos(hg.Vec3(r, t, 0)):End()
+	quad:Begin(4):SetPos(hg.Vec3(l, b, 0)):End()
+	quad:Begin(5):SetPos(hg.Vec3(r, b, 0)):End()
+	if not value then color = neutral end
+	hg.DrawTriangles(id, quad, self.fade_shader, tint(color[1], color[2], color[3], opacity), {}, self.state)
+	if value then
+		local text = tostring(value)
+		local scale = math.min(1, (size - 3 * self.ui_scale) / hg.GetWidth(hg.ComputeTextRect(self.mono, text)))
+		local matrix = hg.ScaleMat4(hg.Vec3(scale, scale, 1))
+		local pos = hg.Vec3(left + size / 2, top + size / 2, 0) * (1 / scale)
+		hg.DrawText(id, self.mono, text, self.program, "u_tex", 0, matrix, pos, hg.DTHA_Center, hg.DTVA_Center,
+			tint(0.06, 0.11, 0.19, opacity), {}, self.state)
+	end
+end
+
+-- Cache the two widths used above and below the keyboard. Always show the
+-- full selected title and shorten neighbouring titles at UTF-8 boundaries.
+function View:short_title(label, width)
+	if self.title_width ~= self.x then
+		self.title_width, self.title_cache = self.x, {}
+	end
+	local cache = self.title_cache[width] or {}
+	self.title_cache[width] = cache
+	if cache[label] then return cache[label] end
+
+	local result = label
+	if hg.GetWidth(hg.ComputeTextRect(self.small, label)) > width then
+		local low, high = 0, utf8.len(label) or 0
+		while low < high do
+			local mid = (low + high + 1) // 2
+			local prefix = label:sub(1, utf8.offset(label, mid + 1) - 1) .. "..."
+			if hg.GetWidth(hg.ComputeTextRect(self.small, prefix)) <= width then
+				low = mid
+			else
+				high = mid - 1
+			end
+		end
+		result = label:sub(1, utf8.offset(label, low + 1) - 1):gsub("%s+$", "") .. "..."
+	end
+	cache[label] = result
+	return result
+end
+
 function View:draw_menu(id, machine, selection, seconds)
 	self.menu_age = self.menu_age + seconds
+	self.list_age = (self.list_age or 0) + seconds
 	local title = ease(self.menu_age / 0.36)
 	-- The cabinet sides reach 0.42 viewport heights to the right of centre.
 	local width = machine.display_scale and math.max(1, 0.45 * self.x - 0.46 * self.y)
+	if #machine.entries > 0 then width = math.min(width or self.x, 0.51 * self.x) end
 	self:text(id, self.large, machine.title or machine.name, 0.95 + self.direction * 0.025 * (1 - title),
 		0.78, hg.DTHA_Right, title, false, width)
 	local entries = machine.entries
@@ -367,28 +439,39 @@ function View:draw_menu(id, machine, selection, seconds)
 	if count == 0 then
 		return
 	end
+	local unit = self.ui_scale / self.x
+	local newest = machine.sort_mode == "newest"
+	local header = ease(self.list_age / 0.24)
+	local origin = 0.05 - 0.012 * (1 - header)
+	self:text(id, self.icons, trophy, origin + 12.5 * unit, 0.39, hg.DTHA_Center, header)
+	self:text(id, self.icons, thumbs, origin + 42.5 * unit, 0.39, hg.DTHA_Center, header, not newest)
+	self:text(id, self.icons, calendar, origin + 84 * unit, 0.39, hg.DTHA_Center, header, newest)
+	self:text(id, self.mono, newest and "NEWEST" or "TOP RATED", origin + 115 * unit, 0.39, hg.DTHA_Left, header, true)
 	-- Include one extra row at either edge so wrapping scrolls like an ordinary step.
 	for i = -1, count do
 		local row = i + self.row_shift
-		local visible = math.min(1, 1 + row, count - row)
+		local visible = math.min(1, 1 + 1.25 * row, count - row)
 		if visible > 0 then
 			local item = entries[catalog.wrap(selection + i, #entries)]
-			local enter = ease((self.menu_age - 0.018 * math.max(0, i)) / 0.24)
+			local enter = ease((self.list_age - 0.018 * math.max(0, i)) / 0.24)
 			local x = 0.05 - 0.012 * (1 - enter)
 			local y, opacity = 0.45 + row * 0.04, enter * visible
-			if machine.has_years then
-				local unit = self.ui_scale / self.x
-				if item.year then
-					self:text(id, self.hint, item.year, x + 38 * unit, y, hg.DTHA_Right,
-						opacity * (i == 0 and 1 or 0.75), i == 0)
-				end
-				x = x + 52 * unit
+			self:badge(id, x + 12.5 * unit, y, item.party_place, medals[item.party_place] or placed, opacity)
+			self:badge(id, x + 42.5 * unit, y, item.voteup, votes, opacity)
+			if item.year then
+				self:text(id, self.hint, item.year, x + 103 * unit, y, hg.DTHA_Right,
+					opacity * (i == 0 and 1 or 0.75), i == 0)
 			end
-			self:text(id, self.small, item.title, x, y, hg.DTHA_Left, opacity, i == 0)
+			local label = item.title
+			if i ~= 0 then
+				label = self:short_title(label, (y < 0.64 and 0.29 or 0.38) * self.x - 115 * self.ui_scale)
+			end
+			self:text(id, self.small, label, x + 115 * unit, y, hg.DTHA_Left, opacity, i == 0,
+				i == 0 and 0.38 * self.x - 115 * self.ui_scale or nil)
 		end
 	end
 	self:text(id, self.small, ">>", 0.045 - 0.006 * math.abs(self.row_shift), 0.45,
-		hg.DTHA_Right, ease(self.menu_age / 0.24), true)
+		hg.DTHA_Right, header, true)
 end
 
 local function short_text(value, max)
@@ -456,7 +539,7 @@ function View:draw_library(menu, dt)
 			local hints = {
 				"Fetch the latest production database from data.pouet.net.",
 				menu:platform_hint(),
-				menu.config.ranking == "party" and "Places 1 to 4, with thumbs up breaking ties."
+				menu.config.ranking == "party" and "Places 1 to 4 first, then fill remaining slots by thumbs up."
 					or "Most thumbs up first, with Pouët rank breaking ties.",
 				"Hold Left or Right to change the number faster.",
 				"Reuse saved files. The first run fetches the dump if needed."
@@ -522,7 +605,7 @@ function View:draw(machine, selection, message, seconds, blackout)
 		if self.splash and self.splash:fade(id, self, seconds) then
 			self:skip_intro()
 		end
-		self:draw_footer(id, not self.splash)
+		self:draw_footer(id, not self.splash, machine)
 		if blackout and blackout > 0 then
 			hg.DrawTriangles(id, self.triangle, self.fade_shader, tint(0, 0, 0, blackout), {}, self.state)
 		end

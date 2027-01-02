@@ -8,7 +8,7 @@ local download = require("download")
 local screenshots = require("screenshots")
 local catalog = require("catalog")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
-local manifest_version, index_version = 3, 6
+local manifest_version, index_version = 4, 7
 
 -- Use the carousel order for both the keyboard selector and batch jobs.
 M.all, M.labels = {}, {both = "CPC + Amiga", all = "All machines"}
@@ -120,12 +120,12 @@ local function latest(p, options)
 end
 
 local function place(prod)
-	local best = tonumber(prod.party_place) or 0
+	local best = media.placing(prod.party_place)
 	for _, placing in pairs(prod.placings or {}) do
-		local n = tonumber(placing.ranking)
-		if n and n > 0 and (best <= 0 or n < best) then best = n end
+		local n = media.placing(placing.ranking)
+		if n and (not best or n < best) then best = n end
 	end
-	return best
+	return best or 0
 end
 
 local function release_year(prod)
@@ -160,6 +160,7 @@ local function collect(file, keys, on_index)
 		if key == "nintendo_snes" and (ext == "gb" or ext == "gbc") then return end
 		table.insert(selected[key], {
 			id = tostring(prod.id), name = prod.name, year = release_year(prod), download = prod.download,
+			released = media.year(prod.releaseDate) and tostring(prod.releaseDate),
 			screenshot = screenshots.url(prod.id, prod.screenshot),
 			rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
 			popularity = tonumber(prod.popularity) or 0, party_place = place(prod),
@@ -186,17 +187,26 @@ local function collect(file, keys, on_index)
 	return selected
 end
 
+-- Keep all candidates available if the first four places do not fill the batch.
+local function party_priority(prod)
+	local place = prod.party_place
+	return place >= 1 and place <= 4 and place or 5
+end
+
 local function ranked(key, entries, mode)
 	if key == "mame" then mode = "rank" end
 	assert(mode == "thumbs" or mode == "party" or mode == "rank", "Unknown Pouet ranking")
 	local list, seen = {}, {}
 	for _, item in ipairs(entries) do
-		if not seen[item.id] and (mode ~= "party" or (item.party_place >= 1 and item.party_place <= 4)) then
+		if not seen[item.id] then
 			list[#list + 1], seen[item.id] = item, true
 		end
 	end
 	table.sort(list, function(a, b)
-		if mode == "party" and a.party_place ~= b.party_place then return a.party_place < b.party_place end
+		if mode == "party" then
+			local ap, bp = party_priority(a), party_priority(b)
+			if ap ~= bp then return ap < bp end
+		end
 		if mode ~= "rank" and a.voteup ~= b.voteup then return a.voteup > b.voteup end
 		local ar = a.rank > 0 and a.rank or math.huge
 		local br = b.rank > 0 and b.rank or math.huge
@@ -262,6 +272,8 @@ local function update_metadata(manifest, index)
 				local prod = by_id[tostring(entry.id)]
 				if prod then
 					entry.year = prod.year or entry.year
+					entry.released = prod.released
+					entry.voteup, entry.party_place, entry.rank = prod.voteup, prod.party_place, prod.rank
 					entry.screenshot = prod.screenshot
 				end
 			end
@@ -366,7 +378,7 @@ local function prepare(p, key, prod, options, refresh)
 	local archive = prefix .. "/" .. (download.filename(prod.download) or fallback)
 	local entry = {
 		id = id, title = title, year = prod.year, filename = {archive}, source = "pouet", launchable = false,
-		screenshot = prod.screenshot,
+		screenshot = prod.screenshot, released = prod.released,
 		rank = tonumber(prod.rank) or 0, popularity = tonumber(prod.popularity) or 0,
 		voteup = tonumber(prod.voteup) or 0, party_place = prod.party_place,
 		platforms = prod.platforms, groups = prod.groups,
@@ -461,7 +473,6 @@ function M.update(p, options)
 			if entry then
 				if media.requires_media(key) then available = media.prepared(key, entry) end
 				if available then state.cached = state.cached + 1 end
-				entry.voteup, entry.party_place, entry.rank = prod.voteup, prod.party_place, prod.rank
 				if entry.download then entry.download.status = "cached" end
 			else
 				notify(options, state)

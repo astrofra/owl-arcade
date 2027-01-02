@@ -119,11 +119,12 @@ local function run(view, machines, options)
 			end
 			held, delay = 0, 0
 		end
-		local launch = keyboard:Pressed(hg.K_Space)
-		if not options.smoke and view.splash and (launch or keyboard:Down(hg.K_Left) or keyboard:Down(hg.K_Right)
+		local launch = keyboard:Pressed(hg.K_Return) or keyboard:Pressed(hg.K_Enter)
+		local sort = keyboard:Pressed(hg.K_Space)
+		if not options.smoke and view.splash and (launch or sort or keyboard:Down(hg.K_Left) or keyboard:Down(hg.K_Right)
 			or keyboard:Down(hg.K_Up) or keyboard:Down(hg.K_Down)) then
 			view:skip_intro()
-			launch = false
+			launch, sort = false, false
 		end
 		local dt = math.min(0.1, hg.time_to_sec_f(hg.TickClock()))
 		if options.smoke then
@@ -134,7 +135,13 @@ local function run(view, machines, options)
 				select_machine(1)
 			end
 		else
-			if keyboard:Pressed(hg.K_Right) then
+			if sort then
+				local mode = machines[current].sort_mode == "votes" and "newest" or "votes"
+				for _, machine in ipairs(machines) do catalog.sort(machine, mode) end
+				selection, held, delay = machines[current].default_selection, 0, 0
+				view.list_age, view.row_shift = 0, 0
+				launch = false
+			elseif keyboard:Pressed(hg.K_Right) then
 				select_machine(1)
 			elseif keyboard:Pressed(hg.K_Left) then
 				select_machine(-1)

@@ -92,6 +92,8 @@ try {
         'data\emulator.lua','data\sega.lua','data\assets_compiled\core\shader\fade.fsb','data\assets_compiled\core\shader\fade.vsb',
         'data\assets_compiled\fonts\ROBOTO-BLACK.TTF','data\assets_compiled\fonts\ROBOTO-LIGHT.TTF',
         'data\assets_compiled\fonts\ROBOTO-MEDIUMITALIC.TTF',
+        'data\assets_compiled\fonts\IBMPlexMono-SemiBold.ttf','data\assets_compiled\fonts\MaterialIcons-Regular.ttf',
+        'licenses\IBMPlexMono-OFL.txt','licenses\MaterialIcons-LICENSE.txt',
         'bin\emulators\gearsystem\Gearsystem.exe','bin\emulators\gearsystem\SDL3.dll','bin\emulators\gearsystem\COPYING.txt',
         'bin\emulators\gearsystem\YM2413-LICENSE.txt','bin\emulators\gearsystem\Gearsystem-src-3.9.29.tar.gz',
         'bin\emulators\blastem\blastem.exe','bin\emulators\blastem\SDL2.dll','bin\emulators\blastem\rom.db',

@@ -127,6 +127,8 @@ Source: "bin\emulators\punes\FFmpeg-LGPLv2.1.txt"; DestDir: "{app}\bin\emulators
 Source: "bin\emulators\punes\FFmpeg-LICENSE.md"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
 Source: "bin\emulators\punes\puNES-src-v0.111.tar.gz"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
 Source: "native\third_party\lhasa\COPYING.md"; DestDir: "{app}\licenses"; DestName: "lhasa.md"; Flags: ignoreversion
+Source: "project\resources\fonts\IBMPlexMono-OFL.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "project\resources\fonts\MaterialIcons-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "bin\emulators\bsnes\bsnes.exe"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
 Source: "bin\emulators\bsnes\settings.bml"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
 Source: "bin\emulators\bsnes\Database\Super Famicom.bml"; DestDir: "{app}\bin\emulators\bsnes\Database"; Flags: ignoreversion
