@@ -283,7 +283,7 @@ end
 local function upgrade_media(p, manifest)
 	local changed = false
 	for key in pairs(media.platforms) do
-		if media.requires_media(key) then
+		if media.requires_media(key) and (key ~= "sega_dreamcast" or native.slice) then
 			local root = p.roms .. key .. "/"
 			for _, entry in ipairs(manifest.platforms[key] or {}) do
 				local archive = entry.download and entry.download.local_archive

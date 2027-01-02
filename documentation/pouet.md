@@ -25,7 +25,13 @@ F10 follows the carousel order. The CLI and `[pouet] platform` use the folder ke
 
 The importer reads the dump once. Exact category matches include future releases. Curated IDs take precedence over shared tags, so a CD32 disc tagged OCS/ECS goes only to CD32. Extend the ID sets in [media.lua](../project/media.lua) or [arcade.lua](../project/arcade.lua) and bump `index_version` in [pouet.lua](../project/pouet.lua) to rebuild the local index on resume.
 
-CPC, Apple //e, Amiga OCS/ECS, MAME, Master System, Mega Drive, NES and Super Nintendo prepare emulator media. Startup checks existing Apple II and cartridge downloads offline. A file without usable media stays on disk and does not count towards the target. NES imports skip direct FDS, NSF and NSFE links. SNES imports skip direct Game Boy links. Other platforms keep the original download under `_pouet/<id>-<slug>/` and show it in the carousel. Multi-platform releases use the primary download URL from the dump.
+CPC, Apple //e, Amiga OCS/ECS, MAME, Master System, Mega Drive, Dreamcast, NES and Super Nintendo prepare emulator media. Startup checks existing Apple II, Dreamcast and cartridge downloads offline. A file without usable media stays on disk and does not count towards the target. NES imports skip direct FDS, NSF and NSFE links. SNES imports skip direct Game Boy links. Other platforms keep the original download under `_pouet/<id>-<slug>/` and show it in the carousel. Multi-platform releases use the primary download URL from the dump.
+
+[Dreamcast](../project/dreamcast.lua) checks DiscJuggler session offsets, CHD headers and little-endian SH-4 ELF segments. A ZIP can contain one nested Dreamcast ZIP. Large discs stream to a temporary file with a 1.5 GiB limit and CRC verification before publication. TAR.GZ, TGZ and TAR.BZ2 use Windows `tar.exe` for individual members up to 32 MiB.
+
+The importer builds two-session CUEs from the original tracks of [Wobble](https://www.pouet.net/prod.php?which=54656) and [Aona](https://www.pouet.net/prod.php?which=63845). Only known Pouët ID and CRC32 pairs qualify for a raw BIN to ELF wrapper. Tiny intros that expect a loader-provided framebuffer get a 640×480 RGB565 startup routine.
+
+Flycast uses VGA and framebuffer emulation for [Sinus Experiment](https://www.pouet.net/prod.php?which=7405). [Luftvarg](https://www.pouet.net/prod.php?which=5198) produced a black screen in 2.7 and remains outside the BIN allowlist.
 
 [Apple II](../project/apple2.lua) selects the boot disk from each ZIP, pairs matching disk names and checks WOZ checksums when present. For known DOS 3.3 releases, the Pouët ID and disk CRC32 must both match before the working copy gets an automatic RUN or BRUN command. [Squares](https://www.pouet.net/prod.php?which=57395) has a dedicated loader for its uncompressed SYSTEM file inside SQUARES.BXY. Other Binary II archives are unsupported.
 

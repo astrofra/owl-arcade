@@ -49,6 +49,8 @@ try {
     }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
         'data\apple2.lua','bin\emulators\applewin\install.ps1','bin\emulators\applewin\release.ini',
+        'data\dreamcast.lua','data\archive_reader.lua','bin\emulators\flycast\flycast.exe',
+        'bin\emulators\flycast\LICENSE','bin\emulators\flycast\THIRD_PARTY.md','bin\emulators\flycast\flycast-src-v2.7.tar.gz',
         'licenses\demo-shadow-2026.txt','data\assets_compiled\machines\arcade.scn',
         'data\assets_compiled\props\arcade\arcade_42.geo','data\assets_compiled\props\arcade\arcade_orm.png',
         'data\assets_compiled\screens\arcade\Screen.geo','data\assets_compiled\screens\arcade\boot.png',
@@ -105,8 +107,11 @@ try {
         if (!(Test-Path -LiteralPath "$appleDir\GNU General Public License.txt")) { throw 'Missing AppleWin license.' }
         if (@(Get-ChildItem -LiteralPath $appleDir -File -Recurse).Count -ne 4) { throw 'Unexpected AppleWin files.' }
     } elseif (Test-Path -LiteralPath $appleExe) { throw 'AppleWin downloaded without the optional task.' }
+    if (@(Get-ChildItem -LiteralPath "$app\bin\emulators\flycast" -Recurse -File).Count -ne 4) {
+        throw 'Unexpected Flycast data in the installer.'
+    }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
-        Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|nes|fds|cpr)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
+        Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|nes|fds|cpr|cdi|gdi|chd|elf)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {
         if ($unwanted.Count -ne 2) { throw "Unexpected imported files. $unwanted" }
         foreach ($file in $unwanted) {
@@ -120,6 +125,7 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_snes")) { throw 'SNES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_nes")) { throw 'NES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\apple_2")) { throw 'Apple II library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_dreamcast")) { throw 'Dreamcast library was not initialized.' }
     @'
 package.path = "data/?.lua;" .. package.path
 local p = require("paths").new("data")
@@ -132,6 +138,11 @@ assert(args[2] == "--portable" and args[3] == "--fullscreen")
 assert(#require("owl_native").read(args[4]) == 32768)
 local native = require("owl_native")
 assert(type(native.lha) == "function")
+file = p.roms .. "sega_dreamcast/Probe.cdi"
+native.write(file, string.rep("\0", 2352) .. string.pack("<I4I4I4", 2, 0x80000006, 12))
+args = require("commands").build(p, "sega_dreamcast", {"Probe.cdi"})
+assert(args[1] == p.root .. "/bin/emulators/flycast/flycast.exe" and args[2] == "-config")
+assert(args[3]:find("window:fullscreen=yes") and args[3]:find("config:UseReios=yes") and args[4] == file)
 file = p.roms .. "nintendo_snes/Probe PAL.sfc"
 native.write(file, "\x78" .. string.rep("\0", 0x7ffb) .. "\0\x80\0\0")
 args = require("commands").build(p, "nintendo_snes", {"Probe PAL.sfc"})

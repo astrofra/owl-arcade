@@ -683,6 +683,12 @@ local function apple_woz()
 	return "WOZ2\xff\n\r\n" .. string.pack("<I4", native.crc32(body)) .. body
 end
 
+local function cdi_probe(version)
+	-- DiscJuggler 2/3 store the session offset from the start, 3.5 from EOF.
+	local offset = version == 6 and 12 or 2352
+	return string.rep("\0", 2352) .. string.pack("<I4I4I4", 2, 0x80000000 + version, offset)
+end
+
 test("All machines rebuilds the old Pouet index, keeps each target separate and resumes", function()
 	local home = paths.new(p.project, root .. "/all platforms")
 	local filename = "pouetdatadump-prods-20261230.json"
@@ -727,6 +733,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			if url:match("%.sfc$") then return snes_probe(), "application/octet-stream", "", url end
 			if url:match("%.nes$") then return nes_probe(), "application/octet-stream", "", url end
 			if url:match("%.woz$") then return apple_woz(), "application/octet-stream", "", url end
+			if url:match("%.cdi$") then return cdi_probe(5), "application/octet-stream", "", url end
 			if url:match("%.zip$") then
 				local bytes = zip({["media.iso"] = "mock disc"})
 				if disc then
@@ -738,7 +745,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			return "test", "application/octet-stream", "", url
 		end}
 	local data = pouet.update(home, opts)
-	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 4 and state.failed == 0)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 5 and state.failed == 0)
 	local list = catalog.machines()
 	local counts = catalog.load(home, list, data)
 	for i, machine in ipairs(list) do
@@ -750,6 +757,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			local entry = machine.entries[1]
 			assert(counts[key] == 1 and entry.id == expected[key], key)
 			local ready = key == "sega_master_system" or key == "nintendo_snes" or key == "nintendo_nes" or key == "apple_2"
+				or key == "sega_dreamcast"
 			assert(entry.launchable == ready, key)
 			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == entry.download.url:match("[^/]+$"))
 		end
@@ -836,6 +844,83 @@ test("Apple II upgrades both disks offline, starts with drive 1 and resumes F10"
 	pouet.update(home, {dump = dump, keys = {key}, limit = 1, progress = function(s) state = s end,
 		get = function() error("Unexpected download") end})
 	assert(state.ready == 1 and state.cached == 1 and state.failed == 0)
+end)
+
+test("Dreamcast validates disc headers, local tracks and SH-4 programs before starting Flycast", function()
+	local home = paths.new(p.project, root .. "/Dreamcast local")
+	local key = "sega_dreamcast"
+	local dir, folder = home.emulators .. "flycast", home.roms .. key
+	native.write(dir .. "/flycast.exe", "")
+	local function valid(name, bytes)
+		local path = folder .. "/" .. name
+		native.write(path, bytes)
+		return media.prepare(key, path, home.cache .. key)
+	end
+	assert(not valid("bad.cdi", "oops"))
+	assert(not valid("fake.cdi", cdi_probe(5):sub(1, -5) .. string.pack("<I4", 0xffffffff)))
+	assert(not valid("track01.bin", cdi_probe(6)))
+	assert(not valid("missing.cue", 'FILE "absent.bin" BINARY\nTRACK 01 MODE1/2048\n'))
+	assert(not valid("unsafe.cue", 'FILE "../track01.bin" BINARY\nTRACK 01 MODE1/2048\n'))
+	assert(valid("demo.cue", 'FILE "track01.bin" BINARY\nTRACK 01 MODE1/2048\nINDEX 01 00:00:00\n'))
+	local gdi = '3\n1 0 4 2352 track01.bin 0\n2 450 0 2352 track02.raw 0\n3 45000 4 2352 "track 03.bin" 0\n'
+	assert(not valid("demo.gdi", gdi))
+	native.write(folder .. "/track02.raw", string.rep("\0", 2352))
+	native.write(folder .. "/track 03.bin", string.rep("\0", 2352))
+	assert(valid("demo.gdi", gdi))
+	local header = "\127ELF\1\1\1" .. string.rep("\0", 9) ..
+		string.pack("<I2I2I4I4I4I4I4I2I2I2I2I2I2", 2, 42, 1, 0x8c010000, 52, 84, 9, 52, 32, 1, 40, 1, 0)
+	local program = string.pack("<I4I4I4I4I4I4I4I4", 1, 124, 0x8c010000, 0x8c010000, 4, 4, 7, 4)
+	local elf = header .. program .. string.rep("\0", 40) .. "\xfe\xaf\9\0"
+	assert(valid("test.elf", elf))
+	assert(not valid("arm.elf", elf:sub(1, 18) .. "\x28" .. elf:sub(20)))
+	assert(not valid("short.elf", elf:sub(1, -2)))
+	assert(not valid("bad.chd", "MComprHD"))
+	assert(valid("demo.chd", "MComprHD" .. string.pack(">I4I4", 124, 5) .. string.rep("\0", 200)))
+	assert(valid("Probe PAL_only.cdi", cdi_probe(4)))
+	local args, cwd = commands.build(home, key, {"Probe PAL_only.cdi"})
+	assert(cwd == dir and args[1] == dir .. "/flycast.exe" and args[2] == "-config")
+	assert(args[3]:find("fullscreen=yes") and args[3]:find("UseReios=yes") and args[3]:find("Dreamcast%.Broadcast=1"))
+	assert(args[4] == folder .. "/Probe PAL_only.cdi")
+	args = commands.build(home, key, {"test.elf"}, "7405")
+	assert(args[3]:find("Cable=0") and args[3]:find("EmulateFramebuffer=yes"))
+end)
+
+test("Dreamcast streams ZIPs atomically and resumes existing Pouet downloads offline", function()
+	local home = paths.new(p.project, root .. "/Dreamcast downloads")
+	local key = "sega_dreamcast"
+	local folder, rel = home.roms .. key .. "/", "_pouet/12-multi/multi.zip"
+	local inner = zip({["IP.BIN"] = "unused", ["../disc.cdi"] = cdi_probe(6)})
+	local outer = zip({["demo-dreamcast.zip"] = inner, ["windows.zip"] = "ignore", ["test.exe"] = "unused"})
+	native.write(folder .. rel, outer)
+	local entry = {id = "12", title = "Multi", filename = {rel}, launchable = false,
+		download = {local_archive = rel}, launch = {status = media.no_emulator}}
+	native.write(home.manifest, native.encode({version = 2, platforms = {[key] = {entry}}}))
+	local data = pouet.load(home)
+	local dc = by_scene.sega_dreamcast
+	assert(dc.launcher and catalog.load(home, {dc}, data)[key] == 1)
+	local target = folder .. dc.entries[1].filename[1]
+	assert(target == folder .. "_pouet/12-multi/media/disc.cdi" and native.read(target) == cdi_probe(6))
+	assert(native.read(folder .. rel) == outer and not hg.IsFile(folder .. "_pouet/12-multi/disc.cdi"))
+	native.write(folder .. "broken.zip", (zip({["demo.cdi"] = "original"}):gsub("original", "modified", 1)))
+	assert(not pcall(native.zip, folder .. "broken.zip", "demo.cdi", target))
+	assert(native.read(target) == cdi_probe(6))
+	local dump, state = home.cache .. "prods.json", nil
+	local prods = {}
+	for id = 12, 14 do
+		prods[#prods + 1] = {id = id, name = "Test" .. id, platforms = {{name = "Dreamcast"}},
+			download = "https://example.invalid/" .. id .. ".zip", voteup = 20 - id}
+	end
+	native.write(dump, native.encode({prods = prods}))
+	local opts = {dump = dump, keys = {key}, limit = 2, progress = function(s) state = s end,
+		get = function(url, staging, disc)
+			assert(disc and not url:match("12%.zip$"))
+			local bytes = url:match("13%.zip$") and zip({["levels.bin"] = "wrong port"}) or inner
+			native.write(staging, bytes)
+			return bytes:sub(1, 32), "application/zip", "", url, true
+		end}
+	data = pouet.update(home, opts)
+	assert(state.ready == 2 and state.cached == 1 and state.failed == 1)
+	assert(data.platforms[key][2].id == "14" and catalog.load(home, {dc}, data)[key] == 2)
 end)
 
 test("NES validates iNES and NES 2.0 cartridges and starts puNES in full screen", function()

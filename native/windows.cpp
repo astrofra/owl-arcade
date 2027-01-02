@@ -202,13 +202,13 @@ int capture(lua_State *L) {
 	const size_t max_size = (binary ? 32 : 1) * 1024 * 1024;
 	SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
 	HANDLE r, w;
-	win_check(CreatePipe(&r, &w, &sa, 0), "CreatePipe");
+	win_check(CreatePipe(&r, &w, &sa, binary ? 256 * 1024 : 0), "CreatePipe");
 	Handle reader(r, CloseHandle), writer(w, CloseHandle);
 	win_check(SetHandleInformation(r, HANDLE_FLAG_INHERIT, 0), "SetHandleInformation");
 	auto process = start(L, w, false, binary);
 	writer.reset();
 	std::string output;
-	auto deadline = GetTickCount64() + 4000;
+	auto deadline = GetTickCount64() + (binary ? 15000 : 4000);
 	for (;;) {
 		DWORD count = 0;
 		if (GetTickCount64() > deadline || output.size() > max_size) {
@@ -216,7 +216,7 @@ int capture(lua_State *L) {
 			throw std::runtime_error("catalog tool exceeded its limit");
 		}
 		if (PeekNamedPipe(r, nullptr, 0, nullptr, &count, nullptr) && count) {
-			char buf[4096];
+			char buf[65536];
 			win_check(ReadFile(r, buf, sizeof(buf), &count, nullptr), "catalog read");
 			output.append(buf, count);
 		} else if (WaitForSingleObject(process.get(), 10) == WAIT_OBJECT_0) {
@@ -339,22 +339,25 @@ int publish_file(lua_State *L) {
 	return 0;
 }
 
-int write_file(lua_State *L) {
-	auto path = fs::u8path(string_arg(L, 1));
+void write_atomic(const fs::path &path, const std::function<void(std::ostream &)> &write) {
 	fs::create_directories(path.parent_path());
 	auto tmp = path.wstring() + L"." + std::to_wstring(GetCurrentProcessId()) + L".part";
-	size_t len;
-	auto data = lua_tolstring(L, 2, &len);
-	check(data != nullptr, "bytes expected");
 	try {
 		std::ofstream out(tmp, std::ios::binary);
 		out.exceptions(std::ios::failbit | std::ios::badbit);
-		out.write(data, len);
+		write(out);
 		out.close();
 		replace_file(tmp, path.native());
 	} catch (...) {
 		DeleteFileW(tmp.c_str());
 		throw;
 	}
+}
+
+int write_file(lua_State *L) {
+	size_t len;
+	auto data = lua_tolstring(L, 2, &len);
+	check(data != nullptr, "bytes expected");
+	write_atomic(fs::path(wide(string_arg(L, 1))), [&](std::ostream &out) { out.write(data, len); });
 	return 0;
 }

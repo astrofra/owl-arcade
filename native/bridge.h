@@ -1,6 +1,8 @@
 #pragma once
 #include <lua.hpp>
 #include <filesystem>
+#include <functional>
+#include <iosfwd>
 #include <stdexcept>
 #include <string>
 
@@ -31,5 +33,6 @@ int close_process(lua_State *);
 int get_url(lua_State *);
 int join_url(lua_State *);
 int write_file(lua_State *);
+void write_atomic(const fs::path &path, const std::function<void(std::ostream &)> &write);
 int publish_file(lua_State *);
 int env(lua_State *);

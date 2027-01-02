@@ -7,6 +7,7 @@
 #include <minizip-ng/mz_strm.h>
 #include <minizip-ng/mz_zip.h>
 #include <minizip-ng/mz_zip_rw.h>
+#include <array>
 #include <fstream>
 #include <memory>
 #include <vector>
@@ -104,6 +105,26 @@ static std::string read(const fs::path &path) {
 static int read_file(lua_State *L) {
 	push(L, read(fs::u8path(string_arg(L, 1))));
 	return 1;
+}
+
+// Probe large images without loading them into Lua. Negative offsets count from EOF.
+static int slice(lua_State *L) {
+	auto offset = luaL_checkinteger(L, 2);
+	auto count = luaL_checkinteger(L, 3);
+	check(count >= 0 && count <= 1024 * 1024, "invalid probe size");
+	std::ifstream in(fs::u8path(string_arg(L, 1)), std::ios::binary | std::ios::ate);
+	std::streamoff size = in.tellg();
+	check(size >= 0, "cannot open media");
+	if (offset < 0) offset += size;
+	if (offset < 0 || offset > size || count > size - offset) {
+		lua_pushnil(L);
+	} else {
+		std::string bytes(static_cast<size_t>(count), '\0');
+		check(bool(in.seekg(offset).read(bytes.data(), count)), "media read failed");
+		push(L, bytes);
+	}
+	lua_pushinteger(L, size);
+	return 2;
 }
 
 static int checksum(lua_State *L) {
@@ -211,9 +232,29 @@ static int mame_titles(lua_State *L) {
 	return 2;
 }
 
-// Return names, or the bytes of one member by name or CRC32. Never extract archive paths.
+// Stream a single disc to a caller-selected file. Check both the size and CRC
+// before publishing. Keep the smaller limit for members returned to Lua.
+static void stream_member(void *handle, int64_t size, const fs::path &path) {
+	check(size <= 1536LL * 1024 * 1024, "oversized zip media");
+	check(mz_zip_reader_entry_open(handle) == MZ_OK, "cannot open zip media");
+	write_atomic(path, [&](std::ostream &out) {
+		std::array<char, 65536> buffer;
+		int64_t left = size;
+		for (;;) {
+			auto count = mz_zip_reader_entry_read(handle, buffer.data(), static_cast<int32_t>(buffer.size()));
+			check(count >= 0 && count <= left, "invalid zip media size");
+			if (count == 0) break;
+			out.write(buffer.data(), count);
+			left -= count;
+		}
+		check(mz_zip_reader_entry_close(handle) == MZ_OK && left == 0, "corrupt zip media");
+	});
+}
+
+// Return names, bytes by name or CRC32, or stream to an explicit destination.
 static int zip(lua_State *L) {
 	const bool extract = !lua_isnoneornil(L, 2);
+	const bool stream = !lua_isnoneornil(L, 3);
 	const bool by_crc = lua_isinteger(L, 2);
 	const auto crc = by_crc ? lua_tointeger(L, 2) : 0;
 	std::string target = extract && !by_crc ? string_arg(L, 2) : "";
@@ -236,8 +277,12 @@ static int zip(lua_State *L) {
 			push(L, name);
 			lua_rawseti(L, -2, ++n);
 		} else if (by_crc ? info->crc == crc : target == name) {
-			check((!info->linkname || !*info->linkname) && info->uncompressed_size > 0 &&
-				info->uncompressed_size <= 64 * 1024 * 1024, "invalid zip media");
+			check((!info->linkname || !*info->linkname) && info->uncompressed_size > 0, "invalid zip media");
+			if (stream) {
+				stream_member(handle, info->uncompressed_size, fs::u8path(string_arg(L, 3)));
+				return 0;
+			}
+			check(info->uncompressed_size <= 64 * 1024 * 1024, "invalid zip media");
 			std::string bytes(static_cast<size_t>(info->uncompressed_size), '\0');
 			check(mz_zip_reader_entry_save_buffer(handle, bytes.data(), static_cast<int32_t>(bytes.size())) == MZ_OK,
 				"cannot extract " + name);
@@ -311,7 +356,7 @@ extern "C" __declspec(dllexport) int luaopen_owl_native(lua_State *L) {
 	const luaL_Reg api[] = {
 		{"decode", guarded<decode>}, {"encode", guarded<encode>}, {"visit_dump", guarded<visit_dump>},
 		{"mame_titles", guarded<mame_titles>}, {"zip", guarded<zip>}, {"lha", guarded<lha>}, {"crc32", checksum},
-		{"read", guarded<read_file>}, {"publish", guarded<publish_file>},
+		{"read", guarded<read_file>}, {"slice", guarded<slice>}, {"publish", guarded<publish_file>},
 		{"write", guarded<write_file>}, {"get", guarded<get_url>}, {"join_url", guarded<join_url>},
 		{"spawn", guarded<spawn>}, {"poll", guarded<poll>}, {"capture", guarded<capture>}, {"env", guarded<env>},
 		{"cancel_worker", guarded<cancel_worker>}, {"spawn_emulator", guarded<spawn_emulator>},

@@ -7,6 +7,7 @@ local sega = require("sega")
 local snes = require("snes")
 local nes = require("nes")
 local apple2 = require("apple2")
+local dreamcast = require("dreamcast")
 local cpc = require("cpc")
 local M = {}
 
@@ -66,6 +67,12 @@ function M.build(p, key, files, prod_id)
 		local exe = required(dir .. "/AppleWin-x64.exe")
 		local second = files[2] and required(paths.media_path(roms, files[2]))
 		return apple2.arguments(p, exe, disk, second, prod_id), dir
+	elseif key == "sega_dreamcast" then
+		local dir = p.emulators .. "flycast"
+		local exe = required(dir .. "/flycast.exe")
+		local image, message = dreamcast.prepare(disk, p.cache .. key, prod_id)
+		if not image then error(message, 0) end
+		return dreamcast.arguments(exe, image, prod_id), dir
 	elseif media.platforms[key] and media.platforms[key].cartridge then
 		local rom, message = media.prepare(key, disk, p.cache .. key)
 		if not rom then error(message, 0) end

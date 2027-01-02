@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bundle Flycast 2.7 for Sega Dreamcast. Prepare existing Pouët discs and SH-4 intros offline, stream large ZIP members to disk and launch in full screen with the built-in HLE BIOS.
+
 - Launch Apple //e demos in AppleWin x64. Add a verified optional installer download, prepare cached disks offline, mount two-disk sets and automate known DOS 3.3 startup prompts on working copies.
 
 - Bundle puNES 0.111 for Nintendo NES. Prepare cached iNES and NES 2.0 cartridges offline and apply PAL timing to demos with ambiguous headers.

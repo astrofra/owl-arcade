@@ -5,6 +5,7 @@ local media = require("media")
 local commands = require("commands")
 local cartridge = require("cartridge")
 local apple2 = require("apple2")
+local dreamcast = require("dreamcast")
 local M = {}
 
 -- Chassis measurements and projection method in documentation/lineup.md.
@@ -71,7 +72,7 @@ function M.machines()
 			x = 0.405, z = -0.644, display_scale = 0.293, spot_offset = cabinet_spot
 		},
 		{
-			name = "Sega Dreamcast", scene = "sega_dreamcast",
+			name = "Sega Dreamcast", scene = "sega_dreamcast", launcher = true,
 			width_mm = 190, mesh_mm = 190, scale = 1.000000,
 			x = 0.017, z = 0.083,
 			tv = {node = "tv_medium_size", scale = 1.0705}
@@ -148,6 +149,7 @@ function M.preflight(p, machines)
 	end
 	optional(p.xml)
 	optional(p.emulators .. "applewin/AppleWin-x64.exe")
+	optional(p.emulators .. "flycast/flycast.exe")
 	optional(p.emulators .. "mame/mame.exe")
 	optional(p.emulators .. "punes/punes64.exe")
 	optional(p.emulators .. "punes/nes20db.xml")
@@ -228,6 +230,10 @@ local function local_entries(p, key)
 				if last and apple2.pair(last.filename[1], file) then
 					last.filename[2] = file
 				elseif apple2.supports(file) then
+					table.insert(entries, {title = M.title(file), filename = {file}})
+				end
+			elseif key == "sega_dreamcast" then
+				if dreamcast.supports(file) then
 					table.insert(entries, {title = M.title(file), filename = {file}})
 				end
 			elseif not mode or cartridge.supports(mode, file) then
