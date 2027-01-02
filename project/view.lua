@@ -425,8 +425,7 @@ function View:draw_library(menu, dt)
 			end
 			local hints = {
 				"Fetch the latest production database from data.pouet.net.",
-				menu.config.platform == "mame" and "Place arkanoid.zip or cruisin5.zip in roms/mame."
-					or "Choose a platform or update CPC and Amiga together.",
+				menu:platform_hint(),
 				menu.config.ranking == "party" and "Places 1 to 4, with thumbs up breaking ties."
 					or "Most thumbs up first, with Pouët rank breaking ties.",
 				"Hold Left or Right to change the number faster.",

@@ -4,9 +4,37 @@ local paths = require("paths")
 local media = require("media")
 local arcade = require("arcade")
 local download = require("download")
+local catalog = require("catalog")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
-local cache_version = 2
-local indexed_keys = {"amstrad_cpc", "amiga", "sega_megadrive", "mame"}
+local manifest_version, index_version = 2, 3
+
+-- Use the carousel order for both the keyboard selector and batch jobs.
+M.all, M.labels = {}, {both = "CPC + Amiga", all = "All machines"}
+M.launchers = {}
+local curated = {}
+for _, machine in ipairs(catalog.machines()) do
+	local key = machine.folder
+	local spec = assert(media.platforms[key], "missing Pouet mapping for " .. key)
+	M.all[#M.all + 1] = key
+	M.labels[key] = machine.name
+	M.launchers[key] = machine.launcher
+	for id in pairs(spec.ids or {}) do curated[id] = key end
+end
+for _, key in ipairs({"amstrad_cpc", "amiga", "mame"}) do M.labels[key] = media.platforms[key].name end
+
+local function expand(keys)
+	local result, seen = {}, {}
+	for _, target in ipairs(keys) do
+		local group = target == "all" and M.all or target == "both" and M.keys or {target}
+		for _, key in ipairs(group) do
+			assert(media.platforms[key], "unknown Pouet platform " .. key)
+			if not seen[key] then
+				result[#result + 1], seen[key] = key, true
+			end
+		end
+	end
+	return result
+end
 
 local function read_manifest(p)
 	if hg.IsFile(p.manifest) then
@@ -109,16 +137,20 @@ local function release_year(prod)
 	return released
 end
 
+-- Skip direct links to recordings, stills and documents.
+local excluded = {avi = true, mpg = true, mp4 = true, wmv = true, gif = true,
+	png = true, pdf = true, sid = true, mp3 = true, wav = true}
+
 -- Visit the dump once for all platforms.
 local function collect(file, keys, on_index)
 	local selected, platforms = {}, {}
 	for _, key in ipairs(keys) do
 		selected[key] = {}
-		if key ~= "mame" then platforms[media.platforms[key].name] = key end
+		local spec = media.platforms[key]
+		if not spec.ids then platforms[spec.name] = key end
 	end
 	local function add(key, prod)
-		-- The Genesis category also lists a video-only 32X demo tape.
-		if key == "sega_megadrive" and media.ext(download.filename(prod.download) or "") == "wmv" then return end
+		if excluded[media.ext(download.filename(prod.download) or "")] then return end
 		table.insert(selected[key], {
 			id = tostring(prod.id), name = prod.name, year = release_year(prod), download = prod.download,
 			rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
@@ -132,7 +164,12 @@ local function collect(file, keys, on_index)
 		if on_index and count % 1500 == 0 then on_index() end
 		if type(prod.download) ~= "string" or not prod.download:match("^https?://") or
 			not tostring(prod.id):match("^%d+$") then return end
-		if selected.mame and arcade.rules[tostring(prod.id)] then add("mame", prod) end
+		-- A CD32 disc may also carry an Amiga OCS/ECS tag.
+		local specific = curated[tostring(prod.id)]
+		if specific then
+			if selected[specific] then add(specific, prod) end
+			return
+		end
 		for _, platform in pairs(prod.platforms or {}) do
 			local key = platforms[platform.name]
 			if key then add(key, prod) end
@@ -164,9 +201,17 @@ local function ranked(key, entries, mode)
 end
 
 function M.select(file, keys, mode)
-	local selected = collect(file, keys)
+	local selected = collect(file, expand(keys))
 	for key, list in pairs(selected) do selected[key] = ranked(key, list, mode or "rank") end
 	return selected
+end
+
+local function valid_index(index)
+	if type(index) ~= "table" or index.version ~= index_version then return false end
+	for _, key in ipairs(M.all) do
+		if type(index[key]) ~= "table" then return false end
+	end
+	return true
 end
 
 local function candidates(p, options)
@@ -182,16 +227,14 @@ local function candidates(p, options)
 	local cache = dest .. ".index.json"
 	if not pending and current and current.filename == info.filename and hg.IsFile(cache) then
 		local ok, index = pcall(function() return native.decode(native.read(cache)) end)
-		if ok and type(index) == "table" and index.version == cache_version
-			and type(index.amstrad_cpc) == "table" and type(index.amiga) == "table"
-			and type(index.mame) == "table" and type(index.sega_megadrive) == "table" then
-			return index, info
-		end
+		if ok and valid_index(index) then return index, info end
 	end
 	notify(options, {phase = "Indexing productions", title = info.filename})
-	local index = collect(file, indexed_keys, options.on_index)
-	index.version = cache_version
-	assert(#index.amiga + #index.amstrad_cpc + #index.sega_megadrive + #index.mame > 0, "Empty Pouet database")
+	local index = collect(file, M.all, options.on_index)
+	index.version = index_version
+	local count = 0
+	for _, key in ipairs(M.all) do count = count + #index[key] end
+	assert(count > 0, "Empty Pouet database")
 	if pending then
 		native.write(dest, pending)
 		os.remove(file)
@@ -212,14 +255,14 @@ local function update_years(manifest, index)
 			end
 		end
 	end
-	manifest.version = cache_version
+	manifest.version = manifest_version
 end
 
 function M.load(p, on_index)
 	local manifest = read_manifest(p)
 	-- Upgrade an existing library once from its local dump, including titles
 	-- outside the current ranking and download limit.
-	if (tonumber(manifest.version) or 1) < cache_version and next(manifest.platforms) then
+	if (tonumber(manifest.version) or 1) < manifest_version and next(manifest.platforms) then
 		local ok, err = pcall(function()
 			local index = candidates(p, {local_only = true, on_index = on_index})
 			if not index then return end
@@ -252,7 +295,8 @@ local function prepare(p, key, prod, options, refresh)
 		return entry, true
 	end
 
-	local ok, file, status = pcall(download.fetch, prod.download, folder, fallback, options.get, refresh)
+	local ok, file, status = pcall(download.fetch, prod.download, folder, fallback, options.get, refresh,
+		media.platforms[key].disc)
 	if not ok or not file then
 		entry.download.status = ok and status or file
 		entry.launch.status = "download failed"
@@ -286,15 +330,12 @@ local function stored(p, key, entry)
 end
 
 function M.update(p, options)
-	local keys, limit = options.keys or M.keys, options.limit or M.limit
+	local keys, limit = expand(options.keys or M.keys), options.limit or M.limit
 	local ranking = options.ranking or "rank"
 	assert(math.type(limit) == "integer" and limit > 0, "expected a positive --limit")
-	for _, key in ipairs(keys) do
-		assert(media.platforms[key], "unknown Pouet platform " .. key)
-	end
 	local index, info
 	if options.dump then
-		index = collect(options.dump, indexed_keys)
+		index = collect(options.dump, M.all)
 		info = {filename = options.dump:match("[^/\\]+$"), url = options.dump}
 	else
 		index, info = candidates(p, options)
@@ -310,7 +351,7 @@ function M.update(p, options)
 	local total, lists = 0, {}
 	for _, key in ipairs(keys) do
 		lists[key] = ranked(key, index[key], ranking)
-		total = total + ((key == "mame" or key == "sega_megadrive") and math.min(limit, #lists[key]) or limit)
+		total = total + math.min(limit, #lists[key])
 	end
 	local state = {phase = "Downloading", total = total, done = 0, failed = 0, cached = 0, ready = 0}
 	local function save()
@@ -333,7 +374,8 @@ function M.update(p, options)
 			manifest.platforms[key] = merged
 			save()
 		end
-		state.platform = media.platforms[key].name
+		state.platform = M.labels[key]
+		state.title = nil
 		for _, prod in ipairs(lists[key]) do
 			if #entries == limit then break end
 			local entry = by_id[prod.id]

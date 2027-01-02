@@ -4,11 +4,37 @@ local arcade = require("arcade")
 local megadrive = require("megadrive")
 local M = {}
 
+-- Exact Pouët names. Use production IDs for missing or ambiguous categories.
 M.platforms = {
-	mame = {name = "Arcade (MAME)"},
-	sega_megadrive = {name = "SEGA Genesis/Mega Drive"},
+	amstrad_cpc = {name = "Amstrad CPC", extensions = {dsk = true, cpr = true}},
+	apple_2 = {name = "Apple II"},
+	mame = {name = "Arcade (MAME)", ids = arcade.rules},
+	atari_800_xl = {name = "Atari XL/XE"},
+	atari_vcs_2600 = {name = "Atari VCS"},
+	commodore_64 = {name = "Commodore 64"},
 	amiga = {name = "Amiga OCS/ECS", extensions = {adf = true, adz = true, ipf = true, dms = true}},
-	amstrad_cpc = {name = "Amstrad CPC", extensions = {dsk = true, cpr = true}}
+	commodore_amiga_cd32 = {name = "Amiga CD32", disc = true, ids = {
+		["58436"] = true, ["68766"] = true, ["75945"] = true, ["88948"] = true
+	}},
+	nec_pcfx = {name = "NEC PC-FX", disc = true, ids = {["92977"] = true}},
+	nintendo_nes = {name = "NES/Famicom"},
+	snk_neo_geo_mvs = {name = "SNK Neo Geo MVS", ids = {
+		["59253"] = true, ["66697"] = true, ["93289"] = true
+	}},
+	sega_dreamcast = {name = "Dreamcast", disc = true},
+	sega_master_system = {name = "SEGA Master System"},
+	sega_megadrive = {name = "SEGA Genesis/Mega Drive"},
+	sharp_x68000 = {name = "Sharp X68000", ids = {
+		["94992"] = true, ["94996"] = true, ["105713"] = true
+	}},
+	sinclair_zx_spectrum_128k = {name = "ZX Spectrum"},
+	nintendo_snes = {name = "SNES/Super Famicom"},
+	-- Pouët groups Z80 TRS-80 releases with incompatible CoCo and Dragon titles.
+	tandy_trs_80 = {name = "Tandy TRS-80 III", ids = {
+		["51828"] = true, ["52333"] = true, ["52334"] = true, ["52335"] = true,
+		["63822"] = true, ["84384"] = true, ["85003"] = true, ["88307"] = true,
+		["88308"] = true, ["94852"] = true, ["95781"] = true, ["96223"] = true, ["96224"] = true
+	}}
 }
 
 function M.ext(name)
@@ -47,6 +73,7 @@ function M.prepare(key, archive, destination, id)
 		return megadrive.prepare(archive, destination)
 	end
 	local extensions = M.platforms[key].extensions
+	if not extensions then return nil, "Downloaded. No emulator configured." end
 	local ext = M.ext(archive)
 	if extensions[ext] then
 		return archive

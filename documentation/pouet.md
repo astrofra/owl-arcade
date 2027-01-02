@@ -1,0 +1,30 @@
+# Pouët download targets
+
+F10 follows the carousel order. The CLI and `[pouet] platform` use the folder keys below. `both` selects CPC and Amiga OCS/ECS. `all` visits every machine once. The limit applies per machine. A platform with no party results can still have entries under **Most thumbs up**.
+
+| F10 | CLI key and folder under `roms/` | Pouët category or curated production IDs |
+|---|---|---|
+| Amstrad CPC | `amstrad_cpc` | Amstrad CPC |
+| Apple //e | `apple_2` | Apple II |
+| Arcade (MAME) | `mame` | [94113](https://www.pouet.net/prod.php?which=94113), fixed for both rankings |
+| Atari 800 XL | `atari_800_xl` | Atari XL/XE |
+| Atari VCS 2600 | `atari_vcs_2600` | Atari VCS |
+| Commodore 64 | `commodore_64` | Commodore 64 |
+| Amiga OCS/ECS | `amiga` | Amiga OCS/ECS |
+| Commodore Amiga CD32 | `commodore_amiga_cd32` | 58436, 68766, [75945](https://www.pouet.net/prod.php?which=75945), 88948 |
+| Nec PC/FX | `nec_pcfx` | [92977](https://www.pouet.net/prod.php?which=92977) |
+| Nintendo NES | `nintendo_nes` | NES/Famicom |
+| SNK Neo Geo MVS | `snk_neo_geo_mvs` | [59253](https://www.pouet.net/prod.php?which=59253), 66697, [93289](https://www.pouet.net/prod.php?which=93289) |
+| Sega Dreamcast | `sega_dreamcast` | Dreamcast |
+| Sega Master System | `sega_master_system` | SEGA Master System |
+| Sega Mega Drive | `sega_megadrive` | SEGA Genesis/Mega Drive |
+| Sharp X68000 | `sharp_x68000` | 94992, 94996, 105713 |
+| Sinclair ZX Spectrum 128K | `sinclair_zx_spectrum_128k` | ZX Spectrum |
+| Super Nintendo | `nintendo_snes` | SNES/Super Famicom |
+| Tandy TRS-80 III | `tandy_trs_80` | [Z80 titles](https://demozoo.org/platforms/101/) selected from TRS-80/CoCo/Dragon in [media.lua](../project/media.lua) |
+
+The importer reads the dump once. Exact category matches include future releases. Curated IDs take precedence over shared tags, so a CD32 disc tagged OCS/ECS goes only to CD32. Extend the ID sets in [media.lua](../project/media.lua) or [arcade.lua](../project/arcade.lua) and bump `index_version` in [pouet.lua](../project/pouet.lua) to rebuild the local index on resume.
+
+Only CPC, Amiga OCS/ECS, MAME and Mega Drive prepare emulator media. Other targets keep the original download under `_pouet/<id>-<slug>/` and show it in the carousel. Multi-platform releases use the primary download URL from the dump.
+
+WinHTTP streams media over 512 KiB to a temporary file. CD32, PC-FX and Dreamcast accept up to 1 GiB per response, other machines up to 128 MiB. The importer checks the transfer length when available and reads the ZIP directory before publishing a ZIP. Resume retries the interrupted file and keeps completed titles.

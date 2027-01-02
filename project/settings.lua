@@ -66,7 +66,7 @@ function M.load(p)
 	return {
 		display = {fullscreen = fullscreen ~= false},
 		pouet = {
-			platform = media.platforms[target] and target or "both",
+			platform = (target == "all" or media.platforms[target]) and target or "both",
 			ranking = (config.ranking or ""):lower() == "party" and "party" or "thumbs",
 			limit = count and math.min(999, math.max(1, count)) or 50
 		}

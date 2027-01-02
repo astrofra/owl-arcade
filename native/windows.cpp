@@ -272,20 +272,68 @@ int get_url(lua_State *L) {
 	wchar_t final_url[8192]{};
 	DWORD bytes = sizeof(final_url);
 	win_check(WinHttpQueryOption(req.get(), WINHTTP_OPTION_URL, final_url, &bytes), "redirect URL");
-	const size_t max_size = type.find("text/html") != std::string::npos ? 512 * 1024 : 128 * 1024 * 1024;
+	// Keep landing pages in Lua. Spool larger media responses to a private file
+	// so disc images never need a second, in-memory copy.
+	constexpr size_t page_limit = 512 * 1024;
+	const bool media = !lua_isnoneornil(L, 2);
+	const bool disc = media && lua_toboolean(L, 3);
+	const size_t max_size = type.find("text/html") != std::string::npos ? page_limit :
+		(disc ? 1024 : 128) * 1024 * 1024;
+	auto length = header(req.get(), WINHTTP_QUERY_CONTENT_LENGTH);
+	auto expected = length.empty() ? 0 : std::stoull(length);
+	check(expected <= max_size, "HTTP response too large");
 	std::string body;
+	fs::path staging;
+	size_t total = 0;
 	char buf[32768];
-	do {
-		win_check(WinHttpReadData(req.get(), buf, sizeof(buf), &bytes), "HTTP read");
-		check(body.size() + bytes <= max_size, "HTTP response too large");
-		body.append(buf, bytes);
-	} while (bytes);
-	check(!body.empty(), "empty HTTP response");
+	try {
+		std::ofstream out;
+		for (;;) {
+			win_check(WinHttpReadData(req.get(), buf, sizeof(buf), &bytes), "HTTP read");
+			if (!bytes) break;
+			total += bytes;
+			check(total <= max_size, "HTTP response too large");
+			if (media && !out.is_open() && total > page_limit) {
+				staging = fs::u8path(string_arg(L, 2));
+				fs::create_directories(staging.parent_path());
+				out.exceptions(std::ios::failbit | std::ios::badbit);
+				out.open(staging, std::ios::binary | std::ios::trunc);
+				out.write(body.data(), body.size());
+				body.resize(32); // Signature for Lua's response checks.
+			}
+			if (out.is_open()) out.write(buf, bytes);
+			else body.append(buf, bytes);
+		}
+		check(total > 0, "empty HTTP response");
+		check(length.empty() || total == expected, "incomplete HTTP response");
+		if (out.is_open()) out.close();
+	} catch (...) {
+		if (!staging.empty()) DeleteFileW(staging.c_str());
+		throw;
+	}
 	push(L, body);
 	push(L, type);
 	push(L, disposition);
 	push(L, utf8(final_url));
-	return 4;
+	if (!media) return 4;
+	lua_pushboolean(L, !staging.empty());
+	return 5;
+}
+
+// Windows readers can briefly lock the manifest or progress file during a batch.
+static void replace_file(const std::wstring &tmp, const std::wstring &path) {
+	for (int attempt = 0; ; ++attempt) {
+		if (MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) return;
+		auto error = GetLastError();
+		if (attempt == 5 || (error != ERROR_SHARING_VIOLATION && error != ERROR_ACCESS_DENIED))
+			throw std::system_error(error, std::system_category(), "replace file");
+		Sleep(10 << attempt);
+	}
+}
+
+int publish_file(lua_State *L) {
+	replace_file(wide(string_arg(L, 1)), wide(string_arg(L, 2)));
+	return 0;
 }
 
 int write_file(lua_State *L) {
@@ -300,7 +348,7 @@ int write_file(lua_State *L) {
 		out.exceptions(std::ios::failbit | std::ios::badbit);
 		out.write(data, len);
 		out.close();
-		win_check(MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING), "replace file");
+		replace_file(tmp, path.native());
 	} catch (...) {
 		DeleteFileW(tmp.c_str());
 		throw;

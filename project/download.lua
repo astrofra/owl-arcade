@@ -4,7 +4,12 @@ local media = require("media")
 local M = {}
 
 local archives = {}
-for ext in ("zip dsk cpr adf adz ipf dms lha lzh rar 7z gz tgz bin gen md smd rom"):gmatch("%w+") do
+for ext in ([[
+	zip lha lzh rar 7z gz tgz tar bz2 xz bin rom
+	dsk cpr adf adz ipf dms bxy do po woz nib atr xex atx car a26 e7
+	d64 d71 d81 g64 t64 tap prg p00 crt lnx dfi nes fds sms gen md smd sfc smc
+	scl sna spg szx trd tzx z80 cas cdi gdi iso chd cue vms hdm dim xdf
+]]):gmatch("%w+") do
 	archives[ext] = true
 end
 
@@ -49,7 +54,7 @@ local function mirrors(url)
 end
 
 -- Resolve landing pages lazily. A direct download requires just one GET.
-function M.fetch(url, folder, fallback, get, refresh)
+function M.fetch(url, folder, fallback, get, refresh, disc)
 	get = get or native.get
 	-- A job can stop after writing an archive but before publishing its manifest.
 	-- This directory belongs to one production, including redirects with a new filename.
@@ -74,6 +79,7 @@ function M.fetch(url, folder, fallback, get, refresh)
 	end
 
 	enqueue(url, 0)
+	local staging = folder .. "/.download.part"
 	local last = "no supported download link"
 	for _, item in ipairs(queue) do
 		local candidate = item.url
@@ -81,10 +87,12 @@ function M.fetch(url, folder, fallback, get, refresh)
 		if pages >= 12 and not is_archive(candidate) then
 			goto continue
 		end
-		local ok, body, mime, disposition, final = pcall(get, candidate)
+		local ok, body, mime, disposition, final, staged = pcall(get, candidate, staging, disc)
 		if not ok then
 			last = body
-		elseif mime:lower():find("text/html", 1, true) or body:sub(1, 32):lower():match("^%s*<!doctype html") then
+		elseif mime:lower():find("text/html", 1, true) or body:sub(1, 32):lower():match("^%s*<!doctype html")
+			or body:sub(1, 32):lower():match("^%s*<html") then
+			if staged then os.remove(staging) end
 			pages = pages + 1
 			for href in body:gmatch("<[aA]%s+[^>]-[hH][rR][eE][fF]%s*=%s*['\"]([^'\"]+)['\"]") do
 				local resolved, link = pcall(native.join_url, final, (href:gsub("&amp;", "&")))
@@ -101,14 +109,13 @@ function M.fetch(url, folder, fallback, get, refresh)
 				name = fallback
 			end
 			local file = folder .. "/" .. name
-			if media.ext(name) ~= "zip" then
-				native.write(file, body)
+			if not staged then native.write(staging, body) end
+			-- A cancelled transfer must never replace a complete archive.
+			if media.ext(name) ~= "zip" or (body:sub(1, 2) == "PK" and pcall(native.zip, staging)) then
+				native.publish(staging, file)
 				return file, "downloaded"
-			elseif body:sub(1, 2) == "PK" then
-				native.write(file, body)
-				if pcall(native.zip, file) then return file, "downloaded" end
-				os.remove(file)
 			end
+			os.remove(staging)
 			last = "invalid zip response"
 		end
 		::continue::

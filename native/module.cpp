@@ -264,7 +264,7 @@ extern "C" __declspec(dllexport) int luaopen_owl_native(lua_State *L) {
 	const luaL_Reg api[] = {
 		{"decode", guarded<decode>}, {"encode", guarded<encode>}, {"visit_dump", guarded<visit_dump>},
 		{"mame_titles", guarded<mame_titles>}, {"zip", guarded<zip>}, {"crc32", checksum},
-		{"read", guarded<read_file>},
+		{"read", guarded<read_file>}, {"publish", guarded<publish_file>},
 		{"write", guarded<write_file>}, {"get", guarded<get_url>}, {"join_url", guarded<join_url>},
 		{"spawn", guarded<spawn>}, {"poll", guarded<poll>}, {"capture", guarded<capture>}, {"env", guarded<env>},
 		{"cancel_worker", guarded<cancel_worker>}, {"spawn_emulator", guarded<spawn_emulator>},

@@ -658,6 +658,91 @@ local function zip(files)
 	return data .. directory .. "PK\5\6" .. string.pack("<I2I2I2I2I4I4I2", 0, 0, count, count, #directory, #data, 0)
 end
 
+test("All machines rebuilds the old Pouet index, keeps each target separate and resumes", function()
+	local home = paths.new(p.project, root .. "/all platforms")
+	local filename = "pouetdatadump-prods-20261230.json"
+	local dump = home.cache .. filename
+	local prods, expected = {}, {}
+	local function add(key, id, category, ext, votes)
+		prods[#prods + 1] = {id = id, name = "Title " .. id, voteup = votes or 10,
+			platforms = {{name = category}}, releaseDate = "1995-08-03",
+			download = "https://example.invalid/" .. id .. "." .. ext}
+		if key then expected[key] = tostring(id) end
+	end
+	add("apple_2", 1, "Apple II", "woz")
+	add("atari_800_xl", 2, "Atari XL/XE", "xex")
+	add("atari_vcs_2600", 3, "Atari VCS", "a26")
+	add("commodore_64", 4, "Commodore 64", "d64")
+	add("commodore_amiga_cd32", 75945, "Amiga OCS/ECS", "zip")
+	add("nec_pcfx", 92977, "Wild", "zip")
+	add("nintendo_nes", 5, "NES/Famicom", "nes")
+	add("snk_neo_geo_mvs", 59253, "Wild", "zip")
+	add("sega_dreamcast", 6, "Dreamcast", "cdi")
+	add("sega_master_system", 7, "SEGA Master System", "sms")
+	add("sharp_x68000", 94992, "Wild", "xdf")
+	add("sinclair_zx_spectrum_128k", 8, "ZX Spectrum", "tap")
+	add("nintendo_snes", 9, "SNES/Super Famicom", "sfc")
+	add("tandy_trs_80", 51828, "TRS-80/CoCo/Dragon", "cas")
+	add(nil, 10, "Wild", "zip", 100)
+	add(nil, 11, "TRS-80/CoCo/Dragon", "zip", 100)
+	add(nil, 12, "Commodore 64", "pdf", 100)
+	add(nil, 13, "Commodore 64", "prg", 5)
+	native.write(dump, native.encode({prods = prods}))
+	native.write(home.dump, native.encode({filename = filename}))
+	native.write(dump .. ".index.json", native.encode({version = 2,
+		amstrad_cpc = {}, amiga = {}, mame = {}, sega_megadrive = {}}))
+	local calls, state = 0
+	local opts = {resume = true, keys = {"all", "both", "apple_2"}, ranking = "thumbs", limit = 1,
+		progress = function(s) state = s end,
+		get = function(url, staging, disc)
+			calls = calls + 1
+			if url:match("%.zip$") then
+				local bytes = zip({["media.iso"] = "mock disc"})
+				if disc then
+					native.write(staging, bytes)
+					return bytes:sub(1, 32), "application/zip", "", url, true
+				end
+				return bytes, "application/zip", "", url
+			end
+			return "test", "application/octet-stream", "", url
+		end}
+	local data = pouet.update(home, opts)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 0 and state.failed == 0)
+	local list = catalog.machines()
+	local counts = catalog.load(home, list, data)
+	for i, machine in ipairs(list) do
+		local key = machine.folder
+		assert(key == pouet.all[i] and pouet.labels[key] and media.platforms[key])
+		if machine.launcher then
+			assert(counts[key] == 0)
+		else
+			local entry = machine.entries[1]
+			assert(counts[key] == 1 and entry.id == expected[key] and not entry.launchable, key)
+			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == entry.download.url:match("[^/]+$"))
+		end
+	end
+	assert(not pcall(pouet.update, home, {keys = {"unknown"}}))
+	pouet.update(home, opts)
+	assert(calls == 14 and state.cached == 14)
+	opts.keys, opts.ranking = {"nec_pcfx"}, "party"
+	assert(#pouet.update(home, opts).platforms.nec_pcfx == 1 and state.total == 0)
+end)
+
+test("A broken staged ZIP cannot replace a saved download", function()
+	local folder, url = root .. "/staged archive", "https://example.invalid/disc.zip"
+	local target = folder .. "/disc.zip"
+	local archive = zip({["media.iso"] = "mock disc"})
+	native.write(target, archive)
+	local function get(_, staging, disc)
+		assert(disc)
+		native.write(staging, "PK truncated")
+		return "PK truncated", "application/zip", "", url, true
+	end
+	local file, reason = download.fetch(url, folder, "1.bin", get, true, true)
+	assert(not file and reason:find("invalid zip response"))
+	assert(native.read(target) == archive and not hg.IsFile(folder .. "/.download.part"))
+end)
+
 test("Mega Drive ranks Pouet downloads, skips invalid archives and launches hardware ROMs", function()
 	local key = "sega_megadrive"
 	local home = paths.new(p.project, root .. "/Mega Drive library")
@@ -826,7 +911,30 @@ test("Pouet settings preserve other INI options and handle keyboard input", func
 	press(hg.K_Return)
 	assert(m.message:find("Offline") and not m.worker)
 	press(hg.K_Down)
+	press(hg.K_Right)
+	assert(m.config.platform == "all" and m:rows()[4][1] == "Productions per platform")
+	assert(m:platform_hint():find("18 machines"))
+	m:save()
+	assert(settings.load(home).pouet.platform == "all")
+	for _, machine in ipairs(machines) do
+		press(hg.K_Right)
+		assert(m.config.platform == machine.folder and m:rows()[2][2])
+		if not machine.launcher then assert(m:platform_hint():find("browse only")) end
+		m:save()
+		assert(settings.load(home).pouet.platform == machine.folder)
+	end
+	press(hg.K_Right)
+	assert(m.config.platform == "both")
 	press(hg.K_Left)
+	assert(m.config.platform == machines[#machines].folder)
+	local function select_target(key)
+		for i = 1, #machines + 2 do
+			if m.config.platform == key then return end
+			press(hg.K_Right)
+		end
+		error("missing target " .. key)
+	end
+	select_target("mame")
 	assert(m.config.platform == "mame")
 	assert(m:rows()[3][2] == "Cruisin 5" and m:rows()[4][2] == "MAME 0.277+")
 	press(hg.K_Down)
@@ -835,11 +943,11 @@ test("Pouet settings preserve other INI options and handle keyboard input", func
 	assert(m.row == 2 and m.config.limit == 49 and m.config.ranking == "thumbs")
 	m:save()
 	assert(settings.load(home).pouet.platform == "mame")
-	press(hg.K_Left)
+	select_target("sega_megadrive")
 	assert(m.config.platform == "sega_megadrive" and m:rows()[2][2] == "Sega Mega Drive")
 	m:save()
 	assert(settings.load(home).pouet.platform == "sega_megadrive")
-	press(hg.K_Left)
+	select_target("amiga")
 	press(hg.K_Down)
 	press(hg.K_Right)
 	press(hg.K_Down)

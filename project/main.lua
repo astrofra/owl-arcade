@@ -27,12 +27,7 @@ local function arguments()
 			options.resume = true
 		elseif flag == "--progress" then
 			options.progress = function(state)
-				-- The reader may briefly hold the file open on Windows.
-				local bytes = native.encode(state)
-				if not pcall(native.write, p.progress, bytes) then
-					hg.Sleep(hg.time_from_ms(10))
-					native.write(p.progress, bytes)
-				end
+				native.write(p.progress, native.encode(state))
 			end
 		elseif flag == "--metadata-only" then
 			options.metadata = true

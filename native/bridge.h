@@ -31,4 +31,5 @@ int close_process(lua_State *);
 int get_url(lua_State *);
 int join_url(lua_State *);
 int write_file(lua_State *);
+int publish_file(lua_State *);
 int env(lua_State *);

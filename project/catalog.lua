@@ -11,7 +11,7 @@ local M = {}
 local cabinet_spot = hg.Vec3(0.39, 0, -0.34)
 
 function M.machines()
-	return {
+	local machines = {
 		{
 			name = "Amstrad CPC 464", scene = "amstrad_cpc_464", folder = "amstrad_cpc", launcher = true,
 			width_mm = 580, mesh_mm = 735.8, scale = 0.788258,
@@ -109,6 +109,11 @@ function M.machines()
 			x = -0.007, z = 0.200
 		}
 	}
+	for _, machine in ipairs(machines) do
+		-- Preserve existing library paths. New platforms use their scene ID.
+		machine.folder = machine.folder or machine.scene
+	end
+	return machines
 end
 
 function M.preflight(p, machines)

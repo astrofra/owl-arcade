@@ -23,7 +23,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Sega Mega Drive | `sega_megadrive\` BIN, GEN, MD, SMD, ROM or [archives](#blastem) | `blastem\blastem.exe` included. No extra firmware required. |
 | Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
-Apple II and TRS-80 folders are indexed for browsing. The other models are display-only.
+All 18 machines list local files and Pouët downloads. The four launchers above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
 
 Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
 
@@ -121,10 +121,10 @@ The build compiles the module and assets, runs offline tests and renders the mus
 
 ## Pouët cache
 
-Press **F10** from the carousel. Use Up and Down to select a row, Left and Right to adjust it and Enter to confirm. Hold Left or Right to change the count faster.
+Press **F10** from the carousel. Use Up and Down to select a row, Left and Right to adjust it and Enter to confirm. Hold Left or Right to scroll through platforms or change the count faster.
 
 1. **Update Pouët dump** checks the [official feed](https://data.pouet.net/) and indexes the latest productions locally.
-2. Select Amstrad CPC, Amiga OCS/ECS, CPC + Amiga, **Sega Mega Drive** or **Arcade (MAME)**. Choose 1 to 999 productions per platform (default 50). Arcade uses a fixed selection and preserves the other platforms' settings.
+2. Select a single machine, **CPC + Amiga** (default) or **All machines**. The limit applies separately to each machine (1–999, default 50). Arcade always uses its fixed selection.
 3. **Most thumbs up** sorts by positive votes, then Pouët rank. **Party top 4** keeps the best recorded place from 1 to 4, then breaks ties by positive votes and Pouët rank.
 4. **Download / resume** uses the local index or fetches one if missing. The carousel pauses during the batch. Escape cancels the current job. Press Escape or F10 again to return.
 
@@ -134,10 +134,11 @@ Startup uses local files only. The menu saves `platform`, `ranking` and `limit` 
 
 The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Mega Drive skips archives without a usable cartridge and continues down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
 
-The CLI also supports the original Pouët rank order by default.
+The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to combine [targets](documentation/pouet.md). Rebuild the native module with `0-build_native.bat` when updating a development checkout.
 
 ```bat
 3-fetch_pouet.bat --dump-only
+3-fetch_pouet.bat --resume --ranking thumbs --platform all --limit 10
 3-fetch_pouet.bat --resume --ranking party --platform amiga --platform amstrad_cpc --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_megadrive --limit 50
@@ -149,7 +150,7 @@ The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads
 
 ### BlastEm
 
-Select **F10 → Platform → Sega Mega Drive → Download / resume** to import Pouët's `SEGA Genesis/Mega Drive` entries. You can also drop cartridges or archives into `roms\sega_megadrive\`. ZIP extraction is built in. Other archives (7z, TAR.GZ, TGZ and RAR) depend on the formats supported by Windows `tar.exe`. Rebuild the native module with `0-build_native.bat` when updating a development checkout.
+Select **F10 → Platform → Sega Mega Drive → Download / resume** to import Pouët's `SEGA Genesis/Mega Drive` entries. You can also drop cartridges or archives into `roms\sega_megadrive\`. ZIP extraction is built in. Other archives (7z, TAR.GZ, TGZ and RAR) depend on the formats supported by Windows `tar.exe`.
 
 The importer prefers hardware or BlastEm builds, then 50 Hz variants. It preserves the original download and decodes interleaved SMD cartridges into raw BIN files for BlastEm 1.0.0. Sega CD, 32X and split SMD images are unsupported.
 

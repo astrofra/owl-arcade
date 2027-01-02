@@ -7,9 +7,7 @@ local arcade = require("arcade")
 
 local Menu = {}
 Menu.__index = Menu
-local platforms = {"both", "amstrad_cpc", "amiga", "sega_megadrive", "mame"}
-local targets = {mame = "Arcade (MAME)", both = "CPC + Amiga", amstrad_cpc = "Amstrad CPC",
-	amiga = "Amiga OCS/ECS", sega_megadrive = "Sega Mega Drive"}
+local platforms = {"both", "all", table.unpack(pouet.all)}
 
 function Menu.new(p, offline)
 	local self = setmetatable({p = p, offline = offline, row = 1, elapsed = 0, held = 0,
@@ -25,13 +23,25 @@ function Menu:refresh()
 	self.date = y and (y .. "-" .. m .. "-" .. d) or "No local dump"
 end
 
+function Menu:platform_hint()
+	local key = self.config.platform
+	if key == "mame" then return "Place arkanoid.zip or cruisin5.zip in roms/mame." end
+	if key == "all" then
+		return ("Up to %d productions on each of %d machines."):format(self.config.limit, #pouet.all)
+	end
+	if key == "both" then return "Update the CPC and Amiga OCS/ECS libraries together." end
+	if not pouet.launchers[key] then return "Download and browse only. No emulator configured." end
+	return "Download and prepare compatible media for the emulator."
+end
+
 function Menu:rows()
 	local cfg = self.config
+	local batch = cfg.platform == "both" or cfg.platform == "all"
 	local rows = {
 		{"Update Pouët dump", self.date},
-		{"Platform", targets[cfg.platform]},
+		{"Platform", pouet.labels[cfg.platform]},
 		{"Ranking", cfg.ranking == "party" and "Party top 4" or "Most thumbs up"},
-		{cfg.platform == "both" and "Productions per platform" or "Productions", tostring(cfg.limit)},
+		{batch and "Productions per platform" or "Productions", tostring(cfg.limit)},
 		{"Download / resume", "Enter"}
 	}
 	if cfg.platform == "mame" then
@@ -127,13 +137,15 @@ function Menu:poll(dt)
 		self.message = "Cancelled. Saved files kept."
 	elseif code ~= 0 then
 		self.message = "Update failed. See last-error.log"
-	elseif state.notice then
+	elseif state.notice and self.config.platform == "mame" then
 		self.message = state.notice
 	elseif state.total == 0 then
-		self.message = "No matching production. Update the Pouët dump."
+		self.message = self.config.ranking == "party" and "No top 4 results. Try Most thumbs up."
+			or "No matching production. Update the Pouët dump."
 	elseif state.done then
 		self.message = ("%d / %d saved   ·   %d ready   ·   %d unavailable"):format(
 			state.done, state.total, state.ready, state.failed)
+		if state.notice then self.message = self.message .. "   ·   Check MAME ROMs" end
 	else
 		self.message = "Database up to date"
 		self.row = 2
@@ -170,11 +182,11 @@ function Menu:update(keyboard, dt)
 	elseif keyboard:Pressed(hg.K_Left) or keyboard:Pressed(hg.K_Right) then
 		self:change(step)
 		self.held, self.repeat_in = 0, 0.32
-	elseif self.row == 4 and self.repeat_in then
+	elseif (self.row == 2 or self.row == 4) and self.repeat_in then
 		self.held, self.repeat_in = self.held + dt, self.repeat_in - dt
 		if self.repeat_in <= 0 then
-			self:change(step * (self.held > 1.5 and 10 or 1))
-			self.repeat_in = 0.07
+			self:change(step * (self.row == 4 and self.held > 1.5 and 10 or 1))
+			self.repeat_in = self.row == 2 and 0.16 or 0.07
 		end
 	end
 	if keyboard:Pressed(hg.K_Return) or keyboard:Pressed(hg.K_Enter) then
