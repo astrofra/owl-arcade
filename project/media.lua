@@ -5,6 +5,7 @@ local sega = require("sega")
 local cartridge = require("cartridge")
 local apple2 = require("apple2")
 local dreamcast = require("dreamcast")
+local pcfx = require("pcfx")
 local M = {}
 M.no_emulator = "Downloaded. No emulator configured."
 
@@ -47,7 +48,12 @@ end
 
 -- Only list or count an import once it has usable media for the emulator.
 function M.requires_media(key)
-	return key == "apple_2" or key == "sega_dreamcast" or M.platforms[key].cartridge ~= nil
+	return key == "apple_2" or key == "sega_dreamcast" or key == "nec_pcfx" or M.platforms[key].cartridge ~= nil
+end
+
+function M.prepared(key, entry)
+	if key == "nec_pcfx" then return entry.launch and entry.launch.media ~= nil end
+	return entry.launchable
 end
 
 -- Pouët supplies ISO dates, MAME may supply incomplete years like "198?".
@@ -82,6 +88,8 @@ function M.prepare(key, archive, destination, id)
 		return apple2.prepare(archive, destination)
 	elseif key == "sega_dreamcast" then
 		return dreamcast.prepare(archive, destination, id)
+	elseif key == "nec_pcfx" then
+		return pcfx.prepare(archive, destination)
 	elseif M.platforms[key].cartridge then
 		return cartridge.prepare(M.platforms[key].cartridge, archive, destination)
 	end

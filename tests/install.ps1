@@ -34,11 +34,12 @@ $tasks = if ($AppleWin) { '/TASKS="applewin"' } else { '/TASKS=""' }
 $extra = ''
 if ($ImportFirmware) {
     $src = "$work\Mock emulators"
-    foreach ($folder in 'caprice\rom','winuae\roms') {
+    foreach ($folder in 'caprice\rom','winuae\roms','mednafen\firmware') {
         New-Item -ItemType Directory -Force "$src\$folder" | Out-Null
     }
     Set-Content -LiteralPath "$src\caprice\rom\cpc6128.rom" -Value 'fixture'
     Set-Content -LiteralPath "$src\winuae\roms\firmware.file" -Value 'fixture'
+    Set-Content -LiteralPath "$src\mednafen\firmware\pcfx.rom" -Value 'fixture'
     $extra = "/FIRMWAREDIR=""$src"""
 }
 Invoke-TestProcess $setup $root "$flags $tasks /NOICONS /DIR=""$app"" /LOG=""$work\install.log"" $extra"
@@ -50,6 +51,11 @@ try {
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
         'data\apple2.lua','bin\emulators\applewin\install.ps1','bin\emulators\applewin\release.ini',
         'data\dreamcast.lua','data\archive_reader.lua','bin\emulators\flycast\flycast.exe',
+        'data\pcfx.lua','bin\emulators\mednafen\mednafen.exe','bin\emulators\mednafen\SDL2.dll',
+        'bin\emulators\mednafen\libcharset-1.dll','bin\emulators\mednafen\libgcc_s_seh-1.dll',
+        'bin\emulators\mednafen\libiconv-2.dll','bin\emulators\mednafen\COPYING',
+        'bin\emulators\mednafen\Documentation\mednafen.html','bin\emulators\mednafen\Documentation\pcfx.html',
+        'bin\emulators\mednafen\mednafen-1.32.1.tar.xz','bin\emulators\mednafen\THIRD_PARTY.md',
         'bin\emulators\flycast\LICENSE','bin\emulators\flycast\THIRD_PARTY.md','bin\emulators\flycast\flycast-src-v2.7.tar.gz',
         'licenses\demo-shadow-2026.txt','data\assets_compiled\machines\arcade.scn',
         'data\assets_compiled\props\arcade\arcade_42.geo','data\assets_compiled\props\arcade\arcade_orm.png',
@@ -113,7 +119,7 @@ try {
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
         Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|nes|fds|cpr|cdi|gdi|chd|elf)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {
-        if ($unwanted.Count -ne 2) { throw "Unexpected imported files. $unwanted" }
+        if ($unwanted.Count -ne 3) { throw "Unexpected imported files. $unwanted" }
         foreach ($file in $unwanted) {
             if ((Get-Content -LiteralPath $file.FullName) -ne 'fixture') { throw "Unexpected file. $file" }
         }
@@ -126,6 +132,7 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_nes")) { throw 'NES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\apple_2")) { throw 'Apple II library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_dreamcast")) { throw 'Dreamcast library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nec_pcfx")) { throw 'PC-FX library was not initialized.' }
     @'
 package.path = "data/?.lua;" .. package.path
 local p = require("paths").new("data")
@@ -138,6 +145,14 @@ assert(args[2] == "--portable" and args[3] == "--fullscreen")
 assert(#require("owl_native").read(args[4]) == 32768)
 local native = require("owl_native")
 assert(type(native.lha) == "function")
+local pcfx = p.roms .. "nec_pcfx/"
+native.write(pcfx .. "disc.cue", 'FILE "track.bin" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n')
+native.write(pcfx .. "track.bin", "PC-FX:Hu_CD-ROM" .. string.rep("\0", 2033))
+assert(not require("pcfx").bios(p))
+native.write(pcfx .. "pcfx.rom", string.rep("\0", 1048576))
+args = require("commands").build(p, "nec_pcfx", {"disc.cue"})
+assert(args[1] == p.root .. "/bin/emulators/mednafen/mednafen.exe" and args[3] == "pcfx")
+assert(args[5] == pcfx .. "pcfx.rom" and args[6] == "-video.fs" and args[7] == "1" and args[#args] == pcfx .. "disc.cue")
 file = p.roms .. "sega_dreamcast/Probe.cdi"
 native.write(file, string.rep("\0", 2352) .. string.pack("<I4I4I4", 2, 0x80000006, 12))
 args = require("commands").build(p, "sega_dreamcast", {"Probe.cdi"})
@@ -190,5 +205,11 @@ if ((Get-Content -LiteralPath $ini -Raw) -ne $windowed) { throw 'User display se
 if (Test-Path -LiteralPath $appleExe) { throw 'Uninstall left the downloaded AppleWin executable.' }
 if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\winuae\roms\firmware.file")) {
     throw 'Uninstall removed imported firmware.'
+}
+if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\mednafen\firmware\pcfx.rom")) {
+    throw 'Uninstall removed imported PC-FX firmware.'
+}
+if ((Get-Item -LiteralPath "$env:OWL_ARCADE_HOME\roms\nec_pcfx\pcfx.rom").Length -ne 1048576) {
+    throw 'Uninstall removed user PC-FX firmware.'
 }
 Write-Host 'Install, launcher, standalone Lua, uninstall and user data checks passed.'

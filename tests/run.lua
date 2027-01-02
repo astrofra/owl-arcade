@@ -689,6 +689,10 @@ local function cdi_probe(version)
 	return string.rep("\0", 2352) .. string.pack("<I4I4I4", 2, 0x80000000 + version, offset)
 end
 
+local pcfx_cue = 'FILE "demo.bin" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n' ..
+	'  TRACK 02 AUDIO\n    INDEX 01 00:00:02\n'
+local pcfx_bin = "PC-FX:Hu_CD-ROM" .. string.rep("\0", 2 * 2048 - 15) .. string.rep("\1", 2352)
+
 test("All machines rebuilds the old Pouet index, keeps each target separate and resumes", function()
 	local home = paths.new(p.project, root .. "/all platforms")
 	local filename = "pouetdatadump-prods-20261230.json"
@@ -736,6 +740,9 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			if url:match("%.cdi$") then return cdi_probe(5), "application/octet-stream", "", url end
 			if url:match("%.zip$") then
 				local bytes = zip({["media.iso"] = "mock disc"})
+				if url:match("/92977%.zip$") then
+					bytes = zip({["fx/demo.cue"] = pcfx_cue, ["fx/demo.bin"] = pcfx_bin})
+				end
 				if disc then
 					native.write(staging, bytes)
 					return bytes:sub(1, 32), "application/zip", "", url, true
@@ -759,7 +766,8 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			local ready = key == "sega_master_system" or key == "nintendo_snes" or key == "nintendo_nes" or key == "apple_2"
 				or key == "sega_dreamcast"
 			assert(entry.launchable == ready, key)
-			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == entry.download.url:match("[^/]+$"))
+			local filename = key == "nec_pcfx" and "demo.cue" or entry.download.url:match("[^/]+$")
+			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == filename)
 		end
 	end
 	assert(not pcall(pouet.update, home, {keys = {"unknown"}}))
@@ -844,6 +852,88 @@ test("Apple II upgrades both disks offline, starts with drive 1 and resumes F10"
 	pouet.update(home, {dump = dump, keys = {key}, limit = 1, progress = function(s) state = s end,
 		get = function() error("Unexpected download") end})
 	assert(state.ready == 1 and state.cached == 1 and state.failed == 0)
+end)
+
+test("PC-FX checks CUE tracks and resolves a user BIOS before the fade", function()
+	local home = paths.new(p.project, root .. "/PC-FX local")
+	local key, pcfx = "nec_pcfx", require("pcfx")
+	local dir, folder = home.emulators .. "mednafen", home.roms .. key .. "/"
+	local machine = by_scene.nec_pcfx
+	native.write(dir .. "/mednafen.exe", "")
+	native.write(folder .. "demo.cue", pcfx_cue)
+	assert(not pcfx.valid(folder .. "demo.cue"))
+	native.write(folder .. "demo.bin", pcfx_bin:sub(1, 4096))
+	assert(not pcfx.valid(folder .. "demo.cue"))
+	native.write(folder .. "demo.bin", pcfx_bin)
+	assert(pcfx.valid(folder .. "demo.cue"))
+	native.write(folder .. "pcfx.rom", "bad size")
+	catalog.load(home, {machine}, {platforms = {}})
+	assert(machine.launcher and #machine.entries == 1 and machine.entries[1].filename[1] == "demo.cue")
+	assert(commands.unavailable(home, machine, machine.entries[1]):find("1 MiB"))
+	assert(not pcall(commands.build, home, key, {"demo.cue"}))
+	local bios = dir .. "/firmware/pcfx.rom"
+	native.write(bios, string.rep("\0", 1048576))
+	assert(not commands.unavailable(home, machine, machine.entries[1]))
+	local args, cwd = commands.build(home, key, {"demo.cue"})
+	assert(cwd == dir and args[1] == dir .. "/mednafen.exe")
+	assert(args[2] == "-force_module" and args[3] == "pcfx" and args[4] == "-pcfx.bios" and args[5] == bios)
+	assert(args[6] == "-video.fs" and args[7] == "1" and args[#args] == folder .. "demo.cue")
+	native.write(folder .. "pcfx.rom", string.rep("\1", 1048576))
+	assert(pcfx.bios(home) == folder .. "pcfx.rom")
+	local split = 'FILE "data 01.bin" BINARY\n TRACK 01 MODE1/2352\n INDEX 01 00:00:00\n' ..
+		'FILE "music.raw" BINARY\n TRACK 02 AUDIO\n INDEX 01 00:00:00\n'
+	native.write(folder .. "set.zip", zip({["a/disc.cue"] = split, ["a/music.raw"] = string.rep("\0", 2352),
+		["a/DATA 01.BIN"] = string.rep("\0", 16) .. pcfx_bin:sub(1, 2336), ["a/run.bat"] = "unused"}))
+	args = commands.build(home, key, {"set.zip"})
+	assert(args[#args] == home.cache .. key .. "/disc.cue" and pcfx.valid(args[#args]))
+	assert(not hg.IsFile(home.cache .. key .. "/run.bat"))
+	for _, name in ipairs({"../test.bin", "D:/test.bin", "wrong.bin", "con.bin", "other.exe"}) do
+		local cue = pcfx_cue:gsub("demo.bin", name)
+		native.write(folder .. "bad.zip", zip({["disc.cue"] = cue, [name] = string.rep("\0", #pcfx_bin)}))
+		assert(not pcfx.prepare(folder .. "bad.zip", home.cache .. key))
+	end
+	assert(not hg.IsFile(home.cache .. "test.bin"))
+end)
+
+test("PC-FX prepares PCNICCC-FX offline, restores tracks and resumes without downloading the BIOS", function()
+	local home = paths.new(p.project, root .. "/PC-FX downloads")
+	local key, rel = "nec_pcfx", "_pouet/92977-pcniccc-fx/demo.zip"
+	local folder, machine = home.roms .. key .. "/", by_scene.nec_pcfx
+	local archive = zip({["dir/demo.bin"] = pcfx_bin, ["dir/demo.cue"] = pcfx_cue, ["demo.bin"] = "unrelated"})
+	native.write(folder .. rel, archive)
+	local entry = {id = "92977", title = "PCNICCC-FX", filename = {rel}, launchable = false,
+		download = {local_archive = rel}, launch = {status = media.no_emulator}}
+	native.write(home.manifest, native.encode({version = 2, platforms = {[key] = {entry}}}))
+	local data = pouet.load(home)
+	assert(catalog.load(home, {machine}, data)[key] == 1)
+	entry = machine.entries[1]
+	assert(not entry.launchable and commands.unavailable(home, machine, entry):find("roms/nec_pcfx"))
+	local image = folder .. entry.filename[1]:gsub("%.cue$", ".bin")
+	assert(native.read(image) == pcfx_bin and native.read(folder .. rel) == archive)
+	native.write(image, "interrupted")
+	local dump, state = home.cache .. "prods.json", nil
+	local prod = {id = 92977, name = "PCNICCC-FX", platforms = {{name = "Wild"}}, download = "https://example.invalid/demo.zip"}
+	native.write(dump, native.encode({prods = {prod}}))
+	local options = {dump = dump, keys = {key}, limit = 1, progress = function(s) state = s end,
+		get = function() error("Unexpected download") end}
+	pouet.update(home, options)
+	assert(state.ready == 0 and state.cached == 1 and state.done == 1 and state.pcfx_notice and state.failed == 0)
+	assert(native.read(image) == pcfx_bin)
+	native.write(folder .. "pcfx.rom", string.rep("\0", 1048576))
+	assert(not commands.unavailable(home, machine, entry) and entry.launchable)
+	assert(pouet.update(home, options).platforms[key][1].launchable)
+	assert(state.ready == 1 and state.cached == 1 and not state.pcfx_notice)
+	-- A CUE by itself cannot satisfy resume after both BIN and ZIP are lost.
+	assert(os.remove(folder .. rel) and os.remove(image))
+	assert(catalog.load(home, {machine}, pouet.load(home))[key] == 0)
+	local calls = 0
+	options.get = function(url, staging, disc)
+		assert(disc and url == prod.download)
+		calls = calls + 1
+		return archive, "application/zip", "", url
+	end
+	assert(pouet.update(home, options).platforms[key][1].launchable)
+	assert(calls == 1 and state.ready == 1 and state.cached == 0 and native.read(image) == pcfx_bin)
 end)
 
 test("Dreamcast validates disc headers, local tracks and SH-4 programs before starting Flycast", function()
@@ -1373,6 +1463,13 @@ test("Pouet settings preserve other INI options and handle keyboard input", func
 	assert(m.row == 2 and m.config.limit == 49 and m.config.ranking == "thumbs")
 	m:save()
 	assert(settings.load(home).pouet.platform == "mame")
+	select_target("nec_pcfx")
+	assert(m:rows()[3][2] == "PCNICCC-FX" and m:rows()[4][2]:find("Mednafen"))
+	assert(m:platform_hint():find("pcfx.rom", 1, true))
+	press(hg.K_Down)
+	assert(m.row == 5)
+	press(hg.K_Up)
+	assert(m.row == 2 and m.config.limit == 49)
 	select_target("sega_megadrive")
 	assert(m.config.platform == "sega_megadrive" and m:rows()[2][2] == "Sega Mega Drive")
 	m:save()

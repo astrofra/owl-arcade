@@ -8,6 +8,10 @@ local arcade = require("arcade")
 local Menu = {}
 Menu.__index = Menu
 local platforms = {"both", "all", table.unpack(pouet.all)}
+local singles = {
+	mame = {title = arcade.rules["94113"].title, emulator = "MAME 0.277+"},
+	nec_pcfx = {title = "PCNICCC-FX", emulator = "Mednafen 1.32.1"}
+}
 
 function Menu.new(p, offline)
 	local self = setmetatable({p = p, offline = offline, row = 1, elapsed = 0, held = 0,
@@ -26,6 +30,7 @@ end
 function Menu:platform_hint()
 	local key = self.config.platform
 	if key == "mame" then return "Place arkanoid.zip or cruisin5.zip in roms/mame." end
+	if key == "nec_pcfx" then return "Place pcfx.rom in roms/nec_pcfx. Enter maps to Run." end
 	if key == "all" then
 		return ("Up to %d productions on each of %d machines."):format(self.config.limit, #pouet.all)
 	end
@@ -44,9 +49,10 @@ function Menu:rows()
 		{batch and "Productions per platform" or "Productions", tostring(cfg.limit)},
 		{"Download / resume", "Enter"}
 	}
-	if cfg.platform == "mame" then
-		rows[3] = {"Production", arcade.rules["94113"].title}
-		rows[4] = {"Emulator", "MAME 0.277+"}
+	local single = singles[cfg.platform]
+	if single then
+		rows[3] = {"Production", single.title}
+		rows[4] = {"Emulator", single.emulator}
 	end
 	return rows
 end
@@ -60,7 +66,7 @@ function Menu:change(step)
 				break
 			end
 		end
-	elseif cfg.platform == "mame" then
+	elseif singles[cfg.platform] then
 		return
 	elseif self.row == 3 then
 		cfg.ranking = cfg.ranking == "party" and "thumbs" or "party"
@@ -96,7 +102,7 @@ function Menu:start()
 		args[#args + 1] = "--dump-only"
 	else
 		args[#args + 1] = "--resume"
-		if cfg.platform ~= "mame" then
+		if not singles[cfg.platform] then
 			args[#args + 1] = "--ranking"
 			args[#args + 1] = cfg.ranking
 			args[#args + 1] = "--limit"
@@ -139,13 +145,16 @@ function Menu:poll(dt)
 		self.message = "Update failed. See last-error.log"
 	elseif state.notice and self.config.platform == "mame" then
 		self.message = state.notice
+	elseif state.pcfx_notice and self.config.platform == "nec_pcfx" then
+		self.message = state.pcfx_notice
 	elseif state.total == 0 then
-		self.message = self.config.ranking == "party" and "No top 4 results. Try Most thumbs up."
+		self.message = not singles[self.config.platform] and self.config.ranking == "party" and "No top 4 results. Try Most thumbs up."
 			or "No matching production. Update the Pouët dump."
 	elseif state.done then
 		self.message = ("%d / %d saved   ·   %d ready   ·   %d unavailable"):format(
 			state.done, state.total, state.ready, state.failed)
 		if state.notice then self.message = self.message .. "   ·   Check MAME ROMs" end
+		if state.pcfx_notice then self.message = self.message .. "   ·   Check PC-FX BIOS" end
 	else
 		self.message = "Database up to date"
 		self.row = 2
@@ -171,7 +180,7 @@ function Menu:update(keyboard, dt)
 	local move = keyboard:Pressed(hg.K_Up) and -1 or keyboard:Pressed(hg.K_Down) and 1 or 0
 	if move ~= 0 then
 		self.row = (self.row - 1 + move) % 5 + 1
-		if self.config.platform == "mame" and (self.row == 3 or self.row == 4) then
+		if singles[self.config.platform] and (self.row == 3 or self.row == 4) then
 			self.row = move > 0 and 5 or 2
 		end
 		self.message = nil

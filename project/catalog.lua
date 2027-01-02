@@ -6,6 +6,7 @@ local commands = require("commands")
 local cartridge = require("cartridge")
 local apple2 = require("apple2")
 local dreamcast = require("dreamcast")
+local pcfx = require("pcfx")
 local M = {}
 
 -- Chassis measurements and projection method in documentation/lineup.md.
@@ -56,7 +57,7 @@ function M.machines()
 			x = -0.014, z = 0.154
 		},
 		{
-			name = "Nec PC/FX", scene = "nec_pcfx",
+			name = "NEC PC-FX", scene = "nec_pcfx", launcher = true,
 			width_mm = 132, mesh_mm = 142.8, scale = 0.924370,
 			x = 0.029, z = -0.038,
 			tv = {node = "tv_medium_size", scale = 0.46, console_x = -0.15}
@@ -150,6 +151,7 @@ function M.preflight(p, machines)
 	optional(p.xml)
 	optional(p.emulators .. "applewin/AppleWin-x64.exe")
 	optional(p.emulators .. "flycast/flycast.exe")
+	optional(p.emulators .. "mednafen/mednafen.exe")
 	optional(p.emulators .. "mame/mame.exe")
 	optional(p.emulators .. "punes/punes64.exe")
 	optional(p.emulators .. "punes/nes20db.xml")
@@ -232,8 +234,9 @@ local function local_entries(p, key)
 				elseif apple2.supports(file) then
 					table.insert(entries, {title = M.title(file), filename = {file}})
 				end
-			elseif key == "sega_dreamcast" then
-				if dreamcast.supports(file) then
+			elseif key == "sega_dreamcast" or key == "nec_pcfx" then
+				local disc = key == "nec_pcfx" and pcfx or dreamcast
+				if disc.supports(file) then
 					table.insert(entries, {title = M.title(file), filename = {file}})
 				end
 			elseif not mode or cartridge.supports(mode, file) then
@@ -254,7 +257,7 @@ function M.load(p, machines, manifest)
 			for _, entry in ipairs(manifest.platforms[key] or {}) do
 				local file = type(entry.filename) == "table" and entry.filename[1]
 				local path = paths.media_path(p.roms .. key, file)
-				local playable = not media.requires_media(key) or entry.launchable
+				local playable = not media.requires_media(key) or media.prepared(key, entry)
 				if playable and path and hg.IsFile(path) and type(entry.title) == "string" then
 					table.insert(entries, entry)
 					counts[key] = counts[key] + 1

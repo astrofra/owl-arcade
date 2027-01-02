@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Apple //e, Amiga, Sega Master System, Sega Mega Drive, Dreamcast, NES, Super Nintendo or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Apple //e, Amiga, NEC PC-FX, Sega Master System, Sega Mega Drive, Dreamcast, NES, Super Nintendo or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -8,7 +8,7 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eigh
 
 ## Install and run
 
-Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Gearsystem, BlastEm, Flycast, puNES and bsnes for the current user. The optional [AppleWin task](#apple-e) downloads the emulator from GitHub during setup. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Mednafen, Gearsystem, BlastEm, Flycast, puNES and bsnes for the current user. The optional [AppleWin task](#apple-e) downloads the emulator from GitHub during setup. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
@@ -21,6 +21,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |
 | Apple //e | `apple_2\` DSK, DO, PO, NIB, WOZ or ZIP | `applewin\AppleWin-x64.exe` via the optional download. |
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
+| NEC PC-FX | `nec_pcfx\` CUE with binary tracks, or ZIP | `mednafen\mednafen.exe` included. Supply [pcfx.rom](#nec-pc-fx). |
 | Sega Master System | `sega_master_system\` SMS, BIN, ROM or [archives](#sega-cartridges) | `gearsystem\Gearsystem.exe` included. No extra firmware required. |
 | Sega Mega Drive | `sega_megadrive\` BIN, GEN, MD, SMD, ROM or [archives](#sega-cartridges) | `blastem\blastem.exe` included. No extra firmware required. |
 | Sega Dreamcast | `sega_dreamcast\` CDI, CHD, GDI, CUE, SH-4 ELF or [archives](#sega-dreamcast) | `flycast\flycast.exe` included. Uses the built-in HLE BIOS. |
@@ -28,7 +29,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Super Nintendo | `nintendo_snes\` SFC, SMC, FIG, SWC, DEM, BIN, ROM or [archives](#super-nintendo) | `bsnes\bsnes.exe` included. |
 | Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
-All 18 machines list local files and Pouët downloads. The nine platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
+All 18 machines list local files and Pouët downloads. The ten platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
 
 Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
 
@@ -139,7 +140,7 @@ Press **F10** from the carousel. Use Up and Down to select a row, Left and Right
 
 Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
 
-The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Apple //e, Dreamcast and the cartridge platforms skip archives without usable media and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
+The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Apple //e, PC-FX, Dreamcast and the cartridge platforms skip archives without usable media and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
 
 The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to combine [targets](documentation/pouet.md). Rebuild the native module with `0-build_native.bat` when updating a development checkout.
 
@@ -148,6 +149,7 @@ The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to co
 3-fetch_pouet.bat --resume --ranking thumbs --platform all --limit 10
 3-fetch_pouet.bat --resume --ranking party --platform amiga --platform amstrad_cpc --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
+3-fetch_pouet.bat --resume --platform nec_pcfx
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_master_system --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_megadrive --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_dreamcast --limit 50
@@ -173,6 +175,20 @@ pwsh -NoProfile -File .\bin\emulators\applewin\install.ps1
 ```
 
 Select **F10 → Platform → Apple //e → Download / resume** or drop 5.25-inch images into `roms/apple_2/`. Owl Arcade boots an enhanced //e with an extended 80-column card and composite video. PAL or 50Hz filenames select 50 Hz. The default is 60 Hz. Matching `_d1` and `_d2` images mount together. Writes stay in `_temp/apple_2/drives/`. Clearing this folder resets the working disks.
+
+### NEC PC-FX
+
+Select **F10 → Platform → NEC PC-FX → Download / resume** for [PCNICCC-FX by Optimus](https://www.pouet.net/prod.php?which=92977). Owl Arcade prepares cached ZIPs offline. For local discs, place the CUE and its binary tracks together in `roms/nec_pcfx/`.
+
+Supply a 1 MiB [PC-FX BIOS](https://mednafen.github.io/documentation/pcfx.html#Section_firmware_bios) named `pcfx.rom`. The library copy takes priority. Setup can import the second location from an existing `bin\emulators` folder.
+
+| Location | Path |
+| --- | --- |
+| Installed library | `%LOCALAPPDATA%\Owl Arcade\roms\nec_pcfx\pcfx.rom` |
+| Checkout or custom library | `<library>\roms\nec_pcfx\pcfx.rom` |
+| Mednafen fallback | `bin\emulators\mednafen\firmware\pcfx.rom` |
+
+Owl Arcade checks the BIOS size before fading out. A missing BIOS leaves the disc visible. Add the file and press **Space** again. [Mednafen 1.32.1](bin/emulators/mednafen/THIRD_PARTY.md) runs in full screen with aspect correction. **Enter** maps to Run and **Escape** returns to the carousel.
 
 ### Sega Dreamcast
 

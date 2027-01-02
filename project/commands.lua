@@ -8,6 +8,7 @@ local snes = require("snes")
 local nes = require("nes")
 local apple2 = require("apple2")
 local dreamcast = require("dreamcast")
+local pcfx = require("pcfx")
 local cpc = require("cpc")
 local M = {}
 
@@ -67,6 +68,15 @@ function M.build(p, key, files, prod_id)
 		local exe = required(dir .. "/AppleWin-x64.exe")
 		local second = files[2] and required(paths.media_path(roms, files[2]))
 		return apple2.arguments(p, exe, disk, second, prod_id), dir
+	elseif key == "nec_pcfx" then
+		local dir = p.emulators .. "mednafen"
+		local exe = required(dir .. "/mednafen.exe")
+		local bios, reason = pcfx.bios(p)
+		if not bios then error(reason, 0) end
+		local cue, message = pcfx.prepare(disk, p.cache .. key)
+		if not cue then error(message, 0) end
+		return {exe, "-force_module", "pcfx", "-pcfx.bios", bios, "-video.fs", "1",
+			"-pcfx.stretch", "aspect", cue}, dir
 	elseif key == "sega_dreamcast" then
 		local dir = p.emulators .. "flycast"
 		local exe = required(dir .. "/flycast.exe")
@@ -144,6 +154,8 @@ function M.unavailable(p, machine, entry)
 		return "No media selected"
 	elseif machine.folder == "mame" and entry.source == "pouet" then
 		return arcade.refresh(p, entry)
+	elseif machine.folder == "nec_pcfx" then
+		return pcfx.refresh(p, entry)
 	elseif entry.launchable == false then
 		return entry.launch and entry.launch.status or "Media not prepared"
 	end

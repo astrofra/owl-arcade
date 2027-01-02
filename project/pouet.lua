@@ -3,6 +3,7 @@ local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
 local arcade = require("arcade")
+local pcfx = require("pcfx")
 local download = require("download")
 local catalog = require("catalog")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
@@ -283,7 +284,8 @@ end
 local function upgrade_media(p, manifest)
 	local changed = false
 	for key in pairs(media.platforms) do
-		if media.requires_media(key) and (key ~= "sega_dreamcast" or native.slice) then
+		local needs_slice = key == "sega_dreamcast" or key == "nec_pcfx"
+		if media.requires_media(key) and (not needs_slice or native.slice) then
 			local root = p.roms .. key .. "/"
 			for _, entry in ipairs(manifest.platforms[key] or {}) do
 				local archive = entry.download and entry.download.local_archive
@@ -291,10 +293,25 @@ local function upgrade_media(p, manifest)
 				-- Keep the upgrade pending if a checkout still has the old native module.
 				local ext = file and media.ext(file)
 				local needs_lhasa = (ext == "lha" or ext == "lzh") and not native.lha
-				if file and entry.launch and entry.launch.status == media.no_emulator
+				local repair = false
+				if key == "nec_pcfx" and media.prepared(key, entry) then
+					local cue = paths.media_path(p.roms .. key, entry.launch.media)
+					local ok, valid = pcall(pcfx.valid, cue)
+					repair = not ok or not valid
+				end
+				if file and entry.launch and (entry.launch.status == media.no_emulator or repair)
 					and not needs_lhasa and archive:match("^_pouet/%d+%-[%w%-]+/[^/]+$") and hg.IsFile(file) then
 					prepare_launch(root, key, file, entry)
 					changed = true
+				elseif repair then
+					entry.launchable = false
+					entry.launch = {status = "Missing PC-FX tracks. Resume the download."}
+					changed = true
+				end
+				if key == "nec_pcfx" and media.prepared(key, entry) then
+					local prior = entry.launch.status
+					pcfx.refresh(p, entry)
+					if prior ~= entry.launch.status then changed = true end
 				end
 			end
 		end
@@ -366,6 +383,7 @@ end
 
 local function stored(p, key, entry)
 	if key == "mame" then return arcade.stored(p.roms .. key, entry) end
+	if key == "nec_pcfx" and not media.prepared(key, entry) then return false end
 	local file = type(entry.filename) == "table" and entry.filename[1]
 	local path = paths.media_path(p.roms .. key, file)
 	return path and hg.IsFile(path)
@@ -425,7 +443,7 @@ function M.update(p, options)
 			state.title = prod.name or ("Pouet #" .. prod.id)
 			local available = true
 			if entry then
-				if media.requires_media(key) then available = entry.launchable end
+				if media.requires_media(key) then available = media.prepared(key, entry) end
 				if available then state.cached = state.cached + 1 end
 				entry.voteup, entry.party_place, entry.rank = prod.voteup, prod.party_place, prod.rank
 				if entry.download then entry.download.status = "cached" end
@@ -435,6 +453,7 @@ function M.update(p, options)
 				if entry.download.status == "cached" then state.cached = state.cached + 1 end
 			end
 			if available and key == "mame" and not options.metadata then state.notice = arcade.refresh(p, entry) end
+			if available and key == "nec_pcfx" and not options.metadata then state.pcfx_notice = pcfx.refresh(p, entry) end
 			if not by_id[prod.id] or key == "mame" then
 				print(key, prod.id, entry.title, entry.download and entry.download.status, entry.launch.status)
 			end

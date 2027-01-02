@@ -12,7 +12,7 @@ F10 follows the carousel order. The CLI and `[pouet] platform` use the folder ke
 | Commodore 64 | `commodore_64` | Commodore 64 |
 | Amiga OCS/ECS | `amiga` | Amiga OCS/ECS |
 | Commodore Amiga CD32 | `commodore_amiga_cd32` | 58436, 68766, [75945](https://www.pouet.net/prod.php?which=75945), 88948 |
-| Nec PC/FX | `nec_pcfx` | [92977](https://www.pouet.net/prod.php?which=92977) |
+| NEC PC-FX | `nec_pcfx` | [PCNICCC-FX, 92977](https://www.pouet.net/prod.php?which=92977) |
 | Nintendo NES | `nintendo_nes` | NES/Famicom |
 | SNK Neo Geo MVS | `snk_neo_geo_mvs` | [59253](https://www.pouet.net/prod.php?which=59253), 66697, [93289](https://www.pouet.net/prod.php?which=93289) |
 | Sega Dreamcast | `sega_dreamcast` | Dreamcast |
@@ -25,7 +25,9 @@ F10 follows the carousel order. The CLI and `[pouet] platform` use the folder ke
 
 The importer reads the dump once. Exact category matches include future releases. Curated IDs take precedence over shared tags, so a CD32 disc tagged OCS/ECS goes only to CD32. Extend the ID sets in [media.lua](../project/media.lua) or [arcade.lua](../project/arcade.lua) and bump `index_version` in [pouet.lua](../project/pouet.lua) to rebuild the local index on resume.
 
-CPC, Apple //e, Amiga OCS/ECS, MAME, Master System, Mega Drive, Dreamcast, NES and Super Nintendo prepare emulator media. Startup checks existing Apple II, Dreamcast and cartridge downloads offline. A file without usable media stays on disk and does not count towards the target. NES imports skip direct FDS, NSF and NSFE links. SNES imports skip direct Game Boy links. Other platforms keep the original download under `_pouet/<id>-<slug>/` and show it in the carousel. Multi-platform releases use the primary download URL from the dump.
+CPC, Apple //e, Amiga OCS/ECS, MAME, PC-FX, Master System, Mega Drive, Dreamcast, NES and Super Nintendo prepare emulator media. Startup checks existing Apple II, PC-FX, Dreamcast and cartridge downloads offline. A file without usable media stays on disk and does not count towards the target. NES imports skip direct FDS, NSF and NSFE links. SNES imports skip direct Game Boy links. Other platforms keep the original download under `_pouet/<id>-<slug>/` and show it in the carousel. Multi-platform releases use the primary download URL from the dump.
+
+[PC-FX](../project/pcfx.lua) targets PCNICCC-FX in the Wild category. F10 skips ranking and count for this single production. The importer validates the PC-FX boot signature in Mode 1 data tracks, preserves the CD audio track and extracts only files referenced by the CUE. Startup repairs missing tracks from the original ZIP. The saved disc counts as ready once a [user BIOS](../README.md#nec-pc-fx) of the expected size is present.
 
 [Dreamcast](../project/dreamcast.lua) checks DiscJuggler session offsets, CHD headers and little-endian SH-4 ELF segments. A ZIP can contain one nested Dreamcast ZIP. Large discs stream to a temporary file with a 1.5 GiB limit and CRC verification before publication. TAR.GZ, TGZ and TAR.BZ2 use Windows `tar.exe` for individual members up to 32 MiB.
 
