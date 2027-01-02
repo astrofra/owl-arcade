@@ -10,6 +10,12 @@ __pycache__/
 /roms/sega_master_system/
 /roms/nintendo_snes/
 /roms/nintendo_nes/
+/roms/sega_dreamcast/
+/bin/emulators/flycast/*
+!/bin/emulators/flycast/flycast.exe
+!/bin/emulators/flycast/LICENSE
+!/bin/emulators/flycast/THIRD_PARTY.md
+!/bin/emulators/flycast/flycast-src-*.tar.gz
 /roms/apple_2/*
 !/roms/apple_2/.gitkeep
 /applewin.ini

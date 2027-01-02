@@ -78,6 +78,10 @@ Source: "bin\emulators\applewin\install.ps1"; DestDir: "{app}\bin\emulators\appl
 #if Ver >= EncodeVer(6,7,2)
 Source: "{#ReadIni(AppleWinRelease, "AppleWin", "Url")}"; DestName: "AppleWin.zip"; DestDir: "{app}\bin\emulators\applewin"; ExternalSize: 3106223; Hash: "{#ReadIni(AppleWinRelease, "AppleWin", "SHA256")}"; Excludes: "*.dsk,*.po,*.sym,*.chm,*.inf,AppleWin.exe,Debugger*.txt,History.txt"; Flags: external download extractarchive ignoreversion; Tasks: applewin
 #endif
+Source: "bin\emulators\flycast\flycast.exe"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
+Source: "bin\emulators\flycast\LICENSE"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
+Source: "bin\emulators\flycast\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
+Source: "bin\emulators\flycast\flycast-src-v2.7.tar.gz"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
 Source: "bin\emulators\punes\punes64.exe"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
 Source: "bin\emulators\punes\nes20db.xml"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
 Source: "bin\emulators\punes\dip.cfg"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
