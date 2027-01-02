@@ -2,6 +2,7 @@ local hg = require("harfang")
 local catalog = require("catalog")
 local native = require("owl_native")
 local settings = require("settings")
+local screenshots = require("screenshots")
 local Splash = require("splash")
 local View = {}
 View.__index = View
@@ -51,7 +52,7 @@ local function glyphs()
 	return table.concat(chars)
 end
 
-function View.open(p)
+function View.open(p, offline)
 	local version = native.read(p.root .. "/version.txt"):match("^%s*(%d+%.%d+%.%d+)%s*$")
 	if not version then
 		error("Expected MAJOR.MINOR.PATCH in version.txt")
@@ -113,6 +114,8 @@ function View.open(p)
 	self.pipeline = hg.CreateForwardPipeline(2048, false)
 	self.res = hg.PipelineResources()
 	self.displays = {}
+	self.preview = screenshots.new(p, offline)
+	self.textures, self.uploads = {}, {}
 	self.scene = hg.Scene()
 	if not hg.LoadSceneFromAssets("background.scn", self.scene, self.res, hg.GetForwardPipelineInfo()) then
 		error("Cannot load background.scn")
@@ -186,7 +189,7 @@ function View:attach_screen(node, name)
 		local texture = hg.LoadTextureFromAssets(image, hg.TF_UClamp | hg.TF_VClamp, self.res)
 		hg.SetMaterialTexture(mat, "uSelfMap", texture, 4)
 		hg.UpdateMaterialPipelineProgramVariant(mat, self.res)
-		display = {model = self.res:AddModel(geo, hg.LoadModelFromAssets(geo)), material = mat}
+		display = {model = self.res:AddModel(geo, hg.LoadModelFromAssets(geo)), material = mat, boot = texture}
 		self.displays[name] = display
 	end
 	-- Blender baked the monitor transform into the glass in machine-local coordinates.
@@ -194,10 +197,37 @@ function View:attach_screen(node, name)
 	return true
 end
 
-local function remove_machine(scene, node)
+function View:release_preview(node)
+	if self.textures[node] then
+		self.res:DestroyTexture(self.textures[node])
+		self.textures[node] = nil
+	end
+end
+
+function View:update_screen(machine, selection, seconds)
+	local node, display = self.current, self.displays[machine.scene]
+	if not node or not display then return end
+	local changed, pic = self.preview:update(machine.entries[selection], seconds, node)
+	if not changed then return end
+	-- Each visible assembly owns its texture until it leaves the carousel.
+	self:release_preview(node)
+	if pic then
+		local name = "preview/" .. machine.scene
+		local texture = hg.CreateTextureFromPicture(pic, name, hg.TF_UClamp | hg.TF_VClamp, hg.TF_RGBA8)
+		self.textures[node] = self.res:AddTexture(name, texture)
+		-- bgfx references the source pixels for at least two frame submissions.
+		table.insert(self.uploads, pic)
+		if #self.uploads > 3 then table.remove(self.uploads, 1) end
+	end
+	local material = node:GetObject():GetMaterial(0)
+	hg.SetMaterialTexture(material, "uSelfMap", self.textures[node] or display.boot, 4)
+end
+
+function View:remove_machine(node)
 	if node then
-		scene:DestroyNode(node)
-		scene:GarbageCollect()
+		self:release_preview(node)
+		self.scene:DestroyNode(node)
+		self.scene:GarbageCollect()
 	end
 end
 
@@ -238,7 +268,7 @@ function View:select(machine, direction)
 			self.previous, self.previous_scene = self.current, self.current_scene
 			self.previous_target = self.current_target
 		end
-		remove_machine(self.scene, discard)
+		self:remove_machine(discard)
 		self.current = nil
 	end
 	self.current_scene = machine.scene
@@ -466,7 +496,7 @@ function View:move_carousel(seconds)
 		self.current:GetTransform():SetPos(self.current_target + (self.current_start - self.current_target) * arriving)
 	end
 	if self.travel < travel_duration then return false end
-	remove_machine(self.scene, self.previous)
+	self:remove_machine(self.previous)
 	self.previous, self.previous_scene, self.travel = nil, nil, nil
 	return true
 end
@@ -475,6 +505,7 @@ function View:draw(machine, selection, message, seconds, blackout)
 	local reset
 	reset, self.x, self.y = hg.RenderResetToWindow(self.win, self.x, self.y, flags)
 	local ready = self:move_carousel(seconds)
+	self:update_screen(machine, selection, seconds)
 	self.scene:Update(hg.time_from_sec_f(seconds))
 
 	if self.x > 0 and self.y > 0 then
@@ -502,6 +533,9 @@ function View:draw(machine, selection, message, seconds, blackout)
 end
 
 function View:close()
+	self.preview:stop()
+	self:release_preview(self.previous)
+	self:release_preview(self.current)
 	self:skip_intro()
 	if self.audio then
 		hg.StopAllSources()

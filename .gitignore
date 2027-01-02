@@ -4,6 +4,7 @@ __pycache__/
 /_temp/
 /_tmp/
 /db/*.json
+/db/screenshots/
 /roms/*/_pouet/
 /roms/mame/*.zip
 /roms/sega_megadrive/

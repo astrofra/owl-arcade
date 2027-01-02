@@ -5,9 +5,10 @@ local media = require("media")
 local arcade = require("arcade")
 local pcfx = require("pcfx")
 local download = require("download")
+local screenshots = require("screenshots")
 local catalog = require("catalog")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
-local manifest_version, index_version = 2, 5
+local manifest_version, index_version = 3, 6
 
 -- Use the carousel order for both the keyboard selector and batch jobs.
 M.all, M.labels = {}, {both = "CPC + Amiga", all = "All machines"}
@@ -159,6 +160,7 @@ local function collect(file, keys, on_index)
 		if key == "nintendo_snes" and (ext == "gb" or ext == "gbc") then return end
 		table.insert(selected[key], {
 			id = tostring(prod.id), name = prod.name, year = release_year(prod), download = prod.download,
+			screenshot = screenshots.url(prod.id, prod.screenshot),
 			rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
 			popularity = tonumber(prod.popularity) or 0, party_place = place(prod),
 			platforms = names(prod.platforms), groups = names(prod.groups)
@@ -250,14 +252,18 @@ local function candidates(p, options)
 	return index, info
 end
 
-local function update_years(manifest, index)
+local function update_metadata(manifest, index)
 	for key in pairs(media.platforms) do
 		local entries = manifest.platforms[key]
 		if entries and index[key] then
-			local years = {}
-			for _, prod in ipairs(index[key]) do years[prod.id] = prod.year end
+			local by_id = {}
+			for _, prod in ipairs(index[key]) do by_id[prod.id] = prod end
 			for _, entry in ipairs(entries) do
-				entry.year = years[tostring(entry.id)] or entry.year
+				local prod = by_id[tostring(entry.id)]
+				if prod then
+					entry.year = prod.year or entry.year
+					entry.screenshot = prod.screenshot
+				end
 			end
 		end
 	end
@@ -337,10 +343,10 @@ function M.load(p, on_index)
 		local ok, err = pcall(function()
 			local index = candidates(p, {local_only = true, on_index = on_index})
 			if not index then return end
-			update_years(manifest, index)
+			update_metadata(manifest, index)
 			changed = true
 		end)
-		if not ok then print("Cannot update Pouet years", err) end
+		if not ok then print("Cannot update Pouet metadata", err) end
 	end
 	if changed then
 		local ok, err = pcall(function() native.write(p.manifest, native.encode(manifest)) end)
@@ -360,6 +366,7 @@ local function prepare(p, key, prod, options, refresh)
 	local archive = prefix .. "/" .. (download.filename(prod.download) or fallback)
 	local entry = {
 		id = id, title = title, year = prod.year, filename = {archive}, source = "pouet", launchable = false,
+		screenshot = prod.screenshot,
 		rank = tonumber(prod.rank) or 0, popularity = tonumber(prod.popularity) or 0,
 		voteup = tonumber(prod.voteup) or 0, party_place = prod.party_place,
 		platforms = prod.platforms, groups = prod.groups,
@@ -415,7 +422,7 @@ function M.update(p, options)
 	end
 	local manifest = read_manifest(p)
 	upgrade_media(p, manifest)
-	update_years(manifest, index)
+	update_metadata(manifest, index)
 	manifest.generated_at = os.date("!%Y-%m-%dT%H:%M:%SZ")
 	manifest.source = {index_url = M.index, dump = info}
 	local total, lists = 0, {}
@@ -471,6 +478,14 @@ function M.update(p, options)
 				state.done = state.done + 1
 				if entry.launchable then state.ready = state.ready + 1 end
 				if not by_id[prod.id] and not options.metadata then checkpoint() end
+				if prod.screenshot and not options.metadata and not options.offline then
+					if not screenshots.cached(p, prod.id) then
+						state.phase = "Downloading screenshot"
+						notify(options, state)
+						state.phase = "Downloading"
+					end
+					screenshots.fetch(p, prod.id, prod.screenshot, options.get)
+				end
 			else
 				state.failed = state.failed + 1
 			end

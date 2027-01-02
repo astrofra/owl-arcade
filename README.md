@@ -140,7 +140,9 @@ Press **F10** from the carousel. Use Up and Down to select a row, Left and Right
 
 ![Pouët keyboard settings](img/pouet-settings.jpg)
 
-Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
+Each machine opens on its first Pouët demo. Up and Down change the picture on the CRT. **Download / resume** caches screenshots in `db/screenshots/`. The carousel fetches missing previews in the background. Empty lists, local files and unavailable screenshots show the original boot artwork.
+
+The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable menu and preview downloads. Cached images still work offline.
 
 The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Apple //e, Commodore 64, PC-FX, Dreamcast and the cartridge platforms skip archives without usable media and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
 
@@ -266,7 +268,7 @@ In `background.scn`, distance fog blends the far cyclorama into the background f
 
 ## CRT displays
 
-The carousel loads each machine's `Screen.geo` and `boot.png` from `project/resources/screens/<scene>/` after asset compilation. These static displays work offline. The screen material uses `uSelfMap` at stage 4. A positive `uOpenPBRSpecular.w` sets the raster line count and enables sRGB decoding, edge falloff and filtered scanlines. Zero preserves standard emission.
+The carousel loads each machine's `Screen.geo` and fallback `boot.png` from `project/resources/screens/<scene>/` after asset compilation. [Pouët screenshots](documentation/pouet.md#screenshots) replace `uSelfMap` at stage 4 on the selected instance. A positive `uOpenPBRSpecular.w` sets the raster line count and enables sRGB decoding, edge falloff and filtered scanlines. Zero preserves standard emission.
 
 ### Screen artwork
 

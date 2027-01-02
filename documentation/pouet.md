@@ -44,3 +44,9 @@ Flycast uses VGA and framebuffer emulation for [Sinus Experiment](https://www.po
 [Apple II](../project/apple2.lua) selects the boot disk from each ZIP, pairs matching disk names and checks WOZ checksums when present. For known DOS 3.3 releases, the Pouët ID and disk CRC32 must both match before the working copy gets an automatic RUN or BRUN command. [Squares](https://www.pouet.net/prod.php?which=57395) has a dedicated loader for its uncompressed SYSTEM file inside SQUARES.BXY. Other Binary II archives are unsupported.
 
 WinHTTP streams media over 512 KiB to a temporary file. CD32, PC-FX and Dreamcast accept up to 1 GiB per response, other machines up to 128 MiB. The importer checks the transfer length when available and reads the ZIP directory before publishing a ZIP. Resume retries the interrupted file and keeps completed titles.
+
+## Screenshots
+
+The local dump supplies each production's `screenshot` URL. Existing libraries migrate offline. Download and resume jobs save the media first, then validate the image with HARFANG and publish it under `db/screenshots/<id>.<ext>`. PNG, JPEG and GIF (first frame) share one cache across platforms. Failed previews leave the media and ready count intact.
+
+After 140 ms on an uncached selection, a hidden Lua worker downloads the image over HTTPS. If the manifest lacks a URL, the worker queries the [Pouët API](https://api.pouet.net/v1/prod/?id=94113) by ID. Only the current selection can update the screen. Offline and smoke runs use the cache and boot artwork exclusively.

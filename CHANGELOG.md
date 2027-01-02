@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the selected Pouët demo on each machine's CRT. Cache screenshots during downloads, fetch missing previews in the background and keep the original boot artwork as a fallback.
+
 - Bundle Stella 7.0 for Atari VCS 2600. Prepare cached cartridges offline, select emulator builds, detect PAL and NTSC timing and launch in full screen.
 
 - Launch Commodore 64 productions in VICE 3.11. Add a verified optional download, prepare cached releases offline and handle multiple disk sides, cartridges, tapes and REU images.

@@ -57,6 +57,7 @@ local function arguments()
 end
 
 local function open_library(view, machines, offline)
+	view.preview:stop()
 	view:skip_intro()
 	local menu = LibraryMenu.new(p, offline)
 	while hg.IsWindowOpen(view.win) do
@@ -90,7 +91,7 @@ local function run(view, machines, options)
 	end
 	local function select_machine(step)
 		current = catalog.wrap(current + step, #machines)
-		selection, held, ready = 1, 0, false
+		selection, held, ready = machines[current].default_selection, 0, false
 		local loaded = view:select(machines[current], step)
 		if options.smoke and not loaded then
 			error("Cannot load " .. machines[current].name)
@@ -110,6 +111,7 @@ local function run(view, machines, options)
 			local list = machines[current].entries
 			local entry = list[selection]
 			if open_library(view, machines, options.offline) == "quit" or not hg.IsWindowOpen(view.win) then break end
+			selection = machines[current].default_selection
 			if entry then
 				for i, item in ipairs(machines[current].entries) do
 					if item.filename[1] == entry.filename[1] then selection = i break end
@@ -207,7 +209,7 @@ local function main()
 	if #errors > 0 then
 		error(table.concat(errors, "\n") .. "\nRun 1-compile_resources.bat or reinstall Owl Arcade.")
 	end
-	local view = View.open(p)
+	local view = View.open(p, options.offline)
 	local ok, err = xpcall(function()
 		catalog.load(p, machines, pouet.load(p, function() view:loading(0.82) end))
 		view:loading(0.90)

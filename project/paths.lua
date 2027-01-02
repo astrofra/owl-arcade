@@ -22,6 +22,7 @@ function M.new(project, home)
 		assets = project .. "/assets_compiled", xml = project .. "/mame.xml",
 		roms = home .. "/roms/", emulators = (installed and root or home) .. "/bin/emulators/",
 		cache = home .. "/_temp/", manifest = home .. "/db/pouet-library.json",
+		screenshots = home .. "/db/screenshots/",
 		dump = home .. "/_temp/pouet-current.json", progress = home .. "/_temp/pouet-progress.json"
 	}
 end

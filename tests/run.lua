@@ -9,6 +9,7 @@ local cpc = require("cpc")
 local media = require("media")
 local download = require("download")
 local pouet = require("pouet")
+local screenshots = require("screenshots")
 
 local root = paths.absolute("build/test library " .. math.random(10000000, 99999999))
 local p = paths.new(root .. "/project", root)
@@ -1661,12 +1662,104 @@ test("Pouet settings preserve other INI options and handle keyboard input", func
 	assert(m.row == 5 and press(hg.K_F10) == "close")
 end)
 
-test("Pouet years migrate offline and use release or party dates, never upload dates", function()
+test("Pouet screenshots survive resume, corrupt transfers and offline selection changes", function()
+	local home = paths.new(p.project, root .. "/previews")
+	local url = "https://content.pouet.net/files/screenshots/00069/00069724.png"
+	local media_url = "https://example.invalid/demo.dsk"
+	local dump = home.cache .. "prods.json"
+	local prod = {id = 69724, name = "Demo", download = media_url, platforms = {{name = "Amstrad CPC"}},
+		screenshot = url:gsub("^https:", "http:")}
+	native.write(dump, native.encode({prods = {prod}}))
+	local image = native.read("project/resources/screens/amstrad_cpc_464/boot.png")
+	local calls, response = {}, "<html>not an image</html>"
+	local options = {dump = dump, keys = {"amstrad_cpc"}, limit = 1, get = function(request)
+		calls[#calls + 1] = request
+		if request == media_url then return "disk", "application/octet-stream", "", request end
+		assert(request == url)
+		return response
+	end}
+	local entry = pouet.update(home, options).platforms.amstrad_cpc[1]
+	assert(entry.screenshot == url and entry.launchable and not screenshots.cached(home, entry.id))
+	assert(#calls == 2 and calls[1] == media_url and calls[2] == url)
+	response = image
+	pouet.update(home, options)
+	pouet.update(home, options)
+	assert(#calls == 3 and calls[3] == url)
+	local file = assert(screenshots.cached(home, entry.id))
+	assert(native.read(file) == image and not hg.IsFile(home.screenshots .. entry.id .. ".pending"))
+
+	local machine = {name = "CPC", folder = "amstrad_cpc"}
+	native.write(home.roms .. "amstrad_cpc/A.dsk", "local disk")
+	catalog.load(home, {machine}, pouet.load(home))
+	assert(machine.default_selection == 2 and machine.entries[2].id == entry.id)
+	local preview = screenshots.new(home, true)
+	local changed, pic = preview:update(machine.entries[2], 0)
+	assert(changed and pic and not preview:update(machine.entries[2], 1))
+	changed, pic = preview:update(machine.entries[1], 0)
+	assert(changed and not pic)
+	changed, pic = preview:update(nil, 0)
+	assert(changed and not pic)
+	native.write(file, "broken")
+	changed, pic = preview:update(entry, 0)
+	assert(changed and not pic)
+	preview:update(entry, 1)
+	assert(not preview.worker and not next(preview.tried))
+	pouet.update(home, options)
+	assert(#calls == 4 and native.read(file) == image)
+end)
+
+test("A late screenshot never replaces the next selection", function()
+	local home = paths.new(root .. "/worker/project", root .. "/async previews")
+	local image = native.read("project/resources/screens/amstrad_cpc_464/boot.png")
+	native.write(home.home .. "/fixture.png", image)
+	-- Exercise the real child process and poll loop without an HTTP request.
+	native.write(home.project .. "/fetch_screenshot.lua", [[
+		local native = require("owl_native")
+		assert(arg[3] == "https://content.pouet.net/files/screenshots/00000/00000012.png")
+		native.write(arg[1] .. "/db/screenshots/" .. arg[2] .. ".png", native.read(arg[1] .. "/fixture.png"))
+	]])
+	local preview = screenshots.new(home, false)
+	local demo = {id = "12", screenshot = "http://content.pouet.net/files/screenshots/00000/00000012.png"}
+	local other = {title = "Local"}
+	preview:update(demo, 0)
+	preview:update(demo, 0.07)
+	assert(not preview.worker)
+	preview:update(demo, 0.1)
+	assert(preview.worker)
+	local changed, pic = preview:update(other, 0)
+	assert(changed and not pic)
+	for _ = 1, 200 do
+		if not preview.worker then break end
+		hg.Sleep(hg.time_from_ms(10))
+		assert(not preview:update(other, 0.01))
+	end
+	assert(not preview.worker and screenshots.cached(home, demo.id))
+	changed, pic = preview:update(demo, 0)
+	assert(changed and pic)
+end)
+
+test("Pouet previews require a matching ID and can recover a missing dump URL", function()
+	local home = paths.new(p.project, root .. "/legacy previews")
+	local url = "https://content.pouet.net/files/screenshots/00000/00000012.png"
+	assert(not screenshots.url(13, url) and not screenshots.url("../12", url))
+	assert(not screenshots.url(12, url .. ".exe") and not screenshots.url(12, url:gsub("net/", "net.invalid/")))
+	local calls = {}
+	local file = screenshots.fetch(home, 12, nil, function(request)
+		calls[#calls + 1] = request
+		if request == url then return native.read("project/resources/screens/amstrad_cpc_464/boot.png") end
+		return native.encode({prod = {screenshot = url}})
+	end)
+	assert(file == home.screenshots .. "12.png" and #calls == 2)
+	assert(calls[1] == "https://api.pouet.net/v1/prod/?id=12" and calls[2] == url)
+end)
+
+test("Pouet years and screenshot URLs migrate offline from the local dump", function()
 	local home = paths.new(p.project, root .. "/years")
 	local filename = "pouetdatadump-prods-20261230.json"
 	local dump = home.cache .. filename
 	local prods = {
-		{releaseDate = "1992-00-00", party_year = 1993},
+		{releaseDate = "1992-00-00", party_year = 1993,
+			screenshot = "http://content.pouet.net/files/screenshots/00000/00000001.gif"},
 		{releaseDate = "0000-00-00", party_year = "2001"},
 		{placings = {{year = 2018}, {year = "2014"}}},
 		{addedDate = "2024-01-01", party_year = "0000"}
@@ -1686,11 +1779,15 @@ test("Pouet years migrate offline and use release or party dates, never upload d
 	local old = pouet.load(home).platforms.amiga
 	assert(old[1].year == "1992" and old[2].year == "2001" and old[3].year == "2014" and not old[4].year)
 	assert(old[1].title == "Demo" and old[1].filename[1] == "1.adf")
+	assert(old[1].screenshot == "https://content.pouet.net/files/screenshots/00000/00000001.gif")
+	assert(not hg.IsDir(home.screenshots))
 	assert(native.decode(native.read(home.manifest)).platforms.amiga[1].year == "1992")
 	prods[3].releaseDate = "2013"
 	native.write(dump, native.encode({prods = prods}))
-	local refreshed = pouet.update(home, {dump = dump, keys = {"amiga"}, limit = 1,
-		get = function() error("unexpected download") end})
+	local requested = false
+	local refreshed = pouet.update(home, {dump = dump, keys = {"amiga"}, limit = 1, offline = true,
+		get = function() requested = true end})
+	assert(not requested)
 	assert(#refreshed.platforms.amiga == 4 and refreshed.platforms.amiga[3].year == "2013")
 end)
 

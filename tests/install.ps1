@@ -50,6 +50,7 @@ try {
         throw "Installed version differs from version.txt ($version)."
     }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
+        'data\screenshots.lua','data\fetch_screenshot.lua',
         'data\apple2.lua','bin\emulators\applewin\install.ps1','bin\emulators\applewin\release.ini',
         'data\c64.lua','bin\emulators\vice\install.ps1','bin\emulators\vice\release.ini',
         'data\vcs.lua','bin\emulators\stella\Stella.exe','bin\emulators\stella\SDL2.dll',
@@ -139,6 +140,7 @@ try {
             if ((Get-Content -LiteralPath $file.FullName) -ne 'fixture') { throw "Unexpected file. $file" }
         }
     } elseif ($unwanted) { throw "Unexpected payload. $unwanted" }
+    if (Test-Path -LiteralPath "$app\db\screenshots") { throw 'User screenshots in installer.' }
     Invoke-TestProcess "$app\OwlArcade.exe" $app
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_megadrive")) { throw 'Mega Drive library was not initialized.' }
@@ -216,7 +218,14 @@ end
     $windowed = "[display]`r`nfullscreen = false`r`n"
     Set-Content -LiteralPath $ini -Value $windowed -NoNewline
     Set-Content -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga\test.adf" -Value 'test'
+    $cache = New-Item -ItemType Directory -Force -Path "$env:OWL_ARCADE_HOME\db\screenshots"
+    Copy-Item -LiteralPath "$root\project\resources\screens\amstrad_cpc_464\boot.png" -Destination "$cache\1.png"
+    $manifest = '{"version":3,"platforms":{"amiga":[{"source":"pouet","id":"1","title":"Test","filename":["test.adf"]}]}}'
+    Set-Content -LiteralPath "$env:OWL_ARCADE_HOME\db\pouet-library.json" -Value $manifest -Encoding ASCII
     & "$app\lua.exe" "$app\data\main.lua" --smoke *> "$work\runtime.log"
+    if (!(Select-String -LiteralPath "$work\runtime.log" -SimpleMatch "Creating texture 'preview/commodore_amiga_500'")) {
+        throw 'Installed runtime failed to display the cached screenshot offline.'
+    }
     if (!(Select-String -LiteralPath "$work\runtime.log" -Pattern '^Display windowed 1280x720 ')) {
         throw "Installed runtime failed to switch to windowed mode."
     }
@@ -233,6 +242,7 @@ if ((Test-Path -LiteralPath "$app\OwlArcade.exe") -or !(Test-Path -LiteralPath "
     throw 'Uninstall failed or removed user files.'
 }
 if ((Get-Content -LiteralPath $ini -Raw) -ne $windowed) { throw 'User display settings were changed or lost.' }
+if (!(Test-Path -LiteralPath "$cache\1.png")) { throw 'Uninstall removed the screenshot cache.' }
 if (Test-Path -LiteralPath $appleExe) { throw 'Uninstall left the downloaded AppleWin executable.' }
 if (Test-Path -LiteralPath "$viceDir\x64sc.exe") { throw 'Uninstall left the downloaded VICE executable.' }
 if ((Test-Path -LiteralPath "$app\bin\emulators\stella\Stella.exe") -or

@@ -286,6 +286,14 @@ function M.load(p, machines, manifest)
 			return sort_keys[a] < sort_keys[b]
 		end)
 		machine.entries = entries
+		-- A local game or MAME parent set can sort ahead of the first demo.
+		machine.default_selection = 1
+		for i, entry in ipairs(entries) do
+			if entry.source == "pouet" then
+				machine.default_selection = i
+				break
+			end
+		end
 		print(("%s: %d titles"):format(machine.name, #entries))
 	end
 	return counts
