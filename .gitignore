@@ -8,6 +8,11 @@ __pycache__/
 /roms/mame/*.zip
 /roms/sega_megadrive/
 /roms/sega_master_system/
+/roms/nintendo_snes/
+/bsnes.bml
+/bin/emulators/bsnes/States/
+/bin/emulators/bsnes/Saves/
+/bin/emulators/bsnes/Screenshots/
 /bin/emulators/blastem/blastem.cfg
 /bin/emulators/blastem/sticky_path
 /bin/emulators/gearsystem/*

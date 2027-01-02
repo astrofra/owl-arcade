@@ -8,7 +8,12 @@
 #include <minizip-ng/mz_zip.h>
 #include <minizip-ng/mz_zip_rw.h>
 #include <fstream>
+#include <memory>
 #include <vector>
+#include "third_party/lhasa/public/lhasa.h"
+extern "C" {
+#include "third_party/lhasa/crc16.h"
+}
 
 using Json = nlohmann::json;
 
@@ -244,6 +249,48 @@ static int zip(lua_State *L) {
 	return 1;
 }
 
+// LHA/LZH, including -lh1- which Windows tar cannot decode. As with ZIP,
+// return member names or bytes and never extract to an archive-supplied path.
+static int lha(lua_State *L) {
+	const bool extract = !lua_isnoneornil(L, 2);
+	const std::string target = extract ? string_arg(L, 2) : "";
+	auto path = fs::u8path(string_arg(L, 1));
+	std::unique_ptr<FILE, decltype(&fclose)> file(_wfopen(path.c_str(), L"rb"), fclose);
+	check(bool(file), "cannot open LHA archive");
+	std::unique_ptr<LHAInputStream, decltype(&lha_input_stream_free)> stream(
+		lha_input_stream_from_FILE(file.get()), lha_input_stream_free);
+	check(bool(stream), "cannot read LHA archive");
+	std::unique_ptr<LHAReader, decltype(&lha_reader_free)> reader(lha_reader_new(stream.get()), lha_reader_free);
+	check(bool(reader), "cannot create LHA reader");
+	lua_newtable(L);
+	int count = 0;
+	while (auto *header = lha_reader_next_file(reader.get())) {
+		if (!header->filename || header->symlink_target) continue;
+		auto name = std::string(header->path ? header->path : "") + header->filename;
+		if (!extract) {
+			check(count < 65536, "too many LHA members");
+			push(L, name);
+			lua_rawseti(L, -2, ++count);
+		} else if (name == target) {
+			check(header->length > 0 && header->length <= 32 * 1024 * 1024, "invalid LHA media size");
+			std::string data(static_cast<size_t>(header->length), '\0');
+			size_t pos = 0;
+			while (pos < data.size()) {
+				size_t n = lha_reader_read(reader.get(), data.data() + pos, data.size() - pos);
+				check(n > 0, "incomplete LHA media");
+				pos += n;
+			}
+			uint16_t crc = 0;
+			lha_crc16_buf(&crc, reinterpret_cast<uint8_t *>(data.data()), data.size());
+			check(crc == header->crc, "invalid LHA media checksum");
+			push(L, data);
+			return 1;
+		}
+	}
+	check(!extract && count > 0, "invalid LHA archive or missing member");
+	return 1;
+}
+
 template <int (*fn)(lua_State *)> static int guarded(lua_State *L) {
 	try {
 		return fn(L);
@@ -263,7 +310,7 @@ extern "C" __declspec(dllexport) int luaopen_owl_native(lua_State *L) {
 	lua_pop(L, 1);
 	const luaL_Reg api[] = {
 		{"decode", guarded<decode>}, {"encode", guarded<encode>}, {"visit_dump", guarded<visit_dump>},
-		{"mame_titles", guarded<mame_titles>}, {"zip", guarded<zip>}, {"crc32", checksum},
+		{"mame_titles", guarded<mame_titles>}, {"zip", guarded<zip>}, {"lha", guarded<lha>}, {"crc32", checksum},
 		{"read", guarded<read_file>}, {"publish", guarded<publish_file>},
 		{"write", guarded<write_file>}, {"get", guarded<get_url>}, {"join_url", guarded<join_url>},
 		{"spawn", guarded<spawn>}, {"poll", guarded<poll>}, {"capture", guarded<capture>}, {"env", guarded<env>},
