@@ -86,6 +86,16 @@ test("Spotlight bias and depth range cover the carousel and the lit floor", func
 	local pitch = hg.Deg(scene.transforms[3].rot[1])
 	local floor_depth = scene.transforms[3].pos[2] * math.cos(light.outer_angle) / math.sin(pitch - light.outer_angle)
 	assert(light.shadow_far > floor_depth and light.shadow_far <= 5)
+	for _, machine in ipairs(machines) do
+		if machine.scene == "arcade" or machine.scene == "snk_neo_geo_mvs" then
+			local offset = machine.spot_offset
+			assert(offset and offset.x > 0 and offset.y == 0 and offset.z < 0)
+			local assembly = native.decode(native.read("project/resources/machines/" .. machine.scene .. ".scn"))
+			assert(not assembly.lights or #assembly.lights == 0)
+		else
+			assert(not machine.spot_offset, machine.name)
+		end
+	end
 end)
 
 test("Amiga 500 runtime and glTF include the complete computer", function()

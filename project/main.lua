@@ -85,12 +85,13 @@ local function run(view, machines, options)
 	local current, selection, held, delay = 1, 1, 0, 0
 	local message, ready
 	local keyboard = view.keyboard
-	local position, rotation, fov, forward
+	local position, rotation, fov, forward, light_position, light_rotation
 	if options.smoke then
 		position = view.camera:GetTransform():GetPos()
 		rotation = view.camera:GetTransform():GetRot()
 		fov = view.camera:GetCamera():GetFov()
 		forward = hg.GetZ(hg.RotationMat3(rotation))
+		light_position, light_rotation = view.spot:GetPos(), view.spot:GetRot()
 	end
 	local function select_machine(step)
 		current = catalog.wrap(current + step, #machines)
@@ -170,6 +171,9 @@ local function run(view, machines, options)
 			assert(hg.Dist(view.camera:GetTransform():GetPos(), position) < 1e-6
 				and hg.Dist(view.camera:GetTransform():GetRot(), rotation) < 1e-6
 				and view.camera:GetCamera():GetFov() == fov, "Camera moved or lens changed on " .. machine.name)
+			local target = machine.spot_offset and light_position + machine.spot_offset or light_position
+			assert(hg.Dist(view.spot:GetRot(), light_rotation) < 1e-6
+				and (not ready or hg.Dist(view.spot:GetPos(), target) < 1e-6), "Unexpected spotlight on " .. machine.name)
 			local transform = view.current:GetTransform()
 			local delta = transform:GetPos() - hg.Vec3(machine.x, 0, machine.z)
 			local scale = machine.scale * (machine.display_scale or 1) * (machine.tv and machine.tv.scale or 1)

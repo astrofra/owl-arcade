@@ -9,8 +9,9 @@
 - Show release years beside demo titles. Update existing libraries from the local Pouët dump and read local arcade years from MAME XML.
 - Add **Arcade (MAME)** to F10 and `--platform mame` to the Pouët importer. Import [Cruisin 5 by Abyss](https://www.pouet.net/prod.php?which=94113) by ID, verify the demo ROMs and load the three colour PROMs from a local `arkanoid.zip` or `cruisin5.zip`.
 - Add the SNK Neo Geo MVS display cabinet with rounded buttons, rebuilt joysticks, weighted normals and a separate curved screen.
-- Fix the camera and spotlight across all 18 machines. Slide models parallel to the screen with less motion blur.
-- Calibrate chassis scale from [hardware measurements](documentation/lineup.md), standardize shared TV sizes and align the projected silhouettes. Scale both cabinets to fit the tabletop view.
+- Fix the camera across all 18 machines. Slide models parallel to the screen with less motion blur.
+- Calibrate chassis scale from [hardware measurements](documentation/lineup.md), standardize shared TV sizes and align the projected silhouettes.
+- Frame both arcade cabinets from the marquee to the coin slots. Shift the existing spotlight towards the controls and restore its position for the other machines.
 
 ## 1.1.0 — 2027-01-01
 

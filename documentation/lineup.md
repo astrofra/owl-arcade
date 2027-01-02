@@ -23,11 +23,12 @@
 | Super Nintendo PAL | 200 | 203.1 | [PAL console](https://emberagames.com/super-nintendo/consoles-super-nintendo/pack-console-super-nintendo-pal/) and [Nintendo SHVC-001 manual](https://manuals.plus/m/935db8250c899ca2991f064b1ab2e027455226b3f20d56ab841e0059be6e954a.pdf#page=21) |
 | Tandy TRS-80 Model III | 490 | 477.2 | [Science Museum Group](https://collection.sciencemuseumgroup.org.uk/objects/co448158) |
 
-Both upright heights are estimates. The SNK mesh carries MVSX graphics and a six-button layout, so the reference includes the MVSX base. Separate `display_scale` values of 0.24 for Arcade and 0.28 for SNK keep both cabinets close to 0.41 m tall in the tabletop view.
+Both upright heights are estimates. The SNK mesh carries MVSX graphics and a six-button layout, so the reference includes the MVSX base. The close-ups use `display_scale` values of 0.245 for Arcade and 0.293 for SNK.
 
 ## Framing
 
-- Keep the camera and spotlight in `background.scn` fixed. Set the assembly's floor position with `x` and `z` in metres. Only the horizontal slide changes during navigation.
+- Keep the camera fixed. Set the assembly's floor position with `x` and `z` in metres. The cabinets move the existing shadow-casting spotlight by (+0.39, 0, −0.34) m from its position in `background.scn`. The light follows the slide easing and returns to its original position for all other machines.
 - Match the shared TVs to the Mega Drive II and NES setups, about 467 mm and 504 mm wide respectively. The root carries the baked screen glass. `tv.scale` changes the TV and glass together. The console keeps its physical scale. Optional `console_x` and `console_z` offsets move the console and peripherals together in metres.
-- Project the complete assembly at rest. Adjust the floor position until the silhouette centroid reaches 56.5% from the left and 40% from the top at 16:9. This leaves space for the library and title. Shadows, reflections and screen brightness carry no weight. The PC-FX lid moves after selection.
-- Run `tests\run.bat` after reimporting a machine. [The geometry test](../tests/lineup.lua) measures the chassis and rasterizes the projected triangles into a 640 × 360 mask. It checks the stored coefficient, title clearance and centroid within 0.2 percentage points. Run `2-start_app.bat --smoke` to check the compiled carousel.
+- Project the assembly at rest. Target a visible silhouette centroid 56.5% from the left and 40% from the top at 16:9. Shadows, reflections and screen brightness carry no weight. The PC-FX lid moves after selection.
+- Crop the cabinets below the coin slots. Keep the same horizontal centre and allow the visible centroid to drop to 54.3% from the top. Leave the left side clear for the selector and fit the title beside the controls.
+- Run `tests\run.bat` after reimporting a machine. [The geometry test](../tests/lineup.lua) measures the chassis and rasterizes the visible triangles into a 640 × 360 mask. It checks the stored coefficient, title clearance, cabinet crop and horizontal centre within 0.2 percentage points. Run `2-start_app.bat --smoke` to check the compiled carousel.

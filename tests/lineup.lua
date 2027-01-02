@@ -61,7 +61,8 @@ local function triangle(mask, x, y, a, b, c)
 	if y[a] > y[c] then a, c = c, a end
 	if y[a] > y[b] then a, b = b, a end
 	if y[b] > y[c] then b, c = c, b end
-	for row = math.ceil(y[a] - 0.5), math.ceil(y[c] - 0.5) - 1 do
+	-- The cabinet base extends below the frame. Only visible pixels affect its centre.
+	for row = math.ceil(y[a] - 0.5), math.min(height, math.ceil(y[c] - 0.5)) - 1 do
 		local scan = row + 0.5
 		local i, j = a, b
 		if scan >= y[b] then i, j = b, c end
@@ -76,6 +77,8 @@ end
 
 local function check(machine, view, focal)
 	local id, tv = machine.scene, machine.tv
+	local cabinet = id == "arcade" or id == "snk_neo_geo_mvs"
+	local top, bottom, glass_top, glass_bottom = height, 0, height, 0
 	local shells_by_name, mask = {}, {}
 	for _, name in ipairs(shells[id]) do shells_by_name[name] = true end
 	local lo, hi = math.huge, -math.huge
@@ -108,7 +111,15 @@ local function check(machine, view, focal)
 			local q = view * (origin + p * scale)
 			x[index] = width / 2 + focal * q.x / q.z
 			y[index] = height / 2 - focal * q.y / q.z
-			assert(q.z > 0 and x[index] > 0 and x[index] < width and y[index] > 0 and y[index] < height * 0.78, path)
+			assert(q.z > 0 and x[index] > 0 and x[index] < width and y[index] > 0, path)
+			if cabinet then
+				top, bottom = math.min(top, y[index]), math.max(bottom, y[index])
+				if part == "glass" then
+					glass_top, glass_bottom = math.min(glass_top, y[index]), math.max(glass_bottom, y[index])
+				end
+			else
+				assert(y[index] < height * 0.78, path)
+			end
 		end
 		local faces, start = string.unpack("<I4", data, offset)
 		local cursor = start + 2 * faces + 4
@@ -131,6 +142,12 @@ local function check(machine, view, focal)
 	draw("screens/" .. id .. "/Screen.geo", hg.Mat4.Identity, "glass")
 	local sx, sy, pixels = 0, 0, 0
 	for index in pairs(mask) do
+		if cabinet then
+			assert(index % width > width * 0.32, id .. " covers the selector")
+			if index // width > height * 0.60 then
+				assert(index % width < width / 2 + height * 0.42, id .. " covers the title")
+			end
+		end
 		sx, sy, pixels = sx + index % width + 0.5, sy + index // width + 0.5, pixels + 1
 	end
 	local cx, cy = sx / pixels / width, sy / pixels / height
@@ -139,7 +156,15 @@ local function check(machine, view, focal)
 	print(("%s  %.1f mm  scale %.6f  centre %.2f%% %.2f%%"):format(id, mm, physical / machine.mesh_mm, cx * 100, cy * 100))
 	assert(math.abs(mm - machine.mesh_mm) <= 0.06, id .. " chassis changed")
 	assert(math.abs(physical / machine.mesh_mm - machine.scale) <= 0.000001, id .. " scale changed")
-	assert(math.abs(cx - 0.565) < 0.002 and math.abs(cy - 0.40) < 0.002, id .. " framing changed")
+	assert(math.abs(cx - 0.565) < 0.002, id .. " horizontal framing changed")
+	if cabinet then
+		assert(top > 0.05 * height and top < 0.1 * height, id .. " marquee clearance")
+		assert(bottom > 1.3 * height and bottom < 1.5 * height, id .. " cabinet crop")
+		assert(glass_bottom < 0.66 * height and glass_bottom - glass_top > 0.25 * height, id .. " CRT framing")
+		assert(math.abs(cy - 0.543) < 0.005, id .. " visible centre changed")
+	else
+		assert(math.abs(cy - 0.40) < 0.002, id .. " vertical framing changed")
+	end
 end
 
 return function(machines)

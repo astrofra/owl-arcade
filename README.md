@@ -40,7 +40,7 @@ fullscreen = true
 
 `true` uses a borderless window covering the primary monitor at its current desktop resolution. `false` opens a standard 1280 × 720 window. Existing settings and additional INI sections are preserved.
 
-The camera and spotlight stay fixed. The camera uses a 30° vertical field of view, 14° pitch and −29° yaw. Each machine slides parallel to the image plane over 0.8 seconds. See [lineup calibration](documentation/lineup.md) for physical dimensions, scale factors and positioning in `project/catalog.lua`.
+The fixed camera uses a 30° vertical field of view, 14° pitch and −29° yaw. Each machine slides parallel to the image plane over 0.8 seconds. Arcade and SNK Neo Geo MVS use close-ups with the spotlight shifted towards the controls. See [lineup calibration](documentation/lineup.md) for physical dimensions, scale factors and positioning in `project/catalog.lua`.
 
 ## Build from source
 

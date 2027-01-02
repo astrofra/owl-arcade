@@ -8,6 +8,8 @@ local M = {}
 
 -- Chassis measurements and projection method in documentation/lineup.md.
 -- Scale is physical / mesh. Floor coordinates are in metres.
+local cabinet_spot = hg.Vec3(0.39, 0, -0.34)
+
 function M.machines()
 	return {
 		{
@@ -23,7 +25,7 @@ function M.machines()
 		{
 			name = "Arcade", scene = "arcade", folder = "mame", launcher = true,
 			height_mm = 1752.6, mesh_mm = 690.7, scale = 2.537426,
-			x = 0.171, z = -0.155, display_scale = 0.24
+			x = 0.426, z = -0.684, display_scale = 0.245, spot_offset = cabinet_spot
 		},
 		{
 			name = "Atari 800 XL", scene = "atari_800_xl",
@@ -63,9 +65,9 @@ function M.machines()
 			x = -0.003, z = 0.105
 		},
 		{
-			name = "SNK Neo Geo MVS", scene = "snk_neo_geo_mvs",
+			name = "SNK Neo Geo MVS", title = "SNK\nNeo Geo\nMVS", scene = "snk_neo_geo_mvs",
 			height_mm = 1447.8, mesh_mm = 1853.1, scale = 0.781285,
-			x = 0.153, z = -0.120, display_scale = 0.28
+			x = 0.405, z = -0.644, display_scale = 0.293, spot_offset = cabinet_spot
 		},
 		{
 			name = "Sega Dreamcast", scene = "sega_dreamcast",

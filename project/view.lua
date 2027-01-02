@@ -124,6 +124,8 @@ function View.open(p)
 	end
 	self.scene:SetCurrentCamera(camera)
 	self.camera = camera
+	self.spot = light:GetTransform()
+	self.spot_home = self.spot:GetPos()
 	self.slide_axis = hg.GetX(hg.RotationMat3(camera:GetTransform():GetRot()))
 	self:loading(0.45)
 
@@ -240,6 +242,9 @@ function View:select(machine, direction)
 		self.current = nil
 	end
 	self.current_scene = machine.scene
+	-- Start at the current light position even if a slide was interrupted.
+	self.spot_start = self.spot:GetPos()
+	self.spot_target = machine.spot_offset and self.spot_home + machine.spot_offset or self.spot_home
 
 	-- Slide parallel to the image plane so lateral motion never changes depth.
 	self.slide = self.slide_axis * (direction * slide_distance)
@@ -271,7 +276,7 @@ function View:select(machine, direction)
 	return not machine.scene or self.current ~= nil
 end
 
-function View:text(id, font, value, x, y, align, opacity, accent)
+function View:text(id, font, value, x, y, align, opacity, accent, max_width)
 	opacity = opacity or 1
 	if opacity <= 0 then
 		return
@@ -283,9 +288,19 @@ function View:text(id, font, value, x, y, align, opacity, accent)
 		shadow = tint(0, 0, 0, 0.55 * opacity)
 	end
 	local pos = hg.Vec3(math.floor(self.x * x + 0.5), math.floor(self.y * y + 0.5), 0)
-	hg.DrawText(id, font, value, self.program, "u_tex", 0, hg.Mat4.Identity,
-		pos + hg.Vec3(2, 2, 0), align, hg.DTVA_Center, shadow, {}, self.state)
-	hg.DrawText(id, font, value, self.program, "u_tex", 0, hg.Mat4.Identity,
+	local matrix, scale = hg.Mat4.Identity, 1
+	if max_width then
+		local rect = hg.ComputeTextRect(font, value)
+		scale = math.min(1, max_width / hg.GetWidth(rect))
+		matrix = hg.ScaleMat4(hg.Vec3(scale, scale, 1))
+		pos = pos * (1 / scale)
+		-- HARFANG advances the baseline downwards from the first line.
+		local line = hg.ComputeTextRect(font, value:match("[^\n]+"))
+		pos.y = pos.y - (hg.GetHeight(rect) - hg.GetHeight(line))
+	end
+	hg.DrawText(id, font, value, self.program, "u_tex", 0, matrix,
+		pos + hg.Vec3(2 / scale, 2 / scale, 0), align, hg.DTVA_Center, shadow, {}, self.state)
+	hg.DrawText(id, font, value, self.program, "u_tex", 0, matrix,
 		pos, align, hg.DTVA_Center, color, {}, self.state)
 end
 
@@ -309,8 +324,10 @@ end
 function View:draw_menu(id, machine, selection, seconds)
 	self.menu_age = self.menu_age + seconds
 	local title = ease(self.menu_age / 0.36)
-	self:text(id, self.large, machine.name, 0.95 + self.direction * 0.025 * (1 - title),
-		0.78, hg.DTHA_Right, title)
+	-- The cabinet sides reach 0.42 viewport heights to the right of centre.
+	local width = machine.display_scale and math.max(1, 0.45 * self.x - 0.46 * self.y)
+	self:text(id, self.large, machine.title or machine.name, 0.95 + self.direction * 0.025 * (1 - title),
+		0.78, hg.DTHA_Right, title, false, width)
 	local entries = machine.entries
 	local count = math.min(10, #entries)
 	self.row_shift = self.row_shift * math.exp(-26 * seconds)
@@ -440,6 +457,7 @@ function View:move_carousel(seconds)
 	if not self.travel then return true end
 	self.travel = math.min(self.travel + seconds, travel_duration)
 	local t = ease(self.travel / travel_duration)
+	self.spot:SetPos(self.spot_start + (self.spot_target - self.spot_start) * t)
 	local leaving, arriving = t * t, (1 - t) * (1 - t)
 	-- Bring the next machine into view before the old one leaves the frame.
 	if self.previous then
