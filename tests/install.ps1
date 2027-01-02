@@ -1,5 +1,5 @@
 # Run in a separate PowerShell process after building the installer.
-param([switch]$ImportFirmware, [switch]$AppleWin, [string]$SetupPath)
+param([switch]$ImportFirmware, [switch]$AppleWin, [switch]$Vice, [string]$SetupPath)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -30,7 +30,8 @@ function Invoke-TestProcess([string]$File, [string]$Directory, [string]$Argument
 
 Write-Host "Testing $setup in $work"
 $flags = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
-$tasks = if ($AppleWin) { '/TASKS="applewin"' } else { '/TASKS=""' }
+$selected = @(if ($AppleWin) { 'applewin' }; if ($Vice) { 'vice' })
+$tasks = '/TASKS="' + ($selected -join ',') + '"'
 $extra = ''
 if ($ImportFirmware) {
     $src = "$work\Mock emulators"
@@ -50,6 +51,7 @@ try {
     }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
         'data\apple2.lua','bin\emulators\applewin\install.ps1','bin\emulators\applewin\release.ini',
+        'data\c64.lua','bin\emulators\vice\install.ps1','bin\emulators\vice\release.ini',
         'data\dreamcast.lua','data\archive_reader.lua','bin\emulators\flycast\flycast.exe',
         'data\pcfx.lua','bin\emulators\mednafen\mednafen.exe','bin\emulators\mednafen\SDL2.dll',
         'bin\emulators\mednafen\libcharset-1.dll','bin\emulators\mednafen\libgcc_s_seh-1.dll',
@@ -113,6 +115,15 @@ try {
         if (!(Test-Path -LiteralPath "$appleDir\GNU General Public License.txt")) { throw 'Missing AppleWin license.' }
         if (@(Get-ChildItem -LiteralPath $appleDir -File -Recurse).Count -ne 4) { throw 'Unexpected AppleWin files.' }
     } elseif (Test-Path -LiteralPath $appleExe) { throw 'AppleWin downloaded without the optional task.' }
+    $viceDir = "$app\bin\emulators\vice\SDL2VICE-3.11-win64"
+    if ($Vice) {
+        $release = Get-Content -LiteralPath "$viceDir\..\release.ini" | Select-Object -Skip 1 | Out-String | ConvertFrom-StringData
+        if ((Get-FileHash -LiteralPath "$viceDir\x64sc.exe").Hash -ne $release.ExeSHA256) { throw 'Incorrect x64sc executable.' }
+        foreach ($name in 'COPYING','C64\basic-901226-01.bin','DRIVES\dos1541-325302-01+901229-05.bin','hotkeys\hotkeys-fliplist.vhk','SDL2.dll') {
+            if (!(Test-Path -LiteralPath "$viceDir\$name")) { throw "Missing VICE file $name." }
+        }
+        if (@(Get-ChildItem -LiteralPath $viceDir -File -Recurse).Count -ne 199) { throw 'Unexpected VICE files.' }
+    } elseif (Test-Path -LiteralPath $viceDir) { throw 'VICE downloaded without the optional task.' }
     if (@(Get-ChildItem -LiteralPath "$app\bin\emulators\flycast" -Recurse -File).Count -ne 4) {
         throw 'Unexpected Flycast data in the installer.'
     }
@@ -131,6 +142,7 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_snes")) { throw 'SNES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_nes")) { throw 'NES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\apple_2")) { throw 'Apple II library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\commodore_64")) { throw 'C64 library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_dreamcast")) { throw 'Dreamcast library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nec_pcfx")) { throw 'PC-FX library was not initialized.' }
     @'
@@ -170,6 +182,13 @@ args = require("commands").build(p, "nintendo_nes", {"Probe PAL.nes"})
 assert(args[1] == p.root .. "/bin/emulators/punes/punes64.exe")
 assert(args[2] == "--portable" and args[3] == "--fullscreen" and args[4] == "yes")
 assert(args[#args - 2] == "--mode" and args[#args - 1] == "pal" and args[#args] == file)
+if require("harfang").IsFile(p.emulators .. "vice/SDL2VICE-3.11-win64/x64sc.exe") then
+    local original = p.roms .. "commodore_64/test.prg"
+    native.write(original, "\1\8\0\0")
+    args = require("commands").build(p, "commodore_64", {"test.prg"})
+    assert(args[1] == p.root .. "/bin/emulators/vice/SDL2VICE-3.11-win64/x64sc.exe")
+    assert(args[#args-1] == "-autostart" and args[#args] ~= original and native.read(args[#args]) == native.read(original))
+end
 if require("harfang").IsFile(p.emulators .. "applewin/AppleWin-x64.exe") then
     file = p.roms .. "apple_2/Probe.dsk"
     native.write(file, "\1\x4c\1\8" .. string.rep("\0", 143356))
@@ -203,6 +222,7 @@ if ((Test-Path -LiteralPath "$app\OwlArcade.exe") -or !(Test-Path -LiteralPath "
 }
 if ((Get-Content -LiteralPath $ini -Raw) -ne $windowed) { throw 'User display settings were changed or lost.' }
 if (Test-Path -LiteralPath $appleExe) { throw 'Uninstall left the downloaded AppleWin executable.' }
+if (Test-Path -LiteralPath "$viceDir\x64sc.exe") { throw 'Uninstall left the downloaded VICE executable.' }
 if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\winuae\roms\firmware.file")) {
     throw 'Uninstall removed imported firmware.'
 }

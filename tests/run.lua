@@ -737,6 +737,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			if url:match("%.sfc$") then return snes_probe(), "application/octet-stream", "", url end
 			if url:match("%.nes$") then return nes_probe(), "application/octet-stream", "", url end
 			if url:match("%.woz$") then return apple_woz(), "application/octet-stream", "", url end
+			if url:match("%.d64$") then return string.rep("\0", 174848), "application/octet-stream", "", url end
 			if url:match("%.cdi$") then return cdi_probe(5), "application/octet-stream", "", url end
 			if url:match("%.zip$") then
 				local bytes = zip({["media.iso"] = "mock disc"})
@@ -752,7 +753,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			return "test", "application/octet-stream", "", url
 		end}
 	local data = pouet.update(home, opts)
-	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 5 and state.failed == 0)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 6 and state.failed == 0)
 	local list = catalog.machines()
 	local counts = catalog.load(home, list, data)
 	for i, machine in ipairs(list) do
@@ -764,7 +765,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			local entry = machine.entries[1]
 			assert(counts[key] == 1 and entry.id == expected[key], key)
 			local ready = key == "sega_master_system" or key == "nintendo_snes" or key == "nintendo_nes" or key == "apple_2"
-				or key == "sega_dreamcast"
+				or key == "sega_dreamcast" or key == "commodore_64"
 			assert(entry.launchable == ready, key)
 			local filename = key == "nec_pcfx" and "demo.cue" or entry.download.url:match("[^/]+$")
 			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == filename)
@@ -852,6 +853,93 @@ test("Apple II upgrades both disks offline, starts with drive 1 and resumes F10"
 	pouet.update(home, {dump = dump, keys = {key}, limit = 1, progress = function(s) state = s end,
 		get = function() error("Unexpected download") end})
 	assert(state.ready == 1 and state.cached == 1 and state.failed == 0)
+end)
+
+test("C64 validates and isolates VICE media, including cartridges and REU images", function()
+	local home = paths.new(p.project, root .. "/C64 local")
+	local key, c64 = "commodore_64", require("c64")
+	local dir, folder = home.emulators .. c64.directory, home.roms .. key .. "/"
+	local machine = by_scene[key]
+	assert(machine.launcher and commands.unavailable(home, machine, {}):find("VICE"))
+	native.write(dir .. "/x64sc.exe", "")
+	local prg, reu = "\1\8\0\0", string.rep("x", 131072)
+	native.write(folder .. "Example.prg", prg)
+	native.write(folder .. "example.reu", reu)
+	native.write(folder .. "extra.reu", reu)
+	native.write(folder .. "Example.txt", "ignored")
+	local disk = string.rep("a", 174848)
+	native.write(folder .. "Test Side 2.d64", disk)
+	native.write(folder .. "Test Side 1.d64", disk)
+	catalog.load(home, {machine}, {platforms = {}})
+	assert(#machine.entries == 2 and machine.entries[2].filename[2] == "Test Side 2.d64")
+	local args, cwd = commands.build(home, key, machine.entries[1].filename)
+	assert(cwd == dir and args[1] == dir .. "/x64sc.exe" and native.read(args[#args]) == prg)
+	local options = table.concat(args, " ")
+	assert(options:find("-VICIIfull", 1, true) and options:find("+confirmonexit", 1, true))
+	assert(options:find("-reusize 128 -reuimage", 1, true) and args[#args-2] == "-reu")
+	native.write(args[#args-4], "modified")
+	assert(native.read(folder .. "example.reu") == reu)
+	native.write(folder .. "Demo.zip", zip({["pack/demo.prg"] = prg, ["pack/data.reu"] = reu,
+		["pack/src/another.prg"] = "broken", ["__MACOSX/._demo.prg"] = "ignore"}))
+	args = commands.build(home, key, {"Demo.zip"})
+	assert(native.read(args[#args-4]) == reu and native.read(args[#args]) == prg)
+	local crt = "C64 CARTRIDGE   " .. string.rep("\0", 48) .. "CHIP" .. string.rep("\0", 8204)
+	native.write(folder .. "Flash.CRT", crt)
+	args = commands.build(home, key, {"Flash.CRT"})
+	assert(args[#args-1] == "-cartcrt" and native.read(args[#args]) == crt and args[#args] ~= folder .. "Flash.CRT")
+	for kind, spec in pairs({d71 = {1366, "1571"}, d81 = {3200, "1581"}}) do
+		local name = "Drive." .. kind
+		native.write(folder .. name, string.rep("\0", spec[1] * 257))
+		args = commands.build(home, key, {name})
+		assert(table.concat(args, " "):find("-drive8type " .. spec[2], 1, true))
+	end
+	local tape = "C64-TAPE-RAW" .. string.pack("<I4I4", 1, 4) .. "test"
+	native.write(folder .. "Test.tap", tape)
+	args = commands.build(home, key, {"Test.tap"})
+	assert(args[#args-1] == "-autostart" and native.read(args[#args]) == tape)
+	native.write(folder .. "Alternate.zip", zip({["B-Unsigned.EMU.SYNCLAG.200ms.d64"] = disk,
+		["B-Unsigned.d64"] = string.rep("b", 174848)}))
+	args = commands.build(home, key, {"Alternate.zip"})
+	assert(args[#args-3] ~= "-flipname" and native.read(args[#args]):sub(1, 1) == "b")
+	for file, bytes in pairs({["bad.crt"] = "invalid", ["short.d64"] = "bad",
+		["overflow.prg"] = "\255\255xx", ["bad.zip"] = zip({["../bad.d64"] = disk}),
+		["short.tap"] = tape:sub(1, -2), ["bad.t64"] = "C64", ["bad.g64"] = "broken"}) do
+		native.write(folder .. file, bytes)
+		assert(not pcall(commands.build, home, key, {file}))
+	end
+	assert(not pcall(commands.build, home, key, {"Test Side 1.d64", "../escape.d64"}))
+end)
+
+test("C64 orders disk sets, restores missing sides offline and resumes F10", function()
+	local home = paths.new(p.project, root .. "/C64 downloads")
+	local key, rel = "commodore_64", "_pouet/42-demo/demo.zip"
+	local folder = home.roms .. key .. "/"
+	local first, last = string.rep("A", 174848), string.rep("B", 174848)
+	local archive = zip({["set/demo10.d64"] = last, ["set/demo2.D64"] = first, ["set/demo1.d64"] = first,
+		["old/revision/demo1.d64"] = "bad", ["__MACOSX/._data.d64"] = "skip", ["../demo0.d64"] = "bad"})
+	native.write(folder .. rel, archive)
+	native.write(home.emulators .. require("c64").directory .. "/x64sc.exe", "")
+	local entry = {id = "42", title = "Demo", filename = {rel}, launchable = false,
+		download = {local_archive = rel}, launch = {status = media.no_emulator}}
+	native.write(home.manifest, native.encode({version = 2, platforms = {[key] = {entry}}}))
+	local files = pouet.load(home).platforms[key][1].filename
+	assert(#files == 3 and files[1]:match("demo1.d64$") and files[2]:match("demo2.D64$") and files[3]:match("demo10.d64$"))
+	local args = commands.build(home, key, files)
+	assert(args[#args-1] == "-autostart" and native.read(args[#args]) == first)
+	local root = home.cache .. key .. "/"
+	assert(args[#args-3] == "-flipname" and native.read(args[#args-2]) ==
+		"; Vice fliplist file\n;UNIT 8\n" .. args[#args] .. "\n" .. root .. "media02.d64\n" .. root .. "media03.d64\n")
+	assert(native.read(root .. "media03.d64") == last)
+	native.write(args[#args], "modified")
+	assert(native.read(folder .. rel) == archive and native.read(folder .. files[1]) == first)
+	assert(os.remove(folder .. files[3]))
+	local dump, state = home.cache .. "prods.json", nil
+	local prod = {id = 42, name = "Demo", platforms = {{name = "Commodore 64"}}, download = "https://example.invalid/demo.zip"}
+	native.write(dump, native.encode({prods = {prod}}))
+	pouet.update(home, {dump = dump, keys = {key}, limit = 1, progress = function(s) state = s end,
+		get = function() error("Unexpected download") end})
+	assert(state.ready == 1 and state.cached == 1 and state.failed == 0)
+	assert(native.read(folder .. files[3]) == last)
 end)
 
 test("PC-FX checks CUE tracks and resolves a user BIOS before the fade", function()

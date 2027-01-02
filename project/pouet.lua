@@ -269,9 +269,10 @@ local function prepare_launch(root, key, file, entry)
 	local ok, prepared, reason, second = pcall(media.prepare, key, file, destination, entry.id)
 	if ok and prepared then
 		entry.launchable = true
-		entry.launch = {status = "ready", media = prepared:sub(#root + 1)}
-		entry.filename = {entry.launch.media}
-		if second then entry.filename[2] = second:sub(#root + 1) end
+		local files = type(prepared) == "table" and prepared or {prepared, second}
+		entry.filename = {}
+		for i, path in ipairs(files) do entry.filename[i] = path:sub(#root + 1) end
+		entry.launch = {status = "ready", media = entry.filename[1]}
 	else
 		entry.launchable = false
 		entry.launch = {status = ok and reason or prepared}
@@ -298,6 +299,13 @@ local function upgrade_media(p, manifest)
 					local cue = paths.media_path(p.roms .. key, entry.launch.media)
 					local ok, valid = pcall(pcfx.valid, cue)
 					repair = not ok or not valid
+				elseif key == "commodore_64" and media.prepared(key, entry) then
+					local files = type(entry.filename) == "table" and entry.filename or {}
+					repair = #files == 0
+					for _, name in ipairs(files) do
+						local path = paths.media_path(p.roms .. key, name)
+						if not path or not hg.IsFile(path) then repair = true break end
+					end
 				end
 				if file and entry.launch and (entry.launch.status == media.no_emulator or repair)
 					and not needs_lhasa and archive:match("^_pouet/%d+%-[%w%-]+/[^/]+$") and hg.IsFile(file) then
@@ -305,7 +313,8 @@ local function upgrade_media(p, manifest)
 					changed = true
 				elseif repair then
 					entry.launchable = false
-					entry.launch = {status = "Missing PC-FX tracks. Resume the download."}
+					entry.launch = {status = key == "nec_pcfx" and "Missing PC-FX tracks. Resume the download."
+						or "Missing C64 media. Resume the download."}
 					changed = true
 				end
 				if key == "nec_pcfx" and media.prepared(key, entry) then
@@ -383,7 +392,7 @@ end
 
 local function stored(p, key, entry)
 	if key == "mame" then return arcade.stored(p.roms .. key, entry) end
-	if key == "nec_pcfx" and not media.prepared(key, entry) then return false end
+	if (key == "nec_pcfx" or key == "commodore_64") and not media.prepared(key, entry) then return false end
 	local file = type(entry.filename) == "table" and entry.filename[1]
 	local path = paths.media_path(p.roms .. key, file)
 	return path and hg.IsFile(path)

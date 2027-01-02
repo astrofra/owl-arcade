@@ -4,6 +4,7 @@ local arcade = require("arcade")
 local sega = require("sega")
 local cartridge = require("cartridge")
 local apple2 = require("apple2")
+local c64 = require("c64")
 local dreamcast = require("dreamcast")
 local pcfx = require("pcfx")
 local M = {}
@@ -48,7 +49,8 @@ end
 
 -- Only list or count an import once it has usable media for the emulator.
 function M.requires_media(key)
-	return key == "apple_2" or key == "sega_dreamcast" or key == "nec_pcfx" or M.platforms[key].cartridge ~= nil
+	return key == "apple_2" or key == "commodore_64" or key == "sega_dreamcast"
+		or key == "nec_pcfx" or M.platforms[key].cartridge ~= nil
 end
 
 function M.prepared(key, entry)
@@ -86,6 +88,8 @@ function M.prepare(key, archive, destination, id)
 		return arcade.prepare(archive, destination, id)
 	elseif key == "apple_2" then
 		return apple2.prepare(archive, destination)
+	elseif key == "commodore_64" then
+		return c64.prepare(archive, destination)
 	elseif key == "sega_dreamcast" then
 		return dreamcast.prepare(archive, destination, id)
 	elseif key == "nec_pcfx" then

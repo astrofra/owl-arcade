@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Launch Commodore 64 productions in VICE 3.11. Add a verified optional download, prepare cached releases offline and handle multiple disk sides, cartridges, tapes and REU images.
+
 - Bundle Mednafen 1.32.1 for NEC PC-FX. Prepare PCNICCC-FX and local CUE/BIN discs, preserve CD audio and detect a manually supplied BIOS before launch.
 
 - Bundle Flycast 2.7 for Sega Dreamcast. Prepare existing Pouët discs and SH-4 intros offline, stream large ZIP members to disk and launch in full screen with the built-in HLE BIOS.

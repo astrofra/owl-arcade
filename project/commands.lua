@@ -7,6 +7,7 @@ local sega = require("sega")
 local snes = require("snes")
 local nes = require("nes")
 local apple2 = require("apple2")
+local c64 = require("c64")
 local dreamcast = require("dreamcast")
 local pcfx = require("pcfx")
 local cpc = require("cpc")
@@ -68,6 +69,12 @@ function M.build(p, key, files, prod_id)
 		local exe = required(dir .. "/AppleWin-x64.exe")
 		local second = files[2] and required(paths.media_path(roms, files[2]))
 		return apple2.arguments(p, exe, disk, second, prod_id), dir
+	elseif key == "commodore_64" then
+		local dir = p.emulators .. c64.directory
+		local exe = required(dir .. "/x64sc.exe")
+		local images = {disk}
+		for i = 2, #files do images[i] = required(paths.media_path(roms, files[i])) end
+		return c64.arguments(p, exe, images), dir
 	elseif key == "nec_pcfx" then
 		local dir = p.emulators .. "mednafen"
 		local exe = required(dir .. "/mednafen.exe")
@@ -156,6 +163,8 @@ function M.unavailable(p, machine, entry)
 		return arcade.refresh(p, entry)
 	elseif machine.folder == "nec_pcfx" then
 		return pcfx.refresh(p, entry)
+	elseif machine.folder == "commodore_64" and not hg.IsFile(p.emulators .. c64.directory .. "/x64sc.exe") then
+		return "Install VICE via Setup or bin/emulators/vice/install.ps1"
 	elseif entry.launchable == false then
 		return entry.launch and entry.launch.status or "Media not prepared"
 	end

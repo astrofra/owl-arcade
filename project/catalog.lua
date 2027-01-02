@@ -5,6 +5,7 @@ local media = require("media")
 local commands = require("commands")
 local cartridge = require("cartridge")
 local apple2 = require("apple2")
+local c64 = require("c64")
 local dreamcast = require("dreamcast")
 local pcfx = require("pcfx")
 local M = {}
@@ -42,7 +43,7 @@ function M.machines()
 			tv = {node = "tv_vintage", scale = 0.8565, console_z = 0.14}
 		},
 		{
-			name = "Commodore 64", scene = "commodore_64",
+			name = "Commodore 64", scene = "commodore_64", launcher = true,
 			width_mm = 404, mesh_mm = 404, scale = 1.000000,
 			x = -0.017, z = 0.006
 		},
@@ -150,6 +151,7 @@ function M.preflight(p, machines)
 	end
 	optional(p.xml)
 	optional(p.emulators .. "applewin/AppleWin-x64.exe")
+	optional(p.emulators .. c64.directory .. "/x64sc.exe")
 	optional(p.emulators .. "flycast/flycast.exe")
 	optional(p.emulators .. "mednafen/mednafen.exe")
 	optional(p.emulators .. "mame/mame.exe")
@@ -207,7 +209,11 @@ local function local_entries(p, key)
 	local entries = {}
 	local mode = media.platforms[key] and media.platforms[key].cartridge
 	local files = paths.files(p.roms .. key)
-	if key == "mame" and #files > 0 then
+	if key == "commodore_64" then
+		for _, set in ipairs(c64.local_sets(files)) do
+			table.insert(entries, {title = M.title(set[1]), filename = set})
+		end
+	elseif key == "mame" and #files > 0 then
 		if not hg.IsFile(p.xml) then
 			return entries
 		end
