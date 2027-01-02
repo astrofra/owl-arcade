@@ -56,6 +56,13 @@ try {
         'data\assets_compiled\props\sega_megadrive\MD_Chassis.geo','data\assets_compiled\props\sega_megadrive\markings.png',
         'data\assets_compiled\screens\sega_megadrive\Screen.geo','data\assets_compiled\screens\sega_megadrive\boot.png',
         'data\assets_compiled\props\snes\SNES_42.geo','data\assets_compiled\props\snes\SNES_Cartridge.geo',
+        'data\nes.lua','data\assets_compiled\machines\nintendo_nes.scn',
+        'bin\emulators\punes\GPLv3.txt','bin\emulators\punes\winpthreads-COPYING.txt','bin\emulators\punes\THIRD_PARTY.md',
+        'bin\emulators\punes\punes64.exe','bin\emulators\punes\nes20db.xml','bin\emulators\punes\dip.cfg',
+        'bin\emulators\punes\avcodec-58.dll','bin\emulators\punes\avformat-58.dll','bin\emulators\punes\avutil-56.dll',
+        'bin\emulators\punes\cg.dll','bin\emulators\punes\cgGL.dll','bin\emulators\punes\libwinpthread-1.dll',
+        'bin\emulators\punes\swresample-3.dll','bin\emulators\punes\swscale-5.dll','bin\emulators\punes\COPYING.txt',
+        'bin\emulators\punes\FFmpeg-LGPLv2.1.txt','bin\emulators\punes\FFmpeg-LICENSE.md','bin\emulators\punes\puNES-src-v0.111.tar.gz',
         'data\cartridge.lua','data\snes.lua','licenses\lhasa.md','data\assets_compiled\machines\nintendo_snes.scn',
         'bin\emulators\bsnes\bsnes.exe','bin\emulators\bsnes\settings.bml','bin\emulators\bsnes\Database\Super Famicom.bml',
         'bin\emulators\bsnes\bsnes-src-v115.tar.gz','bin\emulators\bsnes\LICENSE.txt','bin\emulators\bsnes\GPLv3.txt',
@@ -89,7 +96,7 @@ try {
         }
     }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
-        Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|cpr)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
+        Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|nes|fds|cpr)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {
         if ($unwanted.Count -ne 2) { throw "Unexpected imported files. $unwanted" }
         foreach ($file in $unwanted) {
@@ -101,6 +108,7 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_megadrive")) { throw 'Mega Drive library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_master_system")) { throw 'Master System library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_snes")) { throw 'SNES library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_nes")) { throw 'NES library was not initialized.' }
     @'
 package.path = "data/?.lua;" .. package.path
 local p = require("paths").new("data")
@@ -119,6 +127,12 @@ args = require("commands").build(p, "nintendo_snes", {"Probe PAL.sfc"})
 assert(args[1] == p.root .. "/bin/emulators/bsnes/bsnes.exe")
 assert(args[2] == "--fullscreen" and args[3] == "--settings=" .. p.home .. "/bsnes.bml")
 assert(args[4] == "PAL;" .. file)
+file = p.roms .. "nintendo_nes/Probe PAL.nes"
+native.write(file, "NES\x1a\1" .. string.rep("\0", 11 + 16384))
+args = require("commands").build(p, "nintendo_nes", {"Probe PAL.nes"})
+assert(args[1] == p.root .. "/bin/emulators/punes/punes64.exe")
+assert(args[2] == "--portable" and args[3] == "--fullscreen" and args[4] == "yes")
+assert(args[#args - 2] == "--mode" and args[#args - 1] == "pal" and args[#args] == file)
 '@ | Set-Content -LiteralPath "$work\test-cartridges.lua" -Encoding ASCII
     Invoke-TestProcess "$app\lua.exe" $app """$work\test-cartridges.lua"""
     $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"

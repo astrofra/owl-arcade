@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga, Sega Master System, Sega Mega Drive, Super Nintendo or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga, Sega Master System, Sega Mega Drive, NES, Super Nintendo or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -8,7 +8,7 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eigh
 
 ## Install and run
 
-Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Gearsystem, BlastEm and bsnes for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Gearsystem, BlastEm, puNES and bsnes for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
@@ -22,10 +22,11 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
 | Sega Master System | `sega_master_system\` SMS, BIN, ROM or [archives](#sega-cartridges) | `gearsystem\Gearsystem.exe` included. No extra firmware required. |
 | Sega Mega Drive | `sega_megadrive\` BIN, GEN, MD, SMD, ROM or [archives](#sega-cartridges) | `blastem\blastem.exe` included. No extra firmware required. |
+| Nintendo NES | `nintendo_nes\` NES, BIN, ROM or [archives](#nintendo-nes) | `punes\punes64.exe` included. |
 | Super Nintendo | `nintendo_snes\` SFC, SMC, FIG, SWC, DEM, BIN, ROM or [archives](#super-nintendo) | `bsnes\bsnes.exe` included. |
 | Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
-All 18 machines list local files and Pouët downloads. The six platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
+All 18 machines list local files and Pouët downloads. The seven platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
 
 Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
 
@@ -135,7 +136,7 @@ Press **F10** from the carousel. Use Up and Down to select a row, Left and Right
 
 Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
 
-The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Super Nintendo and both Sega cartridge platforms skip archives without a usable ROM and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
+The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. NES, Super Nintendo and both Sega cartridge platforms skip archives without a usable ROM and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
 
 The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to combine [targets](documentation/pouet.md). Rebuild the native module with `0-build_native.bat` when updating a development checkout.
 
@@ -146,6 +147,7 @@ The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to co
 3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_master_system --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_megadrive --limit 50
+3-fetch_pouet.bat --resume --ranking thumbs --platform nintendo_nes --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform nintendo_snes --limit 50
 3-fetch_pouet.bat --resume --platform mame
 3-fetch_pouet.bat --dump C:\dumps\prods.json.gz --metadata-only --limit 10
@@ -153,7 +155,15 @@ The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to co
 
 The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads. Errors are logged to `last-error.log` in the library root.
 
-Super Nintendo, Master System and Mega Drive support ZIP, LHA and LZH archives directly, including LH1 compression. Other formats (7z, TAR.GZ, TGZ and RAR) depend on Windows `tar.exe`.
+NES, Super Nintendo, Master System and Mega Drive support ZIP, LHA and LZH archives directly, including LH1 compression. Other formats (7z, TAR.GZ, TGZ and RAR) depend on Windows `tar.exe`.
+
+### Nintendo NES
+
+Select **F10 → Platform → Nintendo NES → Download / resume**, or copy cartridges into `roms/nintendo_nes/`. Startup prepares cached downloads offline. The importer validates [iNES](https://www.nesdev.org/wiki/INES) and [NES 2.0](https://www.nesdev.org/wiki/NES_2.0) headers, trainer and ROM sizes. Tools, NSF files and Famicom Disk System images are excluded.
+
+[puNES 0.111](https://github.com/punesemu/puNES/releases/tag/v0.111) runs in portable full-screen mode. Filename tags PAL, NTSC, Dendy, 50Hz and 60Hz override detection. `project/nes.lua` lists PAL exceptions for Pouët releases with ambiguous headers, including [Quantum Disco Brothers](https://www.pouet.net/prod.php?which=26485) and [Kojiki](https://www.pouet.net/prod.php?which=31326). The emulator stores settings beside `punes64.exe`.
+
+For [2A07: A Space Odyssey](https://www.pouet.net/prod.php?which=91816), the PAL CRT filter approximates the composite colour blending described in the demo's readme.
 
 ### Super Nintendo
 

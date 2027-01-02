@@ -6,7 +6,7 @@ local arcade = require("arcade")
 local download = require("download")
 local catalog = require("catalog")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
-local manifest_version, index_version = 2, 4
+local manifest_version, index_version = 2, 5
 
 -- Use the carousel order for both the keyboard selector and batch jobs.
 M.all, M.labels = {}, {both = "CPC + Amiga", all = "All machines"}
@@ -152,6 +152,8 @@ local function collect(file, keys, on_index)
 	local function add(key, prod)
 		local ext = media.ext(download.filename(prod.download) or "")
 		if excluded[ext] then return end
+		-- Only self-contained NES cartridges. Famicom Disk System needs a BIOS.
+		if key == "nintendo_nes" and (ext == "fds" or ext == "nsf" or ext == "nsfe") then return end
 		-- Super Game Boy releases need an adapter cartridge and its own firmware.
 		if key == "nintendo_snes" and (ext == "gb" or ext == "gbc") then return end
 		table.insert(selected[key], {

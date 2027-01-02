@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bundle puNES 0.111 for Nintendo NES. Prepare cached iNES and NES 2.0 cartridges offline and apply PAL timing to demos with ambiguous headers.
+
 - Bundle bsnes v115 for Super Nintendo. Prepare cached cartridges offline, read legacy LH1 archives and launch in full screen with automatic region detection or PAL/NTSC filename overrides.
 
 - Bundle Gearsystem 3.9.29 for Sega Master System and launch in full screen at 50 Hz by default. Prepare existing Pouët downloads offline and keep the original archives.

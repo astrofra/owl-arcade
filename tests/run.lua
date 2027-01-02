@@ -667,6 +667,11 @@ local function snes_probe(hirom)
 		.. header .. string.rep("\0", 0x7ffc - 0x7fd6) .. "\0\x80\0\0"
 end
 
+local function nes_probe(flags, format, counts, program)
+	local header = "NES\x1a" .. string.char(program or 1, 0, flags or 0, format or 0, 0, counts or 0)
+	return header .. string.rep("\0", 6) .. "\x4c\0\x80" .. string.rep("\0", 16377) .. "\0\x80\0\0"
+end
+
 test("All machines rebuilds the old Pouet index, keeps each target separate and resumes", function()
 	local home = paths.new(p.project, root .. "/all platforms")
 	local filename = "pouetdatadump-prods-20261230.json"
@@ -709,6 +714,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 				return "\xf3" .. string.rep("\0", 254), "application/octet-stream", "", url
 			end
 			if url:match("%.sfc$") then return snes_probe(), "application/octet-stream", "", url end
+			if url:match("%.nes$") then return nes_probe(), "application/octet-stream", "", url end
 			if url:match("%.zip$") then
 				local bytes = zip({["media.iso"] = "mock disc"})
 				if disc then
@@ -720,7 +726,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			return "test", "application/octet-stream", "", url
 		end}
 	local data = pouet.update(home, opts)
-	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 2 and state.failed == 0)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 3 and state.failed == 0)
 	local list = catalog.machines()
 	local counts = catalog.load(home, list, data)
 	for i, machine in ipairs(list) do
@@ -731,7 +737,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 		else
 			local entry = machine.entries[1]
 			assert(counts[key] == 1 and entry.id == expected[key], key)
-			assert(entry.launchable == (key == "sega_master_system" or key == "nintendo_snes"), key)
+			assert(entry.launchable == (key == "sega_master_system" or key == "nintendo_snes" or key == "nintendo_nes"), key)
 			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == entry.download.url:match("[^/]+$"))
 		end
 	end
@@ -755,6 +761,71 @@ test("A broken staged ZIP cannot replace a saved download", function()
 	local file, reason = download.fetch(url, folder, "1.bin", get, true, true)
 	assert(not file and reason:find("invalid zip response"))
 	assert(native.read(target) == archive and not hg.IsFile(folder .. "/.download.part"))
+end)
+
+test("NES validates iNES and NES 2.0 cartridges and starts puNES in full screen", function()
+	local home = paths.new(p.project, root .. "/NES local")
+	local key, nes = "nintendo_nes", require("nes")
+	local dir, folder = home.emulators .. "punes", home.roms .. key
+	local rom = nes_probe()
+	assert(nes.decode(rom) == rom and not nes.decode(rom:sub(1, -2)))
+	assert(not nes.decode("NESM" .. rom) and not nes.decode(nes_probe(0, 0, 0, 0)))
+	assert(not nes.decode(nes_probe(4)) and nes.decode(nes_probe(4) .. string.rep("\0", 512)))
+	assert(not nes.decode(nes_probe(0, 8, 1)) and not nes.decode(nes_probe(0, 8, 0x10)))
+	assert(nes.decode(nes_probe(0, 8, 15, 14 << 2)))
+	assert(not nes.decode(nes_probe(0, 8, 15, (14 << 2) + 1)))
+	assert(nes.mode("demo.nes") == "auto" and nes.mode("demo.nes", 26485) == "pal")
+	assert(nes.mode("ntsc/intro-PAL.nes") == "pal" and nes.mode("demo-Dendy.nes") == "dendy")
+	assert(nes.mode("demo_ntsc.nes", 26485) == "ntsc")
+	local data = zip({["pack/demo.nes"] = rom, ["demo_n8.nes"] = rom,
+		["demo_vrc6.nes"] = rom, ["__MACOSX/._demo.nes"] = rom, ["song.nsf"] = rom})
+	native.write(folder .. "/Local test.zip", data)
+	native.write(folder .. "/Intro 60hz.bin", rom)
+	native.write(dir .. "/punes64.exe", "")
+	local args, cwd = commands.build(home, key, {"Local test.zip"}, "31326")
+	assert(cwd == dir and args[1] == dir .. "/punes64.exe")
+	assert(table.concat(args, " ", 2, #args - 1) ==
+		"--portable --fullscreen yes --fullscreen-window no --txt-on-screen no --mode pal")
+	assert(args[#args] == home.cache .. key .. "/demo.nes" and native.read(args[#args]) == rom)
+	args = commands.build(home, key, {"Local test.zip"}, "91816")
+	assert(table.concat(args, " ", 9, #args - 1) == "--mode pal --filter palcrtlmp")
+	args = commands.build(home, key, {"Intro 60hz.bin"})
+	assert(args[#args - 1] == "ntsc" and args[#args] == home.cache .. key .. "/Intro 60hz.nes")
+	assert(native.read(folder .. "/Local test.zip") == data)
+end)
+
+test("NES upgrades the cache offline and skips tools, sound files and disk images", function()
+	local key = "nintendo_nes"
+	local home = paths.new(p.project, root .. "/NES library")
+	local function entry(id, contents)
+		local rel = "_pouet/" .. id .. "-test/demo.zip"
+		native.write(home.roms .. key .. "/" .. rel, zip(contents))
+		return {id = tostring(id), title = "Test", filename = {rel}, launchable = false,
+			download = {local_archive = rel}, launch = {status = media.no_emulator}}
+	end
+	local entries = {entry(1, {["Demo.NES"] = nes_probe()}), entry(2, {["tool.exe"] = "unused"})}
+	native.write(home.manifest, native.encode({version = 2, platforms = {[key] = entries}}))
+	local data = pouet.load(home)
+	assert(data.platforms[key][1].launchable and not data.platforms[key][2].launchable)
+	assert(catalog.load(home, catalog.machines(), data)[key] == 1)
+	local prods = {}
+	for id, ext in ipairs({"zip", "zip", "fds", "nsf", "nsfe", "nes"}) do
+		prods[id] = {id = id, name = "Test", platforms = {{name = "NES/Famicom"}},
+			download = "https://example.invalid/" .. id .. "." .. ext}
+	end
+	local dump, state, calls = home.cache .. "prods.json", nil, 0
+	native.write(dump, native.encode({prods = prods}))
+	local opts = {dump = dump, keys = {key}, limit = 2,
+		progress = function(s) state = s end,
+		get = function(url)
+			calls = calls + 1
+			assert(url == "https://example.invalid/6.nes")
+			return nes_probe(), "application/octet-stream", "", url
+		end}
+	pouet.update(home, opts)
+	assert(calls == 1 and state.ready == 2 and state.cached == 1)
+	pouet.update(home, opts)
+	assert(calls == 1 and state.ready == 2 and state.cached == 2)
 end)
 
 test("SNES validates reset vectors, strips copier headers and passes timing to bsnes", function()

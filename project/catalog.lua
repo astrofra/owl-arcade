@@ -60,7 +60,7 @@ function M.machines()
 			tv = {node = "tv_medium_size", scale = 0.46, console_x = -0.15}
 		},
 		{
-			name = "Nintendo NES", scene = "nintendo_nes",
+			name = "Nintendo NES", scene = "nintendo_nes", launcher = true,
 			width_mm = 256, mesh_mm = 256, scale = 1.000000,
 			x = -0.003, z = 0.105
 		},
@@ -147,6 +147,8 @@ function M.preflight(p, machines)
 	end
 	optional(p.xml)
 	optional(p.emulators .. "mame/mame.exe")
+	optional(p.emulators .. "punes/punes64.exe")
+	optional(p.emulators .. "punes/nes20db.xml")
 	optional(p.emulators .. "blastem/blastem.exe")
 	optional(p.emulators .. "bsnes/bsnes.exe")
 	optional(p.emulators .. "bsnes/settings.bml")

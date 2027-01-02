@@ -19,7 +19,7 @@ M.platforms = {
 		["58436"] = true, ["68766"] = true, ["75945"] = true, ["88948"] = true
 	}},
 	nec_pcfx = {name = "NEC PC-FX", disc = true, ids = {["92977"] = true}},
-	nintendo_nes = {name = "NES/Famicom"},
+	nintendo_nes = {name = "NES/Famicom", cartridge = require("nes")},
 	snk_neo_geo_mvs = {name = "SNK Neo Geo MVS", ids = {
 		["59253"] = true, ["66697"] = true, ["93289"] = true
 	}},

@@ -68,6 +68,24 @@ Source: "works\models\sharp_x68000\attribution.txt"; DestDir: "{app}\licenses"; 
 Source: "works\models\sinclair_zx_spectrum_128k\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sinclair_zx_spectrum_128k.txt"; Flags: ignoreversion
 
 ; Bundle emulator programs only. Firmware and the user library are provisioned separately.
+Source: "bin\emulators\punes\punes64.exe"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\nes20db.xml"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\dip.cfg"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\avcodec-58.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\avformat-58.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\avutil-56.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\cg.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\cgGL.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\libwinpthread-1.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\swresample-3.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\swscale-5.dll"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\COPYING.txt"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\GPLv3.txt"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\winpthreads-COPYING.txt"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\FFmpeg-LGPLv2.1.txt"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\FFmpeg-LICENSE.md"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
+Source: "bin\emulators\punes\puNES-src-v0.111.tar.gz"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
 Source: "native\third_party\lhasa\COPYING.md"; DestDir: "{app}\licenses"; DestName: "lhasa.md"; Flags: ignoreversion
 Source: "bin\emulators\bsnes\bsnes.exe"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
 Source: "bin\emulators\bsnes\settings.bml"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion

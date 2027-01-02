@@ -5,6 +5,7 @@ local media = require("media")
 local arcade = require("arcade")
 local sega = require("sega")
 local snes = require("snes")
+local nes = require("nes")
 local cpc = require("cpc")
 local M = {}
 
@@ -41,7 +42,7 @@ local amiga_settings = {
 	"blitter_cycle_exact=true", "cycle_exact=true"
 }
 
-function M.build(p, key, files)
+function M.build(p, key, files, prod_id)
 	if not files or not files[1] then
 		error("No media selected", 0)
 	end
@@ -62,7 +63,11 @@ function M.build(p, key, files)
 	elseif media.platforms[key] and media.platforms[key].cartridge then
 		local rom, message = media.prepare(key, disk, p.cache .. key)
 		if not rom then error(message, 0) end
-		if key == "nintendo_snes" then
+		if key == "nintendo_nes" then
+			local dir = p.emulators .. "punes"
+			local exe = required(dir .. "/punes64.exe")
+			return nes.arguments(exe, rom, prod_id), dir
+		elseif key == "nintendo_snes" then
 			local dir = p.emulators .. "bsnes"
 			local exe = required(dir .. "/bsnes.exe")
 			local profile = p.home .. "/bsnes.bml"
@@ -137,7 +142,7 @@ function M.start(p, machine, entry)
 		return nil, reason
 	end
 	local ok, result = pcall(function()
-		local args, dir = M.build(p, machine.folder, entry.filename)
+		local args, dir = M.build(p, machine.folder, entry.filename, entry.id)
 		print("Launching", args[1], args[#args])
 		return native.spawn_emulator(args, dir)
 	end)
