@@ -7,8 +7,16 @@ __pycache__/
 /roms/*/_pouet/
 /roms/mame/*.zip
 /roms/sega_megadrive/
+/roms/sega_master_system/
 /bin/emulators/blastem/blastem.cfg
 /bin/emulators/blastem/sticky_path
+/bin/emulators/gearsystem/*
+!/bin/emulators/gearsystem/Gearsystem.exe
+!/bin/emulators/gearsystem/SDL3.dll
+!/bin/emulators/gearsystem/*.txt
+!/bin/emulators/gearsystem/THIRD_PARTY.md
+!/bin/emulators/gearsystem/Gearsystem-src-*.tar.gz
+!/bin/emulators/gearsystem/shaders/
 /bin/emulators/mame/*
 !/bin/emulators/mame/.gitkeep
 

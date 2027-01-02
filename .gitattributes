@@ -1,3 +1,4 @@
 # Keep the official emulator package byte-identical across checkouts.
 bin/emulators/blastem/** -text -whitespace linguist-vendored
 bin/emulators/blastem/tmss.md binary
+bin/emulators/gearsystem/** -text -whitespace linguist-vendored
