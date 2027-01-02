@@ -56,6 +56,9 @@ try {
         'data\assets_compiled\props\sega_megadrive\MD_Chassis.geo','data\assets_compiled\props\sega_megadrive\markings.png',
         'data\assets_compiled\screens\sega_megadrive\Screen.geo','data\assets_compiled\screens\sega_megadrive\boot.png',
         'data\assets_compiled\props\snes\SNES_42.geo','data\assets_compiled\props\snes\SNES_Cartridge.geo',
+        'data\cartridge.lua','data\snes.lua','licenses\lhasa.md','data\assets_compiled\machines\nintendo_snes.scn',
+        'bin\emulators\bsnes\bsnes.exe','bin\emulators\bsnes\settings.bml','bin\emulators\bsnes\Database\Super Famicom.bml',
+        'bin\emulators\bsnes\bsnes-src-v115.tar.gz','bin\emulators\bsnes\LICENSE.txt','bin\emulators\bsnes\GPLv3.txt',
         'licenses\amiga-memories.txt','data\assets_compiled\props\a500_cpu\a500_cpu.scn',
         'data\assets_compiled\props\a500_cpu\a500_ao.png',
         'data\assets_compiled\props\a500_cpu\amiga_case_grey-light.png','data\assets_compiled\props\a500_cpu\case_orm.png',
@@ -86,7 +89,7 @@ try {
         }
     }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
-        Where-Object { $_.Name -match '\.py[cw]?$|\.rom$|\.sms$|\.cpr$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
+        Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|cpr)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {
         if ($unwanted.Count -ne 2) { throw "Unexpected imported files. $unwanted" }
         foreach ($file in $unwanted) {
@@ -97,6 +100,7 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_megadrive")) { throw 'Mega Drive library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_master_system")) { throw 'Master System library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_snes")) { throw 'SNES library was not initialized.' }
     @'
 package.path = "data/?.lua;" .. package.path
 local p = require("paths").new("data")
@@ -107,8 +111,16 @@ local args = require("commands").build(p, key, {"test.sms"})
 assert(args[1] == p.root .. "/bin/emulators/gearsystem/Gearsystem.exe")
 assert(args[2] == "--portable" and args[3] == "--fullscreen")
 assert(#require("owl_native").read(args[4]) == 32768)
-'@ | Set-Content -LiteralPath "$work\test-sms.lua" -Encoding ASCII
-    Invoke-TestProcess "$app\lua.exe" $app """$work\test-sms.lua"""
+local native = require("owl_native")
+assert(type(native.lha) == "function")
+file = p.roms .. "nintendo_snes/Probe PAL.sfc"
+native.write(file, "\x78" .. string.rep("\0", 0x7ffb) .. "\0\x80\0\0")
+args = require("commands").build(p, "nintendo_snes", {"Probe PAL.sfc"})
+assert(args[1] == p.root .. "/bin/emulators/bsnes/bsnes.exe")
+assert(args[2] == "--fullscreen" and args[3] == "--settings=" .. p.home .. "/bsnes.bml")
+assert(args[4] == "PAL;" .. file)
+'@ | Set-Content -LiteralPath "$work\test-cartridges.lua" -Encoding ASCII
+    Invoke-TestProcess "$app\lua.exe" $app """$work\test-cartridges.lua"""
     $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"
     if (!(Select-String -LiteralPath $ini -Pattern '^fullscreen\s*=\s*true$')) { throw 'Missing fullscreen default.' }
     $windowed = "[display]`r`nfullscreen = false`r`n"

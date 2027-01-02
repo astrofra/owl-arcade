@@ -658,6 +658,15 @@ local function zip(files)
 	return data .. directory .. "PK\5\6" .. string.pack("<I2I2I2I2I4I4I2", 0, 0, count, count, #directory, #data, 0)
 end
 
+-- A minimal reset vector at $8000 and a short loop. No commercial cartridge data.
+local function snes_probe(hirom)
+	local bank = hirom and 0x8000 or 0
+	local code = "\x78\x80\xfe"
+	local header = string.char(hirom and 0x21 or 0x20)
+	return string.rep("\0", bank) .. code .. string.rep("\0", 0x7fd5 - #code)
+		.. header .. string.rep("\0", 0x7ffc - 0x7fd6) .. "\0\x80\0\0"
+end
+
 test("All machines rebuilds the old Pouet index, keeps each target separate and resumes", function()
 	local home = paths.new(p.project, root .. "/all platforms")
 	local filename = "pouetdatadump-prods-20261230.json"
@@ -699,6 +708,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			if url:match("%.sms$") then
 				return "\xf3" .. string.rep("\0", 254), "application/octet-stream", "", url
 			end
+			if url:match("%.sfc$") then return snes_probe(), "application/octet-stream", "", url end
 			if url:match("%.zip$") then
 				local bytes = zip({["media.iso"] = "mock disc"})
 				if disc then
@@ -710,7 +720,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			return "test", "application/octet-stream", "", url
 		end}
 	local data = pouet.update(home, opts)
-	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 1 and state.failed == 0)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 2 and state.failed == 0)
 	local list = catalog.machines()
 	local counts = catalog.load(home, list, data)
 	for i, machine in ipairs(list) do
@@ -721,7 +731,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 		else
 			local entry = machine.entries[1]
 			assert(counts[key] == 1 and entry.id == expected[key], key)
-			assert(entry.launchable == (key == "sega_master_system"), key)
+			assert(entry.launchable == (key == "sega_master_system" or key == "nintendo_snes"), key)
 			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == entry.download.url:match("[^/]+$"))
 		end
 	end
@@ -745,6 +755,93 @@ test("A broken staged ZIP cannot replace a saved download", function()
 	local file, reason = download.fetch(url, folder, "1.bin", get, true, true)
 	assert(not file and reason:find("invalid zip response"))
 	assert(native.read(target) == archive and not hg.IsFile(folder .. "/.download.part"))
+end)
+
+test("SNES validates reset vectors, strips copier headers and passes timing to bsnes", function()
+	local key = "nintendo_snes"
+	assert(by_scene[key].launcher and by_scene[key].folder == key)
+	local home = paths.new(p.project, root .. "/Super Nintendo")
+	local folder, dir = home.roms .. key, home.emulators .. "bsnes"
+	local function prepare(name, bytes)
+		native.write(folder .. "/" .. name, bytes)
+		return media.prepare(key, folder .. "/" .. name, home.cache .. key)
+	end
+	local lo, hi = snes_probe(), snes_probe(true)
+	assert(prepare("raw.sfc", lo) == folder .. "/raw.sfc")
+	assert(native.read(prepare("raw.bin", hi)) == hi)
+	local prefixed = string.rep("\xaa", 512) .. lo .. string.rep("\0", 8192)
+	assert(native.read(prepare("old.dem", prefixed)) == prefixed:sub(513))
+	assert(native.read(folder .. "/old.dem") == prefixed)
+	assert(not prepare("empty.smc", string.rep("\0", 32768)))
+	assert(not prepare("wrong.bin", string.rep("\xff", 32768)))
+	assert(not prepare("Game Boy.gb", lo))
+	local archive = zip({["pack/Intro NTSC.smc"] = hi, ["pack/Intro PAL.smc"] = prefixed,
+		["__MACOSX/._fake.sfc"] = hi, ["track.spc"] = "unused", ["unrelated.exe"] = "unused"})
+	native.write(folder .. "/Local test.zip", archive)
+	native.write(dir .. "/bsnes.exe", "")
+	native.write(dir .. "/settings.bml", "original")
+	local args, cwd = commands.build(home, key, {"Local test.zip"})
+	assert(cwd == dir and args[1] == dir .. "/bsnes.exe" and args[2] == "--fullscreen")
+	local profile = home.home .. "/bsnes.bml"
+	assert(args[3] == "--settings=" .. profile and native.read(profile) == "original")
+	assert(args[4] == "PAL;" .. home.cache .. key .. "/Intro PAL.sfc")
+	assert(native.read(args[4]:sub(5)) == prefixed:sub(513))
+	native.write(profile, "custom")
+	native.write(folder .. "/Probe-NTSC.sfc", hi)
+	assert(commands.build(home, key, {"Probe-NTSC.sfc"})[4] == "NTSC;" .. folder .. "/Probe-NTSC.sfc")
+	assert(commands.build(home, key, {"raw.sfc"})[4] == folder .. "/raw.sfc")
+	assert(native.read(profile) == "custom")
+end)
+
+test("SNES upgrades LZH archives offline, checks CRC and skips Super Game Boy", function()
+	local key = "nintendo_snes"
+	local home = paths.new(p.project, root .. "/SNES library")
+	local rom, name = snes_probe(), "test.smc"
+	-- Construct an uncompressed level 0 LHA member.
+	local crc = 0
+	for i = 1, #rom do
+		crc = crc ~ rom:byte(i)
+		for bit = 1, 8 do crc = (crc >> 1) ~ ((crc & 1) == 1 and 0xa001 or 0) end
+	end
+	local header = "-lh0-" .. string.pack("<I4I4I4BBB", #rom, #rom, 0, 0x20, 0, #name)
+		.. name .. string.pack("<I2", crc)
+	local sum = 0
+	for i = 1, #header do sum = sum + header:byte(i) end
+	local archive = string.char(#header, sum & 255) .. header .. rom .. "\0"
+	local rel = "_pouet/23-test/old.lzh"
+	local file = home.roms .. key .. "/" .. rel
+	native.write(file, archive)
+	assert(native.lha(file)[1] == name and native.lha(file, name) == rom)
+	assert(not pcall(native.lha, file, "missing.smc"))
+	local entry = {id = "23", title = "Test", filename = {rel}, launchable = false,
+		download = {local_archive = rel}, launch = {status = "Downloaded. No emulator configured."}}
+	native.write(home.manifest, native.encode({version = 2, platforms = {[key] = {entry}}}))
+	local reader = native.lha
+	native.lha = nil
+	local pending = pouet.load(home).platforms[key][1]
+	native.lha = reader
+	assert(pending.launch.status == entry.launch.status and not pending.launchable)
+	local data = pouet.load(home)
+	entry = data.platforms[key][1]
+	assert(entry.launchable and entry.filename[1] == "_pouet/23-test/media/test.sfc")
+	assert(native.read(file) == archive)
+	local dump = home.cache .. "prods.json"
+	local function prod(id, ext)
+		return {id = id, name = "Test", platforms = {{name = "SNES/Super Famicom"}},
+			download = "https://example.invalid/" .. id .. "." .. ext}
+	end
+	native.write(dump, native.encode({prods = {prod(22, "gb"), prod(23, "lzh"), prod(24, "zip")}}))
+	local state, calls = nil, 0
+	data = pouet.update(home, {dump = dump, keys = {key}, limit = 2,
+		progress = function(s) state = s end,
+		get = function(url)
+			calls = calls + 1
+			assert(url == "https://example.invalid/24.zip")
+			return zip({["test.sfc"] = rom}), "application/zip", "", url
+		end})
+	assert(calls == 1 and state.cached == 1 and state.ready == 2 and state.failed == 0)
+	native.write(file, archive:sub(1, -3) .. "\xff\0")
+	assert(not pcall(native.lha, file, name))
 end)
 
 test("Master System selects SMS cartridges, strips copier headers and launches Gearsystem", function()

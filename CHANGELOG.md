@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bundle bsnes v115 for Super Nintendo. Prepare cached cartridges offline, read legacy LH1 archives and launch in full screen with automatic region detection or PAL/NTSC filename overrides.
+
 - Bundle Gearsystem 3.9.29 for Sega Master System and launch in full screen at 50 Hz by default. Prepare existing Pouët downloads offline and keep the original archives.
 - Download Pouët productions for all 18 carousel machines. Select one machine or **All machines** in F10, or use `--platform all`. Browse the 14 new libraries without an emulator.
 - Stream large disc archives to disk and retry temporary Windows file locks when saving downloads and progress.

@@ -1,13 +1,6 @@
 local hg = require("harfang")
 local native = require("owl_native")
-local paths = require("paths")
 local M = {}
-
-local packed = {zip = true, ["7z"] = true, rar = true, tgz = true}
-
-local function extension(name)
-	return name:lower():match("%.([%w]+)$") or ""
-end
 
 -- BlastEm 1.0.0 can crash when opening an SMD file directly. Skip the copier
 -- header and interleave each block's two byte lanes into a raw cartridge.
@@ -69,87 +62,30 @@ local function master_system(bytes, ext)
 	if op == 0xf3 or op == 0xc3 or op == 0x18 or op == 0x31 then return align_sms(bytes) end
 end
 
-local systems = {
-	gen = {name = "Mega Drive", decode = megadrive, raw = ".bin",
-		extensions = {bin = true, gen = true, md = true, smd = true, rom = true}},
-	sms = {name = "Master System", decode = master_system, raw = ".sms",
-		extensions = {bin = true, sms = true, rom = true}}
-}
-
-function M.supports(mode, name)
-	local ext = extension(name)
-	if name:lower() == "readme.md" then return false end
-	return systems[mode].extensions[ext] or packed[ext] or name:lower():match("%.tar%.gz$") ~= nil
-end
-
-local function save(destination, name, data, bytes, raw)
-	if data ~= bytes or raw == ".sms" then name = name:gsub("%.[%w]+$", raw) end
-	local output = destination .. "/" .. name
-	native.write(output, bytes)
-	return output
-end
-
-local function priority(mode, path)
+local function priority(path)
 	local lower = path:lower()
-	if mode == "sms" then
-		if extension(lower) ~= "sms" then return 5 end
-		if lower:find("(normal)", 1, true) then return 0 end
-		if lower:find("(3d)", 1, true) then return 4 end
-	end
 	-- Overdrive includes patches for other emulators alongside the hardware ROM.
 	if lower:find("hardware", 1, true) or lower:find("blastem", 1, true) then return 0 end
 	if lower:find("emulator", 1, true) or lower:find("source", 1, true) then return 3 end
 	return lower:find("50hz", 1, true) and 1 or 2
 end
 
-local function archive_reader(file)
-	if extension(file) == "zip" then
-		return native.zip(file), function(member) return native.zip(file, member) end
-	end
-	-- Windows bsdtar streams the chosen member to stdout. Archive paths are
-	-- never passed to a shell or used as output paths.
-	local dir = paths.absolute(native.env("SystemRoot") .. "/System32")
-	local tar = dir .. "/tar.exe"
-	if not hg.IsFile(tar) then return nil, "Windows tar.exe required for this archive" end
-	local names = {}
-	for name in native.capture({tar, "-tf", file}, dir):gmatch("[^\r\n]+") do
-		if not name:find("[*?%[%]]") then names[#names + 1] = name end
-	end
-	return names, function(member)
-		return native.capture({tar, "-xOf", file, "--", member}, dir, true)
-	end
-end
+M.gen = {
+	name = "Mega Drive", decode = megadrive, raw = ".bin", priority = priority,
+	extensions = {bin = true, gen = true, md = true, smd = true, rom = true}
+}
 
-function M.prepare(mode, file, destination)
-	local system = systems[mode]
-	local ext = extension(file)
-	if system.extensions[ext] then
-		local original = native.read(file)
-		local bytes = system.decode(original, ext)
-		if not bytes then return nil, "Invalid " .. system.name .. " cartridge" end
-		if bytes == original and (mode ~= "sms" or ext == "sms") then return file end
-		return save(destination, file:match("[^/\\]+$"), original, bytes, system.raw)
-	end
-	if not M.supports(mode, file) then return nil, "Unsupported " .. system.name .. " archive" end
-	local names, read = archive_reader(file)
-	if not names then return nil, read end
-	local candidates = {}
-	for _, path in ipairs(names) do
-		local name = path:match("[^/\\]+$")
-		if paths.safe_name(name) and system.extensions[extension(name)] and not name:match("^%._") then
-			candidates[#candidates + 1] = {path = path, name = name, score = priority(mode, path)}
-		end
-	end
-	table.sort(candidates, function(a, b)
-		if a.score ~= b.score then return a.score < b.score end
-		return a.path < b.path
-	end)
-	for _, item in ipairs(candidates) do
-		local ok, data = pcall(read, item.path)
-		local bytes = ok and system.decode(data, extension(item.name))
-		if bytes then return save(destination, item.name, data, bytes, system.raw) end
-	end
-	return nil, "No " .. system.name .. " cartridge in archive"
+M.sms = {
+	name = "Master System", decode = master_system, raw = ".sms", normalize = true,
+	extensions = {bin = true, sms = true, rom = true}
+}
+
+function M.sms.priority(path, ext)
+	if ext ~= "sms" then return 5 end
+	local lower = path:lower()
+	if lower:find("(normal)", 1, true) then return 0 end
+	if lower:find("(3d)", 1, true) then return 4 end
+	return priority(path)
 end
 
 -- Gearsystem reads versioned portable settings beside the executable.

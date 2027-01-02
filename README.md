@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga, Sega Master System, Sega Mega Drive or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga, Sega Master System, Sega Mega Drive, Super Nintendo or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -8,7 +8,7 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eigh
 
 ## Install and run
 
-Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Gearsystem and BlastEm for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Gearsystem, BlastEm and bsnes for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
@@ -22,9 +22,10 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
 | Sega Master System | `sega_master_system\` SMS, BIN, ROM or [archives](#sega-cartridges) | `gearsystem\Gearsystem.exe` included. No extra firmware required. |
 | Sega Mega Drive | `sega_megadrive\` BIN, GEN, MD, SMD, ROM or [archives](#sega-cartridges) | `blastem\blastem.exe` included. No extra firmware required. |
+| Super Nintendo | `nintendo_snes\` SFC, SMC, FIG, SWC, DEM, BIN, ROM or [archives](#super-nintendo) | `bsnes\bsnes.exe` included. |
 | Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
-All 18 machines list local files and Pouët downloads. The five platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
+All 18 machines list local files and Pouët downloads. The six platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
 
 Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
 
@@ -56,6 +57,7 @@ tests\run.bat
 ```
 
 - `native/` builds `owl_native.dll` against the Lua headers in `harfang3d/extern/lua/src` and `build/lua-cmake-bullet/extern/lua/Release/lua54.lib`. Use `-DLUA_LIB=...` to override the import library.
+- Rebuild with `0-build_native.bat` for LHA/LZH support. CMake compiles [Lhasa 0.6.0](https://github.com/fragglet/lhasa/releases/tag/v0.6.0) from `native/third_party/lhasa` into the native module.
 - WinHTTP handles downloads. Win32 handles process creation and polling. The module uses HARFANG's nlohmann/json and Assimp's pugixml sources. The static x64 /MD dependencies are minizip-ng, zlib, bzip2, zstd and liblzma. Their default prefix is `build/sfm/installed/x64-windows-static-md-release` under `HARFANG_ROOT`. Override with `0-build_native.bat -DDEPS_ROOT=...`.
 - `install/assetc/assetc.exe` compiles `project/resources/` into `project/assets_compiled/`. The app mounts only the compiled output. `--smoke` renders the intro and all carousel entries offline with a fixed time step, then exits.
 - `install/lua_bullet/hg_lua/` supplies the interpreter, launcher and runtime DLLs. The installed launcher reads `data/launcher.json` and runs `data/main.lua`.
@@ -133,7 +135,7 @@ Press **F10** from the carousel. Use Up and Down to select a row, Left and Right
 
 Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
 
-The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Both Sega cartridge platforms skip archives without a usable ROM and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
+The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Super Nintendo and both Sega cartridge platforms skip archives without a usable ROM and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
 
 The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to combine [targets](documentation/pouet.md). Rebuild the native module with `0-build_native.bat` when updating a development checkout.
 
@@ -144,15 +146,24 @@ The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to co
 3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_master_system --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_megadrive --limit 50
+3-fetch_pouet.bat --resume --ranking thumbs --platform nintendo_snes --limit 50
 3-fetch_pouet.bat --resume --platform mame
 3-fetch_pouet.bat --dump C:\dumps\prods.json.gz --metadata-only --limit 10
 ```
 
 The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads. Errors are logged to `last-error.log` in the library root.
 
+Super Nintendo, Master System and Mega Drive support ZIP, LHA and LZH archives directly, including LH1 compression. Other formats (7z, TAR.GZ, TGZ and RAR) depend on Windows `tar.exe`.
+
+### Super Nintendo
+
+Select **F10 → Platform → Super Nintendo**, then **Download / resume**, or copy cartridges into `roms/nintendo_snes/`. The first launch prepares existing downloads offline and preserves the originals. The importer checks reset vectors and strips copier headers from playback copies. Super Game Boy titles are excluded.
+
+[bsnes v115](https://github.com/bsnes-emu/bsnes/releases/tag/v115) runs in full screen. PAL, NTSC, 50Hz and 60Hz filename tags override automatic region detection. Owl Arcade creates `bsnes.bml` in the library root on first use. The matching source archive and licenses ship alongside the executable.
+
 ### Sega cartridges
 
-Select **Sega Master System** or **Sega Mega Drive** under **F10 → Platform**, then **Download / resume**. You can also drop cartridges or archives into the folders listed above. ZIP extraction is built in. Other archives (7z, TAR.GZ, TGZ and RAR) depend on the formats supported by Windows `tar.exe`.
+Select **Sega Master System** or **Sega Mega Drive** under **F10 → Platform**, then **Download / resume**. You can also drop cartridges or archives into the folders listed above.
 
 - **Master System** uses `Gearsystem.exe --portable --fullscreen`. The first run prepares previously downloaded cartridges offline. The importer prefers SMS files and standard versions over stereoscopic variants. BIN and ROM files require a [Master System header](https://www.smspower.org/Development/ROMHeader). Short intros are padded to whole KiB on a copy. Owl Arcade creates `bin\emulators\gearsystem\config.ini` once. The initial setting is PAL (50 Hz) for demos such as Rise and Sine. Change `[Emulator] Region` to `1` for NTSC or `0` for auto detection.
 - **Mega Drive** uses `blastem.exe -m gen`. The importer prefers hardware or BlastEm builds, then 50 Hz variants. It decodes interleaved SMD cartridges into raw BIN files. Sega CD, 32X and split SMD images are unsupported.

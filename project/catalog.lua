@@ -3,7 +3,7 @@ local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
 local commands = require("commands")
-local sega = require("sega")
+local cartridge = require("cartridge")
 local M = {}
 
 -- Chassis measurements and projection method in documentation/lineup.md.
@@ -98,7 +98,7 @@ function M.machines()
 			tv = {node = "tv_medium_size", scale = 0.963}
 		},
 		{
-			name = "Super Nintendo", scene = "nintendo_snes",
+			name = "Super Nintendo", scene = "nintendo_snes", launcher = true,
 			width_mm = 200, mesh_mm = 203.1, scale = 0.984737,
 			x = -0.051, z = 0.053,
 			tv = {node = "tv_medium_size", scale = 0.54, console_z = 0.08}
@@ -148,6 +148,8 @@ function M.preflight(p, machines)
 	optional(p.xml)
 	optional(p.emulators .. "mame/mame.exe")
 	optional(p.emulators .. "blastem/blastem.exe")
+	optional(p.emulators .. "bsnes/bsnes.exe")
+	optional(p.emulators .. "bsnes/settings.bml")
 	optional(p.emulators .. "gearsystem/Gearsystem.exe")
 	optional(p.emulators .. "gearsystem/SDL3.dll")
 	optional(p.emulators .. "winuae/winuae64.exe")
@@ -218,7 +220,7 @@ local function local_entries(p, key)
 			local last = entries[#entries]
 			if key == "amiga" and last and same_set(last.filename[1], file) then
 				table.insert(last.filename, file)
-			elseif not mode or sega.supports(mode, file) then
+			elseif not mode or cartridge.supports(mode, file) then
 				table.insert(entries, {title = M.title(file), filename = {file}})
 			end
 		end

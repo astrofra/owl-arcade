@@ -6,7 +6,7 @@ local arcade = require("arcade")
 local download = require("download")
 local catalog = require("catalog")
 local M = {index = "https://data.pouet.net/json.php", limit = 50, keys = {"amstrad_cpc", "amiga"}}
-local manifest_version, index_version = 2, 3
+local manifest_version, index_version = 2, 4
 
 -- Use the carousel order for both the keyboard selector and batch jobs.
 M.all, M.labels = {}, {both = "CPC + Amiga", all = "All machines"}
@@ -150,7 +150,10 @@ local function collect(file, keys, on_index)
 		if not spec.ids then platforms[spec.name] = key end
 	end
 	local function add(key, prod)
-		if excluded[media.ext(download.filename(prod.download) or "")] then return end
+		local ext = media.ext(download.filename(prod.download) or "")
+		if excluded[ext] then return end
+		-- Super Game Boy releases need an adapter cartridge and its own firmware.
+		if key == "nintendo_snes" and (ext == "gb" or ext == "gbc") then return end
 		table.insert(selected[key], {
 			id = tostring(prod.id), name = prod.name, year = release_year(prod), download = prod.download,
 			rank = tonumber(prod.rank) or 0, voteup = tonumber(prod.voteup) or 0,
@@ -272,7 +275,7 @@ local function prepare_launch(root, key, file, entry)
 	return ok
 end
 
--- Older libraries stored SMS downloads as browse-only archives. Prepare them
+-- Older libraries stored cartridge downloads as browse-only archives. Prepare them
 -- offline, retaining the original archive even when it contains only tools.
 local function upgrade_cartridges(p, manifest)
 	local changed = false
@@ -282,8 +285,11 @@ local function upgrade_cartridges(p, manifest)
 			for _, entry in ipairs(manifest.platforms[key] or {}) do
 				local archive = entry.download and entry.download.local_archive
 				local file = paths.media_path(p.roms .. key, archive)
+				-- Keep the upgrade pending if a checkout still has the old native module.
+				local ext = file and media.ext(file)
+				local needs_lhasa = (ext == "lha" or ext == "lzh") and not native.lha
 				if file and entry.launch and entry.launch.status == media.no_emulator
-					and archive:match("^_pouet/%d+%-[%w%-]+/[^/]+$") and hg.IsFile(file) then
+					and not needs_lhasa and archive:match("^_pouet/%d+%-[%w%-]+/[^/]+$") and hg.IsFile(file) then
 					prepare_launch(root, key, file, entry)
 					changed = true
 				end

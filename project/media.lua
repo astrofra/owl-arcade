@@ -2,6 +2,7 @@ local native = require("owl_native")
 local paths = require("paths")
 local arcade = require("arcade")
 local sega = require("sega")
+local cartridge = require("cartridge")
 local M = {}
 M.no_emulator = "Downloaded. No emulator configured."
 
@@ -23,13 +24,13 @@ M.platforms = {
 		["59253"] = true, ["66697"] = true, ["93289"] = true
 	}},
 	sega_dreamcast = {name = "Dreamcast", disc = true},
-	sega_master_system = {name = "SEGA Master System", cartridge = "sms"},
-	sega_megadrive = {name = "SEGA Genesis/Mega Drive", cartridge = "gen"},
+	sega_master_system = {name = "SEGA Master System", cartridge = sega.sms},
+	sega_megadrive = {name = "SEGA Genesis/Mega Drive", cartridge = sega.gen},
 	sharp_x68000 = {name = "Sharp X68000", ids = {
 		["94992"] = true, ["94996"] = true, ["105713"] = true
 	}},
 	sinclair_zx_spectrum_128k = {name = "ZX Spectrum"},
-	nintendo_snes = {name = "SNES/Super Famicom"},
+	nintendo_snes = {name = "SNES/Super Famicom", cartridge = require("snes")},
 	-- Pouët groups Z80 TRS-80 releases with incompatible CoCo and Dragon titles.
 	tandy_trs_80 = {name = "Tandy TRS-80 III", ids = {
 		["51828"] = true, ["52333"] = true, ["52334"] = true, ["52335"] = true,
@@ -71,7 +72,7 @@ function M.prepare(key, archive, destination, id)
 	if key == "mame" then
 		return arcade.prepare(archive, destination, id)
 	elseif M.platforms[key].cartridge then
-		return sega.prepare(M.platforms[key].cartridge, archive, destination)
+		return cartridge.prepare(M.platforms[key].cartridge, archive, destination)
 	end
 	local extensions = M.platforms[key].extensions
 	if not extensions then return nil, M.no_emulator end

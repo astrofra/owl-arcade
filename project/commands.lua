@@ -4,6 +4,7 @@ local paths = require("paths")
 local media = require("media")
 local arcade = require("arcade")
 local sega = require("sega")
+local snes = require("snes")
 local cpc = require("cpc")
 local M = {}
 
@@ -61,7 +62,15 @@ function M.build(p, key, files)
 	elseif media.platforms[key] and media.platforms[key].cartridge then
 		local rom, message = media.prepare(key, disk, p.cache .. key)
 		if not rom then error(message, 0) end
-		if key == "sega_master_system" then
+		if key == "nintendo_snes" then
+			local dir = p.emulators .. "bsnes"
+			local exe = required(dir .. "/bsnes.exe")
+			local profile = p.home .. "/bsnes.bml"
+			if not hg.IsFile(profile) then
+				native.write(profile, native.read(required(dir .. "/settings.bml")))
+			end
+			return {exe, "--fullscreen", "--settings=" .. profile, snes.argument(rom)}, dir
+		elseif key == "sega_master_system" then
 			local dir = p.emulators .. "gearsystem"
 			local exe = required(dir .. "/Gearsystem.exe")
 			required(dir .. "/SDL3.dll")

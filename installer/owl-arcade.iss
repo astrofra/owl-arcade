@@ -68,6 +68,13 @@ Source: "works\models\sharp_x68000\attribution.txt"; DestDir: "{app}\licenses"; 
 Source: "works\models\sinclair_zx_spectrum_128k\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sinclair_zx_spectrum_128k.txt"; Flags: ignoreversion
 
 ; Bundle emulator programs only. Firmware and the user library are provisioned separately.
+Source: "native\third_party\lhasa\COPYING.md"; DestDir: "{app}\licenses"; DestName: "lhasa.md"; Flags: ignoreversion
+Source: "bin\emulators\bsnes\bsnes.exe"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
+Source: "bin\emulators\bsnes\settings.bml"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
+Source: "bin\emulators\bsnes\Database\Super Famicom.bml"; DestDir: "{app}\bin\emulators\bsnes\Database"; Flags: ignoreversion
+Source: "bin\emulators\bsnes\*.txt"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
+Source: "bin\emulators\bsnes\CREDITS.md"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
+Source: "bin\emulators\bsnes\bsnes-src-v115.tar.gz"; DestDir: "{app}\bin\emulators\bsnes"; Flags: ignoreversion
 Source: "bin\emulators\blastem\blastem.exe"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
 Source: "bin\emulators\blastem\SDL2.dll"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
 Source: "bin\emulators\blastem\default.cfg"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
