@@ -9,6 +9,15 @@ __pycache__/
 /roms/sega_megadrive/
 /roms/sega_master_system/
 /roms/nintendo_snes/
+/roms/nintendo_nes/
+/bin/emulators/punes/*
+!/bin/emulators/punes/punes64.exe
+!/bin/emulators/punes/*.dll
+!/bin/emulators/punes/dip.cfg
+!/bin/emulators/punes/nes20db.xml
+!/bin/emulators/punes/*.txt
+!/bin/emulators/punes/*.md
+!/bin/emulators/punes/puNES-src-*.tar.gz
 /bsnes.bml
 /bin/emulators/bsnes/States/
 /bin/emulators/bsnes/Saves/

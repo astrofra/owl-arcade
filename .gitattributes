@@ -3,4 +3,5 @@ bin/emulators/blastem/** -text -whitespace linguist-vendored
 bin/emulators/blastem/tmss.md binary
 bin/emulators/gearsystem/** -text -whitespace linguist-vendored
 bin/emulators/bsnes/** -text -whitespace linguist-vendored
+bin/emulators/punes/** -text -whitespace linguist-vendored
 native/third_party/lhasa/** -text -whitespace linguist-vendored
