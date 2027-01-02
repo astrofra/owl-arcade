@@ -2,6 +2,8 @@
   #error Run 4-build_installer.ps1 from the repository root.
 #endif
 
+#define AppleWinRelease SourcePath + "..\bin\emulators\applewin\release.ini"
+
 [Setup]
 AppId={{6B191B12-E9C7-41A6-8663-14017F5344B5}
 AppName=Owl Arcade
@@ -28,6 +30,9 @@ SolidCompression=yes
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+#if Ver >= EncodeVer(6,7,2)
+Name: "applewin"; Description: "Download AppleWin x64 for Apple //e from GitHub (4 MB)"; GroupDescription: "Optional emulators"
+#endif
 
 [Dirs]
 Name: "{app}\bin\emulators\caprice\rom"
@@ -68,6 +73,11 @@ Source: "works\models\sharp_x68000\attribution.txt"; DestDir: "{app}\licenses"; 
 Source: "works\models\sinclair_zx_spectrum_128k\attribution.txt"; DestDir: "{app}\licenses"; DestName: "sinclair_zx_spectrum_128k.txt"; Flags: ignoreversion
 
 ; Bundle emulator programs only. Firmware and the user library are provisioned separately.
+Source: "bin\emulators\applewin\release.ini"; DestDir: "{app}\bin\emulators\applewin"; Flags: ignoreversion
+Source: "bin\emulators\applewin\install.ps1"; DestDir: "{app}\bin\emulators\applewin"; Flags: ignoreversion
+#if Ver >= EncodeVer(6,7,2)
+Source: "{#ReadIni(AppleWinRelease, "AppleWin", "Url")}"; DestName: "AppleWin.zip"; DestDir: "{app}\bin\emulators\applewin"; ExternalSize: 3106223; Hash: "{#ReadIni(AppleWinRelease, "AppleWin", "SHA256")}"; Excludes: "*.dsk,*.po,*.sym,*.chm,*.inf,AppleWin.exe,Debugger*.txt,History.txt"; Flags: external download extractarchive ignoreversion; Tasks: applewin
+#endif
 Source: "bin\emulators\punes\punes64.exe"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
 Source: "bin\emulators\punes\nes20db.xml"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion
 Source: "bin\emulators\punes\dip.cfg"; DestDir: "{app}\bin\emulators\punes"; Flags: ignoreversion

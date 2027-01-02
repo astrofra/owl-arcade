@@ -33,6 +33,9 @@ int env(lua_State *L) {
 
 // Quote one argument according to the Microsoft C runtime argv rules.
 static std::wstring quote(const std::wstring &arg) {
+	// AppleWin parses WinMain's raw command line and rejects quoted switches.
+	if (!arg.empty() && arg.find_first_of(L" \t\r\n\"") == std::wstring::npos)
+		return arg;
 	std::wstring result = L"\"";
 	size_t slashes = 0;
 	for (wchar_t c : arg) {

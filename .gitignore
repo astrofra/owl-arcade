@@ -10,6 +10,12 @@ __pycache__/
 /roms/sega_master_system/
 /roms/nintendo_snes/
 /roms/nintendo_nes/
+/roms/apple_2/*
+!/roms/apple_2/.gitkeep
+/applewin.ini
+/bin/emulators/applewin/*
+!/bin/emulators/applewin/release.ini
+!/bin/emulators/applewin/install.ps1
 /bin/emulators/punes/*
 !/bin/emulators/punes/punes64.exe
 !/bin/emulators/punes/*.dll
