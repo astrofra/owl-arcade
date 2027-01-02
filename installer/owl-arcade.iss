@@ -38,6 +38,7 @@ Name: "applewin"; Description: "Download AppleWin x64 for Apple //e from GitHub 
 Name: "{app}\bin\emulators\caprice\rom"
 Name: "{app}\bin\emulators\winuae\roms"
 Name: "{app}\bin\emulators\mame"
+Name: "{app}\bin\emulators\mednafen\firmware"
 
 [Files]
 Source: "{#Runtime}\launcher_noconsole.exe"; DestDir: "{app}"; DestName: "OwlArcade.exe"; Flags: ignoreversion
@@ -78,6 +79,15 @@ Source: "bin\emulators\applewin\install.ps1"; DestDir: "{app}\bin\emulators\appl
 #if Ver >= EncodeVer(6,7,2)
 Source: "{#ReadIni(AppleWinRelease, "AppleWin", "Url")}"; DestName: "AppleWin.zip"; DestDir: "{app}\bin\emulators\applewin"; ExternalSize: 3106223; Hash: "{#ReadIni(AppleWinRelease, "AppleWin", "SHA256")}"; Excludes: "*.dsk,*.po,*.sym,*.chm,*.inf,AppleWin.exe,Debugger*.txt,History.txt"; Flags: external download extractarchive ignoreversion; Tasks: applewin
 #endif
+Source: "bin\emulators\mednafen\mednafen.exe"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\mednafen\SDL2.dll"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\mednafen\libcharset-1.dll"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\mednafen\libgcc_s_seh-1.dll"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\mednafen\libiconv-2.dll"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\mednafen\COPYING"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\mednafen\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
+Source: "bin\emulators\mednafen\Documentation\*"; DestDir: "{app}\bin\emulators\mednafen\Documentation"; Flags: ignoreversion recursesubdirs
+Source: "bin\emulators\mednafen\mednafen-1.32.1.tar.xz"; DestDir: "{app}\bin\emulators\mednafen"; Flags: ignoreversion
 Source: "bin\emulators\flycast\flycast.exe"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
 Source: "bin\emulators\flycast\LICENSE"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
 Source: "bin\emulators\flycast\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\flycast"; Flags: ignoreversion
@@ -136,6 +146,7 @@ Source: "bin\emulators\caprice\tools\cpcxfs\cpcxfsw.exe"; DestDir: "{app}\bin\em
 Source: "bin\emulators\caprice\tools\samdisk\*"; DestDir: "{app}\bin\emulators\caprice\tools\samdisk"; Flags: ignoreversion
 Source: "{code:FirmwareRoot}\caprice\rom\*.rom"; DestDir: "{app}\bin\emulators\caprice\rom"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
 Source: "{code:FirmwareRoot}\caprice\rom\system.cpr"; DestDir: "{app}\bin\emulators\caprice\rom"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
+Source: "{code:FirmwareRoot}\mednafen\firmware\pcfx.rom"; DestDir: "{app}\bin\emulators\mednafen\firmware"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
 Source: "{code:FirmwareRoot}\winuae\roms\firmware.file"; DestDir: "{app}\bin\emulators\winuae\roms"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
 Source: "{code:FirmwareRoot}\winuae\roms\kick*.rom"; DestDir: "{app}\bin\emulators\winuae\roms"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: ImportFirmware
 
@@ -166,7 +177,7 @@ var
 begin
   FirmwarePage := CreateInputQueryPage(wpSelectDir, 'Optional firmware import',
     'Use an existing Owl Arcade emulator folder.',
-    'Select the bin\emulators folder containing caprice\rom or winuae\roms. ' +
+    'Select the bin\emulators folder containing caprice\rom, mednafen\firmware or winuae\roms. ' +
     'Leave this field empty to set up firmware later. Existing files are preserved.');
   FirmwarePage.Add('Emulator folder', False);
   FirmwarePage.Values[0] := ExpandConstant('{param:FIRMWAREDIR|}');
@@ -196,8 +207,9 @@ begin
   Result := True;
   if (CurPageID = FirmwarePage.ID) and ImportFirmware then
   begin
-    Result := DirExists(FirmwareRoot('') + '\caprice\rom') or DirExists(FirmwareRoot('') + '\winuae\roms');
+    Result := DirExists(FirmwareRoot('') + '\caprice\rom') or DirExists(FirmwareRoot('') + '\winuae\roms')
+      or FileExists(FirmwareRoot('') + '\mednafen\firmware\pcfx.rom');
     if not Result then
-      SuppressibleMsgBox('Select a folder containing caprice\rom or winuae\roms, or clear the field.', mbError, MB_OK, IDOK);
+      SuppressibleMsgBox('Select a folder containing caprice\rom, mednafen\firmware\pcfx.rom or winuae\roms, or clear the field.', mbError, MB_OK, IDOK);
   end;
 end;

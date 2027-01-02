@@ -11,6 +11,14 @@ __pycache__/
 /roms/nintendo_snes/
 /roms/nintendo_nes/
 /roms/sega_dreamcast/
+/roms/nec_pcfx/
+/bin/emulators/mednafen/*
+!/bin/emulators/mednafen/mednafen.exe
+!/bin/emulators/mednafen/*.dll
+!/bin/emulators/mednafen/COPYING
+!/bin/emulators/mednafen/THIRD_PARTY.md
+!/bin/emulators/mednafen/mednafen-*.tar.xz
+!/bin/emulators/mednafen/Documentation/
 /bin/emulators/flycast/*
 !/bin/emulators/flycast/flycast.exe
 !/bin/emulators/flycast/LICENSE
