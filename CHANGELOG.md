@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bundle Stella 7.0 for Atari VCS 2600. Prepare cached cartridges offline, select emulator builds, detect PAL and NTSC timing and launch in full screen.
+
 - Launch Commodore 64 productions in VICE 3.11. Add a verified optional download, prepare cached releases offline and handle multiple disk sides, cartridges, tapes and REU images.
 
 - Bundle Mednafen 1.32.1 for NEC PC-FX. Prepare PCNICCC-FX and local CUE/BIN discs, preserve CD audio and detect a manually supplied BIOS before launch.

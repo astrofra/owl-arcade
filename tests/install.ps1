@@ -52,6 +52,10 @@ try {
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
         'data\apple2.lua','bin\emulators\applewin\install.ps1','bin\emulators\applewin\release.ini',
         'data\c64.lua','bin\emulators\vice\install.ps1','bin\emulators\vice\release.ini',
+        'data\vcs.lua','bin\emulators\stella\Stella.exe','bin\emulators\stella\SDL2.dll',
+        'bin\emulators\stella\License.txt','bin\emulators\stella\Copyright.txt','bin\emulators\stella\README-SDL.txt',
+        'bin\emulators\stella\SDL2-LICENSE.txt','bin\emulators\stella\stella-7.0-src.tar.xz','bin\emulators\stella\THIRD_PARTY.md',
+        'bin\emulators\stella\msvcp140.dll','bin\emulators\stella\vcruntime140.dll','bin\emulators\stella\vcruntime140_1.dll',
         'data\dreamcast.lua','data\archive_reader.lua','bin\emulators\flycast\flycast.exe',
         'data\pcfx.lua','bin\emulators\mednafen\mednafen.exe','bin\emulators\mednafen\SDL2.dll',
         'bin\emulators\mednafen\libcharset-1.dll','bin\emulators\mednafen\libgcc_s_seh-1.dll',
@@ -128,7 +132,7 @@ try {
         throw 'Unexpected Flycast data in the installer.'
     }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
-        Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|nes|fds|cpr|cdi|gdi|chd|elf)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
+        Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|a26|sms|sfc|smc|nes|fds|cpr|cdi|gdi|chd|elf)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {
         if ($unwanted.Count -ne 3) { throw "Unexpected imported files. $unwanted" }
         foreach ($file in $unwanted) {
@@ -142,6 +146,7 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_snes")) { throw 'SNES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_nes")) { throw 'NES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\apple_2")) { throw 'Apple II library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\atari_vcs_2600")) { throw 'Atari VCS library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\commodore_64")) { throw 'C64 library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_dreamcast")) { throw 'Dreamcast library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nec_pcfx")) { throw 'PC-FX library was not initialized.' }
@@ -157,6 +162,12 @@ assert(args[2] == "--portable" and args[3] == "--fullscreen")
 assert(#require("owl_native").read(args[4]) == 32768)
 local native = require("owl_native")
 assert(type(native.lha) == "function")
+local vcs = p.roms .. "atari_vcs_2600/"
+native.write(vcs .. "test.a26", "\x4c\0\xf0" .. string.rep("\0", 4089) .. "\0\xf0\0\xf0")
+args = require("commands").build(p, "atari_vcs_2600", {"test.a26"})
+assert(args[1] == p.root .. "/bin/emulators/stella/Stella.exe")
+assert(args[2] == "-basedir" and args[3] == p.home .. "/stella" and args[#args] == vcs .. "test.a26")
+assert(args[4] == "-fullscreen" and args[5] == "1")
 local pcfx = p.roms .. "nec_pcfx/"
 native.write(pcfx .. "disc.cue", 'FILE "track.bin" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n')
 native.write(pcfx .. "track.bin", "PC-FX:Hu_CD-ROM" .. string.rep("\0", 2033))
@@ -199,6 +210,7 @@ if require("harfang").IsFile(p.emulators .. "applewin/AppleWin-x64.exe") then
 end
 '@ | Set-Content -LiteralPath "$work\test-cartridges.lua" -Encoding ASCII
     Invoke-TestProcess "$app\lua.exe" $app """$work\test-cartridges.lua"""
+    Invoke-TestProcess "$app\bin\emulators\stella\Stella.exe" "$env:OWL_ARCADE_HOME\roms\atari_vcs_2600" '-profile test.a26:1'
     $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"
     if (!(Select-String -LiteralPath $ini -Pattern '^fullscreen\s*=\s*true$')) { throw 'Missing fullscreen default.' }
     $windowed = "[display]`r`nfullscreen = false`r`n"
@@ -223,6 +235,8 @@ if ((Test-Path -LiteralPath "$app\OwlArcade.exe") -or !(Test-Path -LiteralPath "
 if ((Get-Content -LiteralPath $ini -Raw) -ne $windowed) { throw 'User display settings were changed or lost.' }
 if (Test-Path -LiteralPath $appleExe) { throw 'Uninstall left the downloaded AppleWin executable.' }
 if (Test-Path -LiteralPath "$viceDir\x64sc.exe") { throw 'Uninstall left the downloaded VICE executable.' }
+if ((Test-Path -LiteralPath "$app\bin\emulators\stella\Stella.exe") -or
+    !(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\atari_vcs_2600\test.a26")) { throw 'Stella uninstall or VCS user media check failed.' }
 if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\winuae\roms\firmware.file")) {
     throw 'Uninstall removed imported firmware.'
 }

@@ -16,7 +16,7 @@ M.platforms = {
 	apple_2 = {name = "Apple II"},
 	mame = {name = "Arcade (MAME)", ids = arcade.rules},
 	atari_800_xl = {name = "Atari XL/XE"},
-	atari_vcs_2600 = {name = "Atari VCS"},
+	atari_vcs_2600 = {name = "Atari VCS", cartridge = require("vcs")},
 	commodore_64 = {name = "Commodore 64"},
 	amiga = {name = "Amiga OCS/ECS", extensions = {adf = true, adz = true, ipf = true, dms = true}},
 	commodore_amiga_cd32 = {name = "Amiga CD32", disc = true, ids = {

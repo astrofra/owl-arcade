@@ -6,7 +6,7 @@ local M = {}
 local archives = {}
 for ext in ([[
 	zip lha lzh rar 7z gz tgz tar bz2 xz bin rom
-	dsk cpr adf adz ipf dms bxy do po woz nib atr xex atx car a26 e7
+	dsk cpr adf adz ipf dms bxy do po woz nib atr xex atx car a26 e7 f4 f6 f8
 	d64 d71 d81 g64 t64 tap prg p00 crt lnx dfi nes fds sms gen md smd sfc smc fig swc dem
 	scl sna spg szx trd tzx z80 cas cdi gdi iso chd cue elf vms hdm dim xdf
 ]]):gmatch("%w+") do

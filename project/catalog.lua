@@ -37,7 +37,7 @@ function M.machines()
 			x = -0.012, z = 0.181
 		},
 		{
-			name = "Atari VCS 2600", scene = "atari_vcs_2600",
+			name = "Atari VCS 2600", scene = "atari_vcs_2600", launcher = true,
 			width_mm = 346.1, mesh_mm = 344.7, scale = 1.004062,
 			x = 0.038, z = -0.155,
 			tv = {node = "tv_vintage", scale = 0.8565, console_z = 0.14}
@@ -151,6 +151,8 @@ function M.preflight(p, machines)
 	end
 	optional(p.xml)
 	optional(p.emulators .. "applewin/AppleWin-x64.exe")
+	optional(p.emulators .. "stella/Stella.exe")
+	optional(p.emulators .. "stella/SDL2.dll")
 	optional(p.emulators .. c64.directory .. "/x64sc.exe")
 	optional(p.emulators .. "flycast/flycast.exe")
 	optional(p.emulators .. "mednafen/mednafen.exe")

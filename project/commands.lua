@@ -6,6 +6,7 @@ local arcade = require("arcade")
 local sega = require("sega")
 local snes = require("snes")
 local nes = require("nes")
+local vcs = require("vcs")
 local apple2 = require("apple2")
 local c64 = require("c64")
 local dreamcast = require("dreamcast")
@@ -93,7 +94,12 @@ function M.build(p, key, files, prod_id)
 	elseif media.platforms[key] and media.platforms[key].cartridge then
 		local rom, message = media.prepare(key, disk, p.cache .. key)
 		if not rom then error(message, 0) end
-		if key == "nintendo_nes" then
+		if key == "atari_vcs_2600" then
+			local dir = p.emulators .. "stella"
+			local exe = required(dir .. "/Stella.exe")
+			required(dir .. "/SDL2.dll")
+			return vcs.arguments(p, exe, rom), dir
+		elseif key == "nintendo_nes" then
 			local dir = p.emulators .. "punes"
 			local exe = required(dir .. "/punes64.exe")
 			return nes.arguments(exe, rom, prod_id), dir

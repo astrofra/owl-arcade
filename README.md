@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Apple //e, Commodore 64, Amiga, NEC PC-FX, Sega Master System, Sega Mega Drive, Dreamcast, NES, Super Nintendo or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Apple //e, Atari VCS 2600, Commodore 64, Amiga, NEC PC-FX, Sega Master System, Sega Mega Drive, Dreamcast, NES, Super Nintendo or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -8,7 +8,7 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eigh
 
 ## Install and run
 
-Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Mednafen, Gearsystem, BlastEm, Flycast, puNES and bsnes for the current user. Optional tasks download [AppleWin](#apple-e) and [VICE](#commodore-64) from GitHub during setup. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, Stella, WinUAE, Mednafen, Gearsystem, BlastEm, Flycast, puNES and bsnes for the current user. Optional tasks download [AppleWin](#apple-e) and [VICE](#commodore-64) from GitHub during setup. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
@@ -20,6 +20,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | --- | --- | --- |
 | Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |
 | Apple //e | `apple_2\` DSK, DO, PO, NIB, WOZ or ZIP | `applewin\AppleWin-x64.exe` via the optional download. |
+| Atari VCS 2600 | `atari_vcs_2600\` A26, BIN, ROM, F4, F6, F8, E7 or archive | `stella\Stella.exe` included. No BIOS required. |
 | Commodore 64 | `commodore_64\` D64, D71, D81, G64, PRG, CRT, T64, TAP or ZIP | `vice\SDL2VICE-3.11-win64\x64sc.exe` via the optional download. |
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
 | NEC PC-FX | `nec_pcfx\` CUE with binary tracks, or ZIP | `mednafen\mednafen.exe` included. Supply [pcfx.rom](#nec-pc-fx). |
@@ -30,7 +31,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Super Nintendo | `nintendo_snes\` SFC, SMC, FIG, SWC, DEM, BIN, ROM or [archives](#super-nintendo) | `bsnes\bsnes.exe` included. |
 | Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
-All 18 machines list local files and Pouët downloads. The eleven platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
+All 18 machines list local files and Pouët downloads. The twelve platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
 
 Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
 
@@ -176,6 +177,12 @@ pwsh -NoProfile -File .\bin\emulators\applewin\install.ps1
 ```
 
 Select **F10 → Platform → Apple //e → Download / resume** or drop 5.25-inch images into `roms/apple_2/`. Owl Arcade boots an enhanced //e with an extended 80-column card and composite video. PAL or 50Hz filenames select 50 Hz. The default is 60 Hz. Matching `_d1` and `_d2` images mount together. Writes stay in `_temp/apple_2/drives/`. Clearing this folder resets the working disks.
+
+### Atari VCS 2600
+
+Use **F10 → Platform → Atari VCS 2600 → Download / resume** or drop cartridges in `roms/atari_vcs_2600/`. Enter starts [Stella 7.0](https://stella-emu.github.io/downloads.html) in full screen. Stella detects the cartridge layout and TV standard. Keep PAL, PAL60, NTSC, NTSC50 or SECAM labels in filenames when available.
+
+Use the arrow keys to move, **Space** to fire, **F1** for Select and **F2** for Reset. **Esc** returns to Owl Arcade. Settings, nonvolatile memory and save states stay under `stella/` in the user library. See [runtime and source](bin/emulators/stella/THIRD_PARTY.md).
 
 ### Commodore 64
 

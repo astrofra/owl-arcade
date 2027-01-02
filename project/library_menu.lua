@@ -30,6 +30,7 @@ end
 function Menu:platform_hint()
 	local key = self.config.platform
 	if key == "mame" then return "Place arkanoid.zip or cruisin5.zip in roms/mame." end
+	if key == "atari_vcs_2600" then return "Stella   F1 Select     F2 Reset     Arrows to move     Space to fire" end
 	if key == "commodore_64" then return "VICE   Alt+N for the next disk, Shift+Alt+N for the previous one." end
 	if key == "nec_pcfx" then return "Place pcfx.rom in roms/nec_pcfx. Enter maps to Run." end
 	if key == "all" then

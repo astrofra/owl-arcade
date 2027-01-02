@@ -672,6 +672,11 @@ local function nes_probe(flags, format, counts, program)
 	return header .. string.rep("\0", 6) .. "\x4c\0\x80" .. string.rep("\0", 16377) .. "\0\x80\0\0"
 end
 
+local function vcs_probe(size, vector)
+	-- JMP $F000 followed by padding and mirrored reset/IRQ vectors.
+	return "\x4c\0\xf0" .. string.rep("\0", size - 7) .. string.pack("<I2I2", vector or 0xf000, 0xf000)
+end
+
 local function apple_disk(value)
 	return "\1\x4c\1\8" .. string.rep(value or "\0", 143360 - 4)
 end
@@ -737,6 +742,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			if url:match("%.sfc$") then return snes_probe(), "application/octet-stream", "", url end
 			if url:match("%.nes$") then return nes_probe(), "application/octet-stream", "", url end
 			if url:match("%.woz$") then return apple_woz(), "application/octet-stream", "", url end
+			if url:match("%.a26$") then return vcs_probe(4096), "application/octet-stream", "", url end
 			if url:match("%.d64$") then return string.rep("\0", 174848), "application/octet-stream", "", url end
 			if url:match("%.cdi$") then return cdi_probe(5), "application/octet-stream", "", url end
 			if url:match("%.zip$") then
@@ -753,7 +759,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			return "test", "application/octet-stream", "", url
 		end}
 	local data = pouet.update(home, opts)
-	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 6 and state.failed == 0)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 7 and state.failed == 0)
 	local list = catalog.machines()
 	local counts = catalog.load(home, list, data)
 	for i, machine in ipairs(list) do
@@ -765,7 +771,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			local entry = machine.entries[1]
 			assert(counts[key] == 1 and entry.id == expected[key], key)
 			local ready = key == "sega_master_system" or key == "nintendo_snes" or key == "nintendo_nes" or key == "apple_2"
-				or key == "sega_dreamcast" or key == "commodore_64"
+				or key == "sega_dreamcast" or key == "commodore_64" or key == "atari_vcs_2600"
 			assert(entry.launchable == ready, key)
 			local filename = key == "nec_pcfx" and "demo.cue" or entry.download.url:match("[^/]+$")
 			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == filename)
@@ -853,6 +859,82 @@ test("Apple II upgrades both disks offline, starts with drive 1 and resumes F10"
 	pouet.update(home, {dump = dump, keys = {key}, limit = 1, progress = function(s) state = s end,
 		get = function() error("Unexpected download") end})
 	assert(state.ready == 1 and state.cached == 1 and state.failed == 0)
+end)
+
+test("Atari VCS validates mirrored cartridges and selects Stella builds and TV variants", function()
+	local vcs, key = require("vcs"), "atari_vcs_2600"
+	local home = paths.new(p.project, root .. "/Atari VCS local")
+	local folder, dir = home.roms .. key .. "/", home.emulators .. "stella"
+	for _, size in ipairs({32, 128, 2048, 4096, 8192, 16384, 32768}) do
+		local rom = vcs_probe(size, 0x1000)
+		assert(vcs.decode(rom, "bin") == rom)
+	end
+	assert(vcs.decode(vcs_probe(4096) .. string.rep("\xff", 4096), "f8"))
+	for _, size in ipairs({8192, 12288, 16384}) do assert(vcs.decode(vcs_probe(size), "e7")) end
+	assert(not vcs.decode(vcs_probe(32768), "e7"))
+	assert(not vcs.decode(vcs_probe(4096), "f8"))
+	assert(not vcs.decode(vcs_probe(4096, 0x8000), "bin"))
+	assert(not vcs.decode(string.rep("\xff", 8192), "rom"))
+	assert(not vcs.decode("\x89PNG" .. vcs_probe(4092), "bin"))
+	assert(not vcs.decode(vcs_probe(4095), "a26"))
+	local packed = zip({["pack/hectoByte-4k.bin"] = vcs_probe(4096),
+		["pack/hectoByte-stella.bin"] = vcs_probe(128), ["tools/Stella.exe"] = "unused"})
+	native.write(folder .. "Tiny.zip", packed)
+	native.write(folder .. "Demo.ROM", vcs_probe(32768))
+	native.write(folder .. "readme.txt", "skip")
+	native.write(dir .. "/Stella.exe", "")
+	native.write(dir .. "/SDL2.dll", "")
+	local machine = by_scene[key]
+	catalog.load(home, {machine}, {platforms = {}})
+	assert(machine.launcher and #machine.entries == 2)
+	local args, cwd = commands.build(home, key, {"Tiny.zip"})
+	assert(cwd == dir and args[1] == dir .. "/Stella.exe")
+	assert(args[2] == "-basedir" and args[3] == home.home .. "/stella")
+	assert(table.concat(args, " ", 4, #args - 1) == "-fullscreen 1 -exitlauncher 0 -confirmexit 0 -uimessages 0 -grabmouse 0")
+	assert(args[#args] == home.cache .. key .. "/hectoByte-stella.bin" and native.read(args[#args]) == vcs_probe(128))
+	assert(native.read(folder .. "Tiny.zip") == packed and not hg.IsFile(home.cache .. key .. "/Stella.exe"))
+	assert(commands.build(home, key, {"Demo.ROM"})[#args] == folder .. "Demo.ROM")
+	local function choose(a, b)
+		native.write(folder .. "Variants.zip", zip({[a] = vcs_probe(8192), [b] = vcs_probe(8192)}))
+		assert(commands.build(home, key, {"Variants.zip"})[#args] == home.cache .. key .. "/" .. a)
+	end
+	choose("Doctor_emu.bin", "Doctor_real.bin")
+	choose("BeamRacer-PAL.bin", "BeamRacer-NTSC.bin")
+	choose("triplet.bin", "triplet_ntsc50.bin")
+end)
+
+test("Atari VCS upgrades downloads offline, skips tools and fills the F10 quota", function()
+	local key = "atari_vcs_2600"
+	local home = paths.new(p.project, root .. "/VCS library")
+	local entries, prods = {}, {}
+	local data = {zip({["d/test.a26"] = vcs_probe(2048)}), zip({["tool.exe"] = "unused"}), "\x89PNG\r\n\26\n"}
+	for id, name in ipairs({"Demo.zip", "Tracker.zip", "Image.bin", "Intro.a26"}) do
+		local rel = "_pouet/" .. id .. "-test/" .. name
+		prods[id] = {id = id, name = name, platforms = {{name = "Atari VCS"}}, voteup = 10 - id,
+			download = "https://example.invalid/" .. name}
+		if id < 4 then
+			native.write(home.roms .. key .. "/" .. rel, data[id])
+			entries[id] = {id = tostring(id), title = name, filename = {rel}, launchable = false,
+				download = {local_archive = rel}, launch = {status = media.no_emulator}}
+		end
+	end
+	native.write(home.manifest, native.encode({version = 2, platforms = {[key] = entries}}))
+	local library = pouet.load(home)
+	assert(catalog.load(home, catalog.machines(), library)[key] == 1)
+	assert(library.platforms[key][1].filename[1] == "_pouet/1-test/media/test.a26")
+	local dump, calls, state = home.cache .. "prods.json", 0
+	native.write(dump, native.encode({prods = prods}))
+	local opts = {dump = dump, keys = {key}, limit = 2, ranking = "thumbs", progress = function(s) state = s end,
+		get = function(url)
+			calls = calls + 1
+			assert(url == "https://example.invalid/Intro.a26")
+			return vcs_probe(4096), "application/octet-stream", "", url
+		end}
+	pouet.update(home, opts)
+	assert(calls == 1 and state.ready == 2 and state.cached == 1 and state.failed == 2)
+	pouet.update(home, opts)
+	assert(calls == 1 and state.ready == 2 and state.cached == 2)
+	assert(hg.IsFile(home.roms .. key .. "/_pouet/2-test/Tracker.zip"))
 end)
 
 test("C64 validates and isolates VICE media, including cartridges and REU images", function()
