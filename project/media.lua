@@ -1,8 +1,9 @@
 local native = require("owl_native")
 local paths = require("paths")
 local arcade = require("arcade")
-local megadrive = require("megadrive")
+local sega = require("sega")
 local M = {}
+M.no_emulator = "Downloaded. No emulator configured."
 
 -- Exact Pouët names. Use production IDs for missing or ambiguous categories.
 M.platforms = {
@@ -22,8 +23,8 @@ M.platforms = {
 		["59253"] = true, ["66697"] = true, ["93289"] = true
 	}},
 	sega_dreamcast = {name = "Dreamcast", disc = true},
-	sega_master_system = {name = "SEGA Master System"},
-	sega_megadrive = {name = "SEGA Genesis/Mega Drive"},
+	sega_master_system = {name = "SEGA Master System", cartridge = "sms"},
+	sega_megadrive = {name = "SEGA Genesis/Mega Drive", cartridge = "gen"},
 	sharp_x68000 = {name = "Sharp X68000", ids = {
 		["94992"] = true, ["94996"] = true, ["105713"] = true
 	}},
@@ -69,11 +70,11 @@ end
 function M.prepare(key, archive, destination, id)
 	if key == "mame" then
 		return arcade.prepare(archive, destination, id)
-	elseif key == "sega_megadrive" then
-		return megadrive.prepare(archive, destination)
+	elseif M.platforms[key].cartridge then
+		return sega.prepare(M.platforms[key].cartridge, archive, destination)
 	end
 	local extensions = M.platforms[key].extensions
-	if not extensions then return nil, "Downloaded. No emulator configured." end
+	if not extensions then return nil, M.no_emulator end
 	local ext = M.ext(archive)
 	if extensions[ext] then
 		return archive

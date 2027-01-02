@@ -25,6 +25,6 @@ F10 follows the carousel order. The CLI and `[pouet] platform` use the folder ke
 
 The importer reads the dump once. Exact category matches include future releases. Curated IDs take precedence over shared tags, so a CD32 disc tagged OCS/ECS goes only to CD32. Extend the ID sets in [media.lua](../project/media.lua) or [arcade.lua](../project/arcade.lua) and bump `index_version` in [pouet.lua](../project/pouet.lua) to rebuild the local index on resume.
 
-Only CPC, Amiga OCS/ECS, MAME and Mega Drive prepare emulator media. Other targets keep the original download under `_pouet/<id>-<slug>/` and show it in the carousel. Multi-platform releases use the primary download URL from the dump.
+CPC, Amiga OCS/ECS, MAME, Master System and Mega Drive prepare emulator media. Existing Master System archives are checked offline on startup. A download without a usable cartridge stays on disk and does not count towards the Sega target. Other targets keep the original download under `_pouet/<id>-<slug>/` and show it in the carousel. Multi-platform releases use the primary download URL from the dump.
 
 WinHTTP streams media over 512 KiB to a temporary file. CD32, PC-FX and Dreamcast accept up to 1 GiB per response, other machines up to 128 MiB. The importer checks the transfer length when available and reads the ZIP directory before publishing a ZIP. Resume retries the interrupted file and keeps completed titles.

@@ -258,8 +258,44 @@ local function update_years(manifest, index)
 	manifest.version = manifest_version
 end
 
+local function prepare_launch(root, key, file, entry)
+	local destination = file:match("^(.+)/[^/]+$") .. "/media"
+	local ok, prepared, reason = pcall(media.prepare, key, file, destination, entry.id)
+	if ok and prepared then
+		entry.launchable = true
+		entry.launch = {status = "ready", media = prepared:sub(#root + 1)}
+		entry.filename = {entry.launch.media}
+	else
+		entry.launchable = false
+		entry.launch = {status = ok and reason or prepared}
+	end
+	return ok
+end
+
+-- Older libraries stored SMS downloads as browse-only archives. Prepare them
+-- offline, retaining the original archive even when it contains only tools.
+local function upgrade_cartridges(p, manifest)
+	local changed = false
+	for key, spec in pairs(media.platforms) do
+		if spec.cartridge then
+			local root = p.roms .. key .. "/"
+			for _, entry in ipairs(manifest.platforms[key] or {}) do
+				local archive = entry.download and entry.download.local_archive
+				local file = paths.media_path(p.roms .. key, archive)
+				if file and entry.launch and entry.launch.status == media.no_emulator
+					and archive:match("^_pouet/%d+%-[%w%-]+/[^/]+$") and hg.IsFile(file) then
+					prepare_launch(root, key, file, entry)
+					changed = true
+				end
+			end
+		end
+	end
+	return changed
+end
+
 function M.load(p, on_index)
 	local manifest = read_manifest(p)
+	local changed = upgrade_cartridges(p, manifest)
 	-- Upgrade an existing library once from its local dump, including titles
 	-- outside the current ranking and download limit.
 	if (tonumber(manifest.version) or 1) < manifest_version and next(manifest.platforms) then
@@ -267,9 +303,13 @@ function M.load(p, on_index)
 			local index = candidates(p, {local_only = true, on_index = on_index})
 			if not index then return end
 			update_years(manifest, index)
-			native.write(p.manifest, native.encode(manifest))
+			changed = true
 		end)
 		if not ok then print("Cannot update Pouet years", err) end
+	end
+	if changed then
+		local ok, err = pcall(function() native.write(p.manifest, native.encode(manifest)) end)
+		if not ok then print("Cannot save upgraded Pouet library", err) end
 	end
 	return manifest
 end
@@ -306,18 +346,11 @@ local function prepare(p, key, prod, options, refresh)
 	entry.download.local_archive = archive
 	entry.download.status = status
 	entry.filename = {archive}
-	local ready, prepared, reason = pcall(media.prepare, key, file, folder .. "/media", id)
-	if ready and prepared then
-		entry.launchable = true
-		entry.launch = {status = "ready", media = prepared:sub(#root + 1)}
-		entry.filename = {entry.launch.media}
-	else
-		entry.launch.status = ready and reason or prepared
-		if key == "mame" or key == "sega_megadrive" then
-			-- A readable archive can still lack a usable ROM.
-			if ready and status == "cached" then return prepare(p, key, prod, options, true) end
-			return entry, false
-		end
+	local ok = prepare_launch(root, key, file, entry)
+	if not entry.launchable and (key == "mame" or media.platforms[key].cartridge) then
+		-- A readable archive can still lack a usable ROM.
+		if ok and status == "cached" then return prepare(p, key, prod, options, true) end
+		return entry, false
 	end
 	return entry, true
 end
@@ -345,6 +378,7 @@ function M.update(p, options)
 		return
 	end
 	local manifest = read_manifest(p)
+	upgrade_cartridges(p, manifest)
 	update_years(manifest, index)
 	manifest.generated_at = os.date("!%Y-%m-%dT%H:%M:%SZ")
 	manifest.source = {index_url = M.index, dump = info}
@@ -382,7 +416,8 @@ function M.update(p, options)
 			state.title = prod.name or ("Pouet #" .. prod.id)
 			local available = true
 			if entry then
-				state.cached = state.cached + 1
+				if media.platforms[key].cartridge then available = entry.launchable end
+				if available then state.cached = state.cached + 1 end
 				entry.voteup, entry.party_place, entry.rank = prod.voteup, prod.party_place, prod.rank
 				if entry.download then entry.download.status = "cached" end
 			else

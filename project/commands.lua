@@ -3,7 +3,7 @@ local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
 local arcade = require("arcade")
-local megadrive = require("megadrive")
+local sega = require("sega")
 local cpc = require("cpc")
 local M = {}
 
@@ -58,12 +58,19 @@ function M.build(p, key, files)
 			table.insert(args, required(paths.media_path(roms, files[i])))
 		end
 		return args, dir
-	elseif key == "sega_megadrive" then
+	elseif media.platforms[key] and media.platforms[key].cartridge then
+		local rom, message = media.prepare(key, disk, p.cache .. key)
+		if not rom then error(message, 0) end
+		if key == "sega_master_system" then
+			local dir = p.emulators .. "gearsystem"
+			local exe = required(dir .. "/Gearsystem.exe")
+			required(dir .. "/SDL3.dll")
+			sega.configure_sms(dir)
+			return {exe, "--portable", "--fullscreen", rom}, dir
+		end
 		local dir = p.emulators .. "blastem"
 		local args = {required(dir .. "/blastem.exe"), "-m", "gen"}
-		local rom, message = media.prepare(key, disk, p.cache .. "sega_megadrive")
-		if not rom then error(message, 0) end
-		if not megadrive.fullscreen(dir, native.env("LOCALAPPDATA")) then
+		if not sega.blastem_fullscreen(dir, native.env("LOCALAPPDATA")) then
 			args[#args + 1] = "-f"
 		end
 		args[#args + 1] = rom

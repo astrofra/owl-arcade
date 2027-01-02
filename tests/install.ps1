@@ -50,6 +50,8 @@ try {
         'licenses\demo-shadow-2026.txt','data\assets_compiled\machines\arcade.scn',
         'data\assets_compiled\props\arcade\arcade_42.geo','data\assets_compiled\props\arcade\arcade_orm.png',
         'data\assets_compiled\screens\arcade\Screen.geo','data\assets_compiled\screens\arcade\boot.png',
+        'data\assets_compiled\machines\sega_master_system.scn','data\assets_compiled\props\sega_master_system\sega_master_system.scn',
+        'data\assets_compiled\screens\sega_master_system\Screen.geo','data\assets_compiled\screens\sega_master_system\boot.png',
         'data\assets_compiled\machines\sega_megadrive.scn','data\assets_compiled\props\sega_megadrive\sega_megadrive.scn',
         'data\assets_compiled\props\sega_megadrive\MD_Chassis.geo','data\assets_compiled\props\sega_megadrive\markings.png',
         'data\assets_compiled\screens\sega_megadrive\Screen.geo','data\assets_compiled\screens\sega_megadrive\boot.png',
@@ -60,9 +62,11 @@ try {
         'data\assets_compiled\props\a500_cpu\case_normal.png','data\assets_compiled\props\a500_cpu\keys_light.png',
         'data\settings.lua','data\splash.lua','data\assets_compiled\core\shader\splash.fsb','data\assets_compiled\core\shader\splash.vsb',
         'data\library_menu.lua','data\assets_compiled\core\shader\library.fsb','data\assets_compiled\core\shader\library.vsb',
-        'data\emulator.lua','data\megadrive.lua','data\assets_compiled\core\shader\fade.fsb','data\assets_compiled\core\shader\fade.vsb',
+        'data\emulator.lua','data\sega.lua','data\assets_compiled\core\shader\fade.fsb','data\assets_compiled\core\shader\fade.vsb',
         'data\assets_compiled\fonts\ROBOTO-BLACK.TTF','data\assets_compiled\fonts\ROBOTO-LIGHT.TTF',
         'data\assets_compiled\fonts\ROBOTO-MEDIUMITALIC.TTF',
+        'bin\emulators\gearsystem\Gearsystem.exe','bin\emulators\gearsystem\SDL3.dll','bin\emulators\gearsystem\COPYING.txt',
+        'bin\emulators\gearsystem\YM2413-LICENSE.txt','bin\emulators\gearsystem\Gearsystem-src-3.9.29.tar.gz',
         'bin\emulators\blastem\blastem.exe','bin\emulators\blastem\SDL2.dll','bin\emulators\blastem\rom.db',
         'bin\emulators\blastem\default.cfg','bin\emulators\blastem\systems.cfg','bin\emulators\blastem\COPYING.txt',
         'bin\emulators\blastem\shaders\default.v.glsl','bin\emulators\blastem\blastem-src-2b2a182f4522.tar.gz',
@@ -82,7 +86,7 @@ try {
         }
     }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
-        Where-Object { $_.Name -match '\.py[cw]?$|\.rom$|\.cpr$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
+        Where-Object { $_.Name -match '\.py[cw]?$|\.rom$|\.sms$|\.cpr$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {
         if ($unwanted.Count -ne 2) { throw "Unexpected imported files. $unwanted" }
         foreach ($file in $unwanted) {
@@ -92,6 +96,19 @@ try {
     Invoke-TestProcess "$app\OwlArcade.exe" $app
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\amiga")) { throw 'Library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_megadrive")) { throw 'Mega Drive library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_master_system")) { throw 'Master System library was not initialized.' }
+    @'
+package.path = "data/?.lua;" .. package.path
+local p = require("paths").new("data")
+local key = "sega_master_system"
+local file = p.roms .. key .. "/test.sms"
+require("owl_native").write(file, "\xf3\x18\xfe" .. string.rep("\0", 252))
+local args = require("commands").build(p, key, {"test.sms"})
+assert(args[1] == p.root .. "/bin/emulators/gearsystem/Gearsystem.exe")
+assert(args[2] == "--portable" and args[3] == "--fullscreen")
+assert(#require("owl_native").read(args[4]) == 32768)
+'@ | Set-Content -LiteralPath "$work\test-sms.lua" -Encoding ASCII
+    Invoke-TestProcess "$app\lua.exe" $app """$work\test-sms.lua"""
     $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"
     if (!(Select-String -LiteralPath $ini -Pattern '^fullscreen\s*=\s*true$')) { throw 'Missing fullscreen default.' }
     $windowed = "[display]`r`nfullscreen = false`r`n"

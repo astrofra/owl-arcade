@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Bundle Gearsystem 3.9.29 for Sega Master System and launch in full screen at 50 Hz by default. Prepare existing Pouët downloads offline and keep the original archives.
 - Download Pouët productions for all 18 carousel machines. Select one machine or **All machines** in F10, or use `--platform all`. Browse the 14 new libraries without an emulator.
 - Stream large disc archives to disk and retry temporary Windows file locks when saving downloads and progress.
 - Wait for Owl Arcade to regain focus and a usable framebuffer after emulator exit. Hold black for 150 ms, then fade the carousel and text in together over 900 ms.

@@ -290,7 +290,7 @@ test("credited glTF assemblies retain their runtime meshes, displays and attribu
 	}
 	local resources = "project/resources/"
 	for id, display in pairs(displays) do
-		assert(by_scene[id] and not by_scene[id].launcher, id)
+		assert(by_scene[id], id)
 		local assembly = native.decode(native.read(resources .. "machines/" .. id .. ".scn"))
 		assert(#assembly.instances == 2 and assembly.instances[1].name == "props/" .. id .. "/" .. id .. ".scn")
 		assert(assembly.instances[2].name == "props/" .. display .. "/" .. display .. ".scn")
@@ -696,6 +696,9 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 		progress = function(s) state = s end,
 		get = function(url, staging, disc)
 			calls = calls + 1
+			if url:match("%.sms$") then
+				return "\xf3" .. string.rep("\0", 254), "application/octet-stream", "", url
+			end
 			if url:match("%.zip$") then
 				local bytes = zip({["media.iso"] = "mock disc"})
 				if disc then
@@ -707,17 +710,18 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			return "test", "application/octet-stream", "", url
 		end}
 	local data = pouet.update(home, opts)
-	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 0 and state.failed == 0)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 1 and state.failed == 0)
 	local list = catalog.machines()
 	local counts = catalog.load(home, list, data)
 	for i, machine in ipairs(list) do
 		local key = machine.folder
 		assert(key == pouet.all[i] and pouet.labels[key] and media.platforms[key])
-		if machine.launcher then
+		if not expected[key] then
 			assert(counts[key] == 0)
 		else
 			local entry = machine.entries[1]
-			assert(counts[key] == 1 and entry.id == expected[key] and not entry.launchable, key)
+			assert(counts[key] == 1 and entry.id == expected[key], key)
+			assert(entry.launchable == (key == "sega_master_system"), key)
 			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == entry.download.url:match("[^/]+$"))
 		end
 	end
@@ -741,6 +745,104 @@ test("A broken staged ZIP cannot replace a saved download", function()
 	local file, reason = download.fetch(url, folder, "1.bin", get, true, true)
 	assert(not file and reason:find("invalid zip response"))
 	assert(native.read(target) == archive and not hg.IsFile(folder .. "/.download.part"))
+end)
+
+test("Master System selects SMS cartridges, strips copier headers and launches Gearsystem", function()
+	local key = "sega_master_system"
+	local machine = by_scene[key]
+	assert(machine.launcher and machine.folder == key)
+	local home = paths.new(p.project, root .. "/Master System")
+	local folder, dir = home.roms .. key, home.emulators .. "gearsystem"
+	local function rom(size, region)
+		return string.rep("\0", size - 16) .. "TMR SEGA" .. string.rep("\0", 7) .. string.char(region)
+	end
+	local function prepare(name, bytes)
+		native.write(folder .. "/" .. name, bytes)
+		return media.prepare(key, folder .. "/" .. name, home.cache .. key)
+	end
+	for _, size in ipairs({0x2000, 0x4000, 0x8000}) do
+		local prepared = prepare("header.bin", rom(size, 0x4c))
+		assert(prepared == home.cache .. key .. "/header.sms" and native.read(prepared) == rom(size, 0x4c))
+	end
+	local bytes = rom(0x8000, 0x3c)
+	local prefixed = string.rep("\0", 512) .. bytes
+	assert(native.read(prepare("copier.ROM", prefixed)) == bytes)
+	assert(native.read(folder .. "/copier.ROM") == prefixed)
+	assert(not prepare("Game Gear.bin", rom(0x8000, 0x6c)))
+	assert(not prepare("Data.bin", string.rep("\0", 0x8000)))
+	assert(not prepare("Invalid.sms", string.rep("\0", 0x8000)))
+	assert(not prepare("Demo.md", string.rep("\0", 256) .. "SEGA"))
+	local intro = "\xf3" .. string.rep("\0", 254)
+	local aligned = native.read(prepare("tiny.SMS", intro))
+	assert(#aligned == 32768 and aligned:sub(1, #intro) == intro and aligned:byte(-1) == 255)
+	assert(native.read(folder .. "/tiny.SMS") == intro)
+	local archive = zip({["manual.txt"] = "Read me", ["smaller.bin"] = bytes,
+		["a/demo (3D).sms"] = intro, ["roms/demo (Normal).SMS"] = rom(0x8000, 0x6c),
+		["a/._demo.sms"] = bytes, ["source/test.gg"] = bytes})
+	native.write(dir .. "/Gearsystem.exe", "")
+	native.write(dir .. "/SDL3.dll", "")
+	native.write(folder .. "/Local test.zip", archive)
+	local args, cwd = commands.build(home, key, {"Local test.zip"})
+	assert(cwd == dir and args[1] == dir .. "/Gearsystem.exe")
+	assert(args[2] == "--portable" and args[3] == "--fullscreen")
+	assert(args[#args] == home.cache .. key .. "/demo (Normal).sms")
+	assert(native.read(args[#args]) == rom(0x8000, 0x6c))
+	local ini = dir .. "/config.ini"
+	assert(native.read(ini):find("Region = 2") and native.read(ini):find("Version = 10"))
+	native.write(ini, "[Emulator]\nRegion = 1\n")
+	commands.build(home, key, {"tiny.SMS"})
+	assert(native.read(ini) == "[Emulator]\nRegion = 1\n")
+end)
+
+test("Master System upgrades archived titles offline and skips tools when resuming", function()
+	local key = "sega_master_system"
+	local home = paths.new(p.project, root .. "/SMS upgrade")
+	local folder = home.roms .. key .. "/"
+	local entries, prods = {}, {}
+	local intro = "\xc3\0\0" .. string.rep("\0", 252)
+	for id = 1, 4 do
+		local name = "Title " .. id
+		local uri = "https://example.invalid/" .. id .. ".zip"
+		prods[id] = {id = id, name = name, platforms = {{name = "SEGA Master System"}},
+			download = uri, voteup = 10 - id}
+		if id <= 2 then
+			local file = "_pouet/" .. id .. "-title-" .. id .. "/" .. id .. ".zip"
+			local archive = id == 1 and zip({["tool.exe"] = "tool"}) or zip({["folder/sms.sms"] = intro})
+			native.write(folder .. file, archive)
+			entries[id] = {source = "pouet", title = name, id = tostring(id), filename = {file},
+				launchable = false, launch = {status = "Downloaded. No emulator configured."},
+				download = {local_archive = file, status = "downloaded", url = uri}}
+		end
+	end
+	local original = native.encode({version = 2, platforms = {[key] = entries}})
+	native.write(home.manifest, original)
+	local data = pouet.load(home)
+	local list = data.platforms[key]
+	assert(not list[1].launchable and list[2].launchable)
+	assert(list[2].filename[1] == "_pouet/2-title-2/media/sms.sms")
+	assert(native.read(folder .. list[2].filename[1]):sub(1, #intro) == intro)
+	assert(native.zip(folder .. list[2].download.local_archive, "folder/sms.sms") == intro)
+	assert(native.decode(native.read(home.manifest)).platforms[key][2].launchable)
+	native.write(folder .. "manual.txt", "notes")
+	native.write(folder .. "other.gen", "other console")
+	local machine = {name = "SMS", folder = key, launcher = true}
+	assert(catalog.load(home, {machine}, data)[key] == 1 and #machine.entries == 1)
+	local dump = home.cache .. "prods.json"
+	native.write(dump, native.encode({prods = prods}))
+	native.write(home.manifest, original) -- CLI resume can precede the first GUI launch.
+	local calls, status = 0
+	local opts = {dump = dump, keys = {key}, limit = 2, ranking = "thumbs",
+		progress = function(s) status = s end,
+		get = function(url)
+			calls = calls + 1
+			assert(url:find("/3.zip", 1, true) or url:find("/4.zip", 1, true))
+			local member = url:find("/3.zip", 1, true) and "bad.gg" or "good.SMS"
+			return zip({[member] = intro}), "application/zip", "", url
+		end}
+	list = pouet.update(home, opts).platforms[key]
+	assert(calls == 2 and status.cached == 1 and status.ready == 2 and status.failed == 2)
+	assert(#list == 3 and list[1].id == "2" and list[2].id == "4" and list[3].id == "1")
+	assert(hg.IsFile(folder .. list[3].download.local_archive))
 end)
 
 test("Mega Drive ranks Pouet downloads, skips invalid archives and launches hardware ROMs", function()
@@ -789,11 +891,11 @@ test("Mega Drive ranks Pouet downloads, skips invalid archives and launches hard
 	local args, cwd = commands.build(home, key, {"Local test.zip"})
 	assert(cwd == dir and args[1] == dir .. "/blastem.exe" and args[2] == "-m" and args[3] == "gen")
 	assert(args[#args] == home.cache .. "sega_megadrive/Real Hardware.bin" and native.read(args[#args]) == rom)
-	local md = require("megadrive")
+	local sega = require("sega")
 	native.write(dir .. "/default.cfg", "video {\n\tfullscreen off\n}")
-	assert(not md.fullscreen(dir, home.home))
+	assert(not sega.blastem_fullscreen(dir, home.home))
 	native.write(home.home .. "/blastem/blastem.cfg", "video {\n\tfullscreen on\n}")
-	assert(md.fullscreen(dir, home.home))
+	assert(sega.blastem_fullscreen(dir, home.home))
 end)
 
 test("Mega Drive keeps raw intros and decodes each SMD block on a copy", function()

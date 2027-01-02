@@ -3,7 +3,7 @@ local native = require("owl_native")
 local paths = require("paths")
 local media = require("media")
 local commands = require("commands")
-local megadrive = require("megadrive")
+local sega = require("sega")
 local M = {}
 
 -- Chassis measurements and projection method in documentation/lineup.md.
@@ -76,7 +76,7 @@ function M.machines()
 			tv = {node = "tv_medium_size", scale = 1.0705}
 		},
 		{
-			name = "Sega Master System", scene = "sega_master_system",
+			name = "Sega Master System", scene = "sega_master_system", launcher = true,
 			width_mm = 365, mesh_mm = 368, scale = 0.991848,
 			x = -0.031, z = 0.168,
 			tv = {node = "tv_medium_size", scale = 0.902}
@@ -148,6 +148,8 @@ function M.preflight(p, machines)
 	optional(p.xml)
 	optional(p.emulators .. "mame/mame.exe")
 	optional(p.emulators .. "blastem/blastem.exe")
+	optional(p.emulators .. "gearsystem/Gearsystem.exe")
+	optional(p.emulators .. "gearsystem/SDL3.dll")
 	optional(p.emulators .. "winuae/winuae64.exe")
 	optional(commands.kickstart(p))
 	optional(p.emulators .. "caprice/cap32.exe")
@@ -193,6 +195,7 @@ end
 
 local function local_entries(p, key)
 	local entries = {}
+	local mode = media.platforms[key] and media.platforms[key].cartridge
 	local files = paths.files(p.roms .. key)
 	if key == "mame" and #files > 0 then
 		if not hg.IsFile(p.xml) then
@@ -215,7 +218,7 @@ local function local_entries(p, key)
 			local last = entries[#entries]
 			if key == "amiga" and last and same_set(last.filename[1], file) then
 				table.insert(last.filename, file)
-			elseif key ~= "sega_megadrive" or megadrive.supports(file) then
+			elseif not mode or sega.supports(mode, file) then
 				table.insert(entries, {title = M.title(file), filename = {file}})
 			end
 		end
@@ -233,7 +236,8 @@ function M.load(p, machines, manifest)
 			for _, entry in ipairs(manifest.platforms[key] or {}) do
 				local file = type(entry.filename) == "table" and entry.filename[1]
 				local path = paths.media_path(p.roms .. key, file)
-				if path and hg.IsFile(path) and type(entry.title) == "string" then
+				local playable = not media.platforms[key].cartridge or entry.launchable
+				if playable and path and hg.IsFile(path) and type(entry.title) == "string" then
 					table.insert(entries, entry)
 					counts[key] = counts[key] + 1
 				end

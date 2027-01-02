@@ -52,6 +52,7 @@ Source: "project\assets_compiled\*"; Excludes: "*.meta,*.editor,*.cab,*.db,*.txt
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "version.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "documentation\pouet.md"; DestDir: "{app}\documentation"; Flags: ignoreversion
 Source: "CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "img\hero-animation.gif"; DestDir: "{app}\img"; Flags: ignoreversion
 Source: "build\licenses\*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
@@ -78,6 +79,12 @@ Source: "bin\emulators\blastem\*.txt"; DestDir: "{app}\bin\emulators\blastem"; F
 Source: "bin\emulators\blastem\images\*.png"; DestDir: "{app}\bin\emulators\blastem\images"; Flags: ignoreversion
 Source: "bin\emulators\blastem\shaders\*.glsl"; DestDir: "{app}\bin\emulators\blastem\shaders"; Flags: ignoreversion
 Source: "bin\emulators\blastem\blastem-src-2b2a182f4522.tar.gz"; DestDir: "{app}\bin\emulators\blastem"; Flags: ignoreversion
+Source: "bin\emulators\gearsystem\Gearsystem.exe"; DestDir: "{app}\bin\emulators\gearsystem"; Flags: ignoreversion
+Source: "bin\emulators\gearsystem\SDL3.dll"; DestDir: "{app}\bin\emulators\gearsystem"; Flags: ignoreversion
+Source: "bin\emulators\gearsystem\*.txt"; DestDir: "{app}\bin\emulators\gearsystem"; Flags: ignoreversion
+Source: "bin\emulators\gearsystem\THIRD_PARTY.md"; DestDir: "{app}\bin\emulators\gearsystem"; Flags: ignoreversion
+Source: "bin\emulators\gearsystem\Gearsystem-src-3.9.29.tar.gz"; DestDir: "{app}\bin\emulators\gearsystem"; Flags: ignoreversion
+Source: "bin\emulators\gearsystem\shaders\*"; DestDir: "{app}\bin\emulators\gearsystem\shaders"; Flags: ignoreversion
 Source: "bin\emulators\winuae\winuae64.exe"; DestDir: "{app}\bin\emulators\winuae"; Flags: ignoreversion
 Source: "bin\emulators\caprice\cap32.exe"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
 Source: "bin\emulators\caprice\*.dll"; DestDir: "{app}\bin\emulators\caprice"; Flags: ignoreversion
