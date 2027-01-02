@@ -672,6 +672,17 @@ local function nes_probe(flags, format, counts, program)
 	return header .. string.rep("\0", 6) .. "\x4c\0\x80" .. string.rep("\0", 16377) .. "\0\x80\0\0"
 end
 
+local function apple_disk(value)
+	return "\1\x4c\1\8" .. string.rep(value or "\0", 143360 - 4)
+end
+
+local function apple_woz()
+	local body = "INFO" .. string.pack("<I4", 60) .. "\2\1" .. string.rep("\0", 58)
+		.. "TMAP" .. string.pack("<I4", 160) .. string.rep("\xff", 160)
+		.. "TRKS" .. string.pack("<I4", 1280) .. string.rep("\0", 1280)
+	return "WOZ2\xff\n\r\n" .. string.pack("<I4", native.crc32(body)) .. body
+end
+
 test("All machines rebuilds the old Pouet index, keeps each target separate and resumes", function()
 	local home = paths.new(p.project, root .. "/all platforms")
 	local filename = "pouetdatadump-prods-20261230.json"
@@ -715,6 +726,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			end
 			if url:match("%.sfc$") then return snes_probe(), "application/octet-stream", "", url end
 			if url:match("%.nes$") then return nes_probe(), "application/octet-stream", "", url end
+			if url:match("%.woz$") then return apple_woz(), "application/octet-stream", "", url end
 			if url:match("%.zip$") then
 				local bytes = zip({["media.iso"] = "mock disc"})
 				if disc then
@@ -726,7 +738,7 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 			return "test", "application/octet-stream", "", url
 		end}
 	local data = pouet.update(home, opts)
-	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 3 and state.failed == 0)
+	assert(calls == 14 and state.total == 14 and state.done == 14 and state.ready == 4 and state.failed == 0)
 	local list = catalog.machines()
 	local counts = catalog.load(home, list, data)
 	for i, machine in ipairs(list) do
@@ -737,7 +749,8 @@ test("All machines rebuilds the old Pouet index, keeps each target separate and 
 		else
 			local entry = machine.entries[1]
 			assert(counts[key] == 1 and entry.id == expected[key], key)
-			assert(entry.launchable == (key == "sega_master_system" or key == "nintendo_snes" or key == "nintendo_nes"), key)
+			local ready = key == "sega_master_system" or key == "nintendo_snes" or key == "nintendo_nes" or key == "apple_2"
+			assert(entry.launchable == ready, key)
 			assert(entry.year == "1995" and entry.filename[1]:match("[^/]+$") == entry.download.url:match("[^/]+$"))
 		end
 	end
@@ -761,6 +774,68 @@ test("A broken staged ZIP cannot replace a saved download", function()
 	local file, reason = download.fetch(url, folder, "1.bin", get, true, true)
 	assert(not file and reason:find("invalid zip response"))
 	assert(native.read(target) == archive and not hg.IsFile(folder .. "/.download.part"))
+end)
+
+test("Apple II validates floppies and keeps AppleWin writes away from the originals", function()
+	local home = paths.new(p.project, root .. "/Apple II local")
+	local key, apple = "apple_2", require("apple2")
+	local dir, folder = home.emulators .. "applewin", home.roms .. key
+	native.write(dir .. "/AppleWin-x64.exe", "")
+	local function prepare(name, bytes)
+		native.write(folder .. "/" .. name, bytes)
+		return media.prepare(key, folder .. "/" .. name, home.cache .. key)
+	end
+	local woz = apple_woz()
+	assert(prepare("Probe.woz", woz))
+	assert(not prepare("Bad.woz", woz:sub(1, -2) .. "x"))
+	assert(not prepare("Broken.dsk", "not a disk") and not prepare("Unknown.BXY", string.rep("x", 1664)))
+	assert(prepare("Demo.nib", string.rep("\xff", 232960)))
+	assert(prepare("PAL demo.po", apple_disk()))
+	assert(prepare("Intro.do", apple_disk("x")))
+	assert(apple.pair("set_d1.dsk", "set_d2.dsk") and not apple.pair("a_d1.dsk", "b_d2.dsk"))
+	local args, cwd = commands.build(home, key, {"PAL demo.po"})
+	assert(cwd == dir and args[1] == dir .. "/AppleWin-x64.exe")
+	assert(args[2] == "-f" and args[3] == "-noreg" and args[7] == home.home .. "/applewin.ini")
+	assert(args[9] == "apple2ee" and args[13] == "-50hz" and args[#args - 2] == "")
+	local mounted = args[#args]
+	assert(mounted:match("%.po$") and mounted ~= folder .. "/PAL demo.po" and native.read(mounted) == apple_disk())
+	native.write(mounted, apple_disk("s"))
+	assert(native.read(commands.build(home, key, {"PAL demo.po"})[#args]) == apple_disk("s"))
+	assert(native.read(folder .. "/PAL demo.po") == apple_disk())
+	args = commands.build(home, key, {"Intro.do"}, "89048")
+	assert(args[13] == "-50hz" and native.read(args[#args]) == apple_disk("x"))
+	local preferred = prepare("Variants.zip", zip({["pack/demo PAL.dsk"] = apple_disk("p"),
+		["pack/demo NTSC.dsk"] = apple_disk("n"), ["__MACOSX/._test.dsk"] = apple_disk("!"),
+		["pack/demo_d1.dsk"] = "broken", ["../win.ini"] = "ignore"}))
+	assert(native.read(preferred) == apple_disk("n"))
+end)
+
+test("Apple II upgrades both disks offline, starts with drive 1 and resumes F10", function()
+	local home = paths.new(p.project, root .. "/Apple II downloads")
+	local key = "apple_2"
+	local rel = "_pouet/12-double/demo.zip"
+	local archive = zip({["set/demo_d2.dsk"] = apple_disk("b"), ["set/demo_d1.dsk"] = apple_disk("a"),
+		["other/demo_d2.dsk"] = apple_disk("c"), ["readme.txt"] = "text"})
+	native.write(home.roms .. key .. "/" .. rel, archive)
+	native.write(home.emulators .. "applewin/AppleWin-x64.exe", "")
+	local entry = {id = "12", title = "Double", filename = {rel}, launchable = false,
+		download = {local_archive = rel}, launch = {status = media.no_emulator}}
+	native.write(home.manifest, native.encode({version = 2, platforms = {[key] = {entry}}}))
+	local data = pouet.load(home)
+	local apple = by_scene.apple_2_e
+	assert(apple.launcher and catalog.load(home, {apple}, data)[key] == 1)
+	local files = apple.entries[1].filename
+	assert(#files == 2 and files[1]:match("d1.dsk$") and files[2]:match("d2.dsk$"))
+	local args = commands.build(home, key, files)
+	assert(args[13] == "-60hz" and args[#args - 3] == "-d2" and args[#args - 1] == "-d1")
+	assert(native.read(args[#args - 2]) == apple_disk("b") and native.read(args[#args]) == apple_disk("a"))
+	assert(native.read(home.roms .. key .. "/" .. rel) == archive)
+	local dump, state = home.cache .. "prods.json", nil
+	local prod = {id = 12, name = "Double", platforms = {{name = "Apple II"}}, download = "https://example.invalid/demo.zip"}
+	native.write(dump, native.encode({prods = {prod}}))
+	pouet.update(home, {dump = dump, keys = {key}, limit = 1, progress = function(s) state = s end,
+		get = function() error("Unexpected download") end})
+	assert(state.ready == 1 and state.cached == 1 and state.failed == 0)
 end)
 
 test("NES validates iNES and NES 2.0 cartridges and starts puNES in full screen", function()
@@ -1350,6 +1425,8 @@ test("Windows argv quoting and nonblocking exit status", function()
 	native.write(script, "io.write(arg[1])")
 	local text = 'run"PHX test & space\\'
 	assert(native.capture({exe, script, text}, root) == text)
+	native.write(script, "io.write(table.concat(arg, '|'))")
+	assert(native.capture({exe, script, "-d2", "", "-d1", "two words.dsk"}, root) == "-d2||-d1|two words.dsk")
 	local process = native.spawn({exe, "-e", "os.exit(17)"}, root, true)
 	local code
 	repeat

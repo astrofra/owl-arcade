@@ -1,6 +1,6 @@
 # Owl Arcade
 
-A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Amiga, Sega Master System, Sega Mega Drive, NES, Super Nintendo or MAME content.
+A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eighteen machines in an OpenPBR museum and launch Amstrad CPC, Apple //e, Amiga, Sega Master System, Sega Mega Drive, NES, Super Nintendo or MAME content.
 
 [Version](version.txt) · [Changelog](CHANGELOG.md)
 
@@ -8,7 +8,7 @@ A Windows x64 arcade front end built with Lua 5.4 and HARFANG 4.0.0. Browse eigh
 
 ## Install and run
 
-Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Gearsystem, BlastEm, puNES and bsnes for the current user. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
+Run `OwlArcade-Setup-x64.exe` on Windows 10 or 11. Setup installs the Lua runtime, HARFANG, the native module, Caprice32, WinUAE, Gearsystem, BlastEm, puNES and bsnes for the current user. The optional [AppleWin task](#apple-e) downloads the emulator from GitHub during setup. Select an existing `bin\emulators` folder to import firmware, or leave the field empty. The installer contains no commercial firmware, disks or downloaded productions.
 
 Start **Owl Arcade** from the Start menu. Once the first machine is loaded, the logo stays on screen for three seconds and fades into the carousel over 0.7 seconds. Press Space to skip the intro or use an arrow key to start navigating immediately.
 
@@ -19,6 +19,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Platform | Media under `roms\` | Required files under the installation's `bin\emulators\` |
 | --- | --- | --- |
 | Amstrad CPC | `amstrad_cpc\` DSK, CPR, ZIP | `caprice\rom\` with the selected CPC ROM, AMSDOS and `system.cpr` for Plus |
+| Apple //e | `apple_2\` DSK, DO, PO, NIB, WOZ or ZIP | `applewin\AppleWin-x64.exe` via the optional download. |
 | Amiga OCS/ECS | `amiga\` ADF, ADZ, IPF, DMS | `winuae\roms\firmware.file` or a Kickstart 1.3 ROM |
 | Sega Master System | `sega_master_system\` SMS, BIN, ROM or [archives](#sega-cartridges) | `gearsystem\Gearsystem.exe` included. No extra firmware required. |
 | Sega Mega Drive | `sega_megadrive\` BIN, GEN, MD, SMD, ROM or [archives](#sega-cartridges) | `blastem\blastem.exe` included. No extra firmware required. |
@@ -26,7 +27,7 @@ The selector shows the release year beside each title. Missing Pouët dates fall
 | Super Nintendo | `nintendo_snes\` SFC, SMC, FIG, SWC, DEM, BIN, ROM or [archives](#super-nintendo) | `bsnes\bsnes.exe` included. |
 | Arcade | `mame\` ZIP sets and [Cruisin 5](#cruisin-5) | Supply `mame\mame.exe` and its dependencies. Local ZIP titles come from `mame.xml`. |
 
-All 18 machines list local files and Pouët downloads. The seven platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
+All 18 machines list local files and Pouët downloads. The eight platforms above support playback. See the [platform and folder table](documentation/pouet.md) for all machines.
 
 Caprice32 overrides `video.scr_window` at launch. WinUAE uses full-window mode and MAME uses `-nowindow -noswitchres`. The carousel suspends 3D rendering during play. Owl Arcade checks Escape only while its emulator owns the foreground window. It sends `WM_CLOSE` and allows 1.5 seconds for shutdown before terminating that specific process. Close the emulator normally to finish longer saves.
 
@@ -113,15 +114,16 @@ The A500 chassis sits 6 mm above the floor in the machine scene and glTF. The mo
 
 For a release, update `version.txt` in the repository root using `MAJOR.MINOR.PATCH`, then record the changes in `CHANGELOG.md`. The app adds the `v` prefix when displaying the version.
 
-Use PowerShell 7 and Inno Setup 6.3+ or 7. Set `ISCC` to the compiler path if discovery fails. The script accepts `-Compiler`, `-CrtDir`, `-HarfangRoot` and `-DepsRoot` overrides.
+Use PowerShell 7 and Inno Setup 6.3+ or 7. The optional AppleWin download requires Inno Setup 6.7.2+ or 7. Set `ISCC` to the compiler path if discovery fails. The script accepts `-Compiler`, `-CrtDir`, `-HarfangRoot` and `-DepsRoot` overrides.
 
 ```powershell
 pwsh -NoProfile -File .\4-build_installer.ps1
 pwsh -NoProfile -File .\tests\install.ps1
 pwsh -NoProfile -File .\tests\install.ps1 -ImportFirmware
+pwsh -NoProfile -File .\tests\install.ps1 -AppleWin
 ```
 
-The build compiles the module and assets, runs offline tests and renders the museum before generating `dist\OwlArcade-Setup-x64.exe`. The two installer checks use a clean Windows account, install under `build\`, run the packaged app without SDK paths and verify uninstall. The import test uses synthetic files. Silent setup accepts `/FIRMWAREDIR="C:\path\to\bin\emulators"`.
+The build compiles the module and assets, runs offline tests and renders the museum before generating `dist\OwlArcade-Setup-x64.exe`. The installer checks use a clean Windows account, install under `build\`, run the packaged app without SDK paths and verify uninstall. The import test uses synthetic files. Only `-AppleWin` requires network access. Use `/TASKS=""` for offline setup. Silent setup accepts `/FIRMWAREDIR="C:\path\to\bin\emulators"`.
 
 ## Pouët cache
 
@@ -136,7 +138,7 @@ Press **F10** from the carousel. Use Up and Down to select a row, Left and Right
 
 Startup uses local files only. The menu saves `platform`, `ranking` and `limit` under `[pouet]` in `owl-arcade.ini`. Set `OWL_ARCADE_OFFLINE=1` or use `2-start_app.bat --offline` to disable downloads in the menu.
 
-The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. NES, Super Nintendo and both Sega cartridge platforms skip archives without a usable ROM and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
+The hidden Lua process handles one transfer at a time. Each completed import updates `db/pouet-library.json` atomically. Repeating a batch reuses saved IDs, retries interrupted files from the start and preserves previous selections. Unreachable links are skipped. CPC and Amiga can save archives without supported media. Apple //e and the cartridge platforms skip archives without usable media and continue down the ranking. The ready count covers prepared emulator media. Files live under `roms/<platform>/_pouet/`.
 
 The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to combine [targets](documentation/pouet.md). Rebuild the native module with `0-build_native.bat` when updating a development checkout.
 
@@ -147,6 +149,7 @@ The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to co
 3-fetch_pouet.bat --resume --ranking thumbs --platform amstrad_cpc --limit 10
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_master_system --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform sega_megadrive --limit 50
+3-fetch_pouet.bat --resume --ranking thumbs --platform apple_2 --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform nintendo_nes --limit 50
 3-fetch_pouet.bat --resume --ranking thumbs --platform nintendo_snes --limit 50
 3-fetch_pouet.bat --resume --platform mame
@@ -156,6 +159,18 @@ The CLI defaults to CPC + Amiga and Pouët rank order. Repeat `--platform` to co
 The importer accepts JSON, gzip and XZ. Metadata-only mode skips media downloads. Errors are logged to `last-error.log` in the library root.
 
 NES, Super Nintendo, Master System and Mega Drive support ZIP, LHA and LZH archives directly, including LH1 compression. Other formats (7z, TAR.GZ, TGZ and RAR) depend on Windows `tar.exe`.
+
+### Apple //e
+
+Select **Download AppleWin x64** in Setup. [AppleWin 1.33.0.0](https://github.com/AppleWin/AppleWin/releases/tag/v1.33.0.0) embeds firmware, so the repository and installer store only the download instructions. Setup and the development helper verify the ZIP against `bin/emulators/applewin/release.ini` and extract the x64 executable and license. AppleWin displays its license on first launch and stores settings in `applewin.ini` in the library root.
+
+For a checkout, rebuild `owl_native.dll` with `0-build_native.bat`, then run the following command. Append `-ArchivePath C:\downloads\AppleWin1.33.0.0.zip` to install offline.
+
+```powershell
+pwsh -NoProfile -File .\bin\emulators\applewin\install.ps1
+```
+
+Select **F10 → Platform → Apple //e → Download / resume** or drop 5.25-inch images into `roms/apple_2/`. Owl Arcade boots an enhanced //e with an extended 80-column card and composite video. PAL or 50Hz filenames select 50 Hz. The default is 60 Hz. Matching `_d1` and `_d2` images mount together. Writes stay in `_temp/apple_2/drives/`. Clearing this folder resets the working disks.
 
 ### Nintendo NES
 

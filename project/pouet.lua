@@ -265,11 +265,12 @@ end
 
 local function prepare_launch(root, key, file, entry)
 	local destination = file:match("^(.+)/[^/]+$") .. "/media"
-	local ok, prepared, reason = pcall(media.prepare, key, file, destination, entry.id)
+	local ok, prepared, reason, second = pcall(media.prepare, key, file, destination, entry.id)
 	if ok and prepared then
 		entry.launchable = true
 		entry.launch = {status = "ready", media = prepared:sub(#root + 1)}
 		entry.filename = {entry.launch.media}
+		if second then entry.filename[2] = second:sub(#root + 1) end
 	else
 		entry.launchable = false
 		entry.launch = {status = ok and reason or prepared}
@@ -277,12 +278,12 @@ local function prepare_launch(root, key, file, entry)
 	return ok
 end
 
--- Older libraries stored cartridge downloads as browse-only archives. Prepare them
+-- Older libraries stored some downloads as browse-only archives. Prepare them
 -- offline, retaining the original archive even when it contains only tools.
-local function upgrade_cartridges(p, manifest)
+local function upgrade_media(p, manifest)
 	local changed = false
-	for key, spec in pairs(media.platforms) do
-		if spec.cartridge then
+	for key in pairs(media.platforms) do
+		if media.requires_media(key) then
 			local root = p.roms .. key .. "/"
 			for _, entry in ipairs(manifest.platforms[key] or {}) do
 				local archive = entry.download and entry.download.local_archive
@@ -303,7 +304,7 @@ end
 
 function M.load(p, on_index)
 	local manifest = read_manifest(p)
-	local changed = upgrade_cartridges(p, manifest)
+	local changed = upgrade_media(p, manifest)
 	-- Upgrade an existing library once from its local dump, including titles
 	-- outside the current ranking and download limit.
 	if (tonumber(manifest.version) or 1) < manifest_version and next(manifest.platforms) then
@@ -355,7 +356,7 @@ local function prepare(p, key, prod, options, refresh)
 	entry.download.status = status
 	entry.filename = {archive}
 	local ok = prepare_launch(root, key, file, entry)
-	if not entry.launchable and (key == "mame" or media.platforms[key].cartridge) then
+	if not entry.launchable and (key == "mame" or media.requires_media(key)) then
 		-- A readable archive can still lack a usable ROM.
 		if ok and status == "cached" then return prepare(p, key, prod, options, true) end
 		return entry, false
@@ -386,7 +387,7 @@ function M.update(p, options)
 		return
 	end
 	local manifest = read_manifest(p)
-	upgrade_cartridges(p, manifest)
+	upgrade_media(p, manifest)
 	update_years(manifest, index)
 	manifest.generated_at = os.date("!%Y-%m-%dT%H:%M:%SZ")
 	manifest.source = {index_url = M.index, dump = info}
@@ -424,7 +425,7 @@ function M.update(p, options)
 			state.title = prod.name or ("Pouet #" .. prod.id)
 			local available = true
 			if entry then
-				if media.platforms[key].cartridge then available = entry.launchable end
+				if media.requires_media(key) then available = entry.launchable end
 				if available then state.cached = state.cached + 1 end
 				entry.voteup, entry.party_place, entry.rank = prod.voteup, prod.party_place, prod.rank
 				if entry.download then entry.download.status = "cached" end

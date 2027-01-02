@@ -3,6 +3,7 @@ local paths = require("paths")
 local arcade = require("arcade")
 local sega = require("sega")
 local cartridge = require("cartridge")
+local apple2 = require("apple2")
 local M = {}
 M.no_emulator = "Downloaded. No emulator configured."
 
@@ -43,6 +44,11 @@ function M.ext(name)
 	return name:lower():match("%.([%w]+)$") or ""
 end
 
+-- Only list or count an import once it has usable media for the emulator.
+function M.requires_media(key)
+	return key == "apple_2" or M.platforms[key].cartridge ~= nil
+end
+
 -- Pouët supplies ISO dates, MAME may supply incomplete years like "198?".
 function M.year(value)
 	local text = tostring(value or "")
@@ -71,6 +77,8 @@ end
 function M.prepare(key, archive, destination, id)
 	if key == "mame" then
 		return arcade.prepare(archive, destination, id)
+	elseif key == "apple_2" then
+		return apple2.prepare(archive, destination)
 	elseif M.platforms[key].cartridge then
 		return cartridge.prepare(M.platforms[key].cartridge, archive, destination)
 	end

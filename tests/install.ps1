@@ -1,5 +1,5 @@
 # Run in a separate PowerShell process after building the installer.
-param([switch]$ImportFirmware, [string]$SetupPath)
+param([switch]$ImportFirmware, [switch]$AppleWin, [string]$SetupPath)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -30,6 +30,7 @@ function Invoke-TestProcess([string]$File, [string]$Directory, [string]$Argument
 
 Write-Host "Testing $setup in $work"
 $flags = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+$tasks = if ($AppleWin) { '/TASKS="applewin"' } else { '/TASKS=""' }
 $extra = ''
 if ($ImportFirmware) {
     $src = "$work\Mock emulators"
@@ -40,13 +41,14 @@ if ($ImportFirmware) {
     Set-Content -LiteralPath "$src\winuae\roms\firmware.file" -Value 'fixture'
     $extra = "/FIRMWAREDIR=""$src"""
 }
-Invoke-TestProcess $setup $root "$flags /NOICONS /DIR=""$app"" /LOG=""$work\install.log"" $extra"
+Invoke-TestProcess $setup $root "$flags $tasks /NOICONS /DIR=""$app"" /LOG=""$work\install.log"" $extra"
 try {
     if ((Get-Content -LiteralPath "$app\version.txt" -Raw).Trim() -ne $version -or
         (Get-ItemPropertyValue -LiteralPath $key -Name DisplayVersion) -ne $version) {
         throw "Installed version differs from version.txt ($version)."
     }
     foreach ($path in 'OwlArcade.exe','owl_native.dll','CHANGELOG.md','data\assets_compiled\background.scn',
+        'data\apple2.lua','bin\emulators\applewin\install.ps1','bin\emulators\applewin\release.ini',
         'licenses\demo-shadow-2026.txt','data\assets_compiled\machines\arcade.scn',
         'data\assets_compiled\props\arcade\arcade_42.geo','data\assets_compiled\props\arcade\arcade_orm.png',
         'data\assets_compiled\screens\arcade\Screen.geo','data\assets_compiled\screens\arcade\boot.png',
@@ -95,6 +97,14 @@ try {
             throw "Incorrect installed attribution for $id"
         }
     }
+    $appleDir = "$app\bin\emulators\applewin"
+    $appleExe = "$appleDir\AppleWin-x64.exe"
+    if ($AppleWin) {
+        $release = Get-Content -LiteralPath "$appleDir\release.ini" | Select-Object -Skip 1 | Out-String | ConvertFrom-StringData
+        if ((Get-FileHash -LiteralPath $appleExe).Hash -ne $release.ExeSHA256) { throw 'Incorrect AppleWin executable.' }
+        if (!(Test-Path -LiteralPath "$appleDir\GNU General Public License.txt")) { throw 'Missing AppleWin license.' }
+        if (@(Get-ChildItem -LiteralPath $appleDir -File -Recurse).Count -ne 4) { throw 'Unexpected AppleWin files.' }
+    } elseif (Test-Path -LiteralPath $appleExe) { throw 'AppleWin downloaded without the optional task.' }
     $unwanted = Get-ChildItem -LiteralPath $app -File -Recurse |
         Where-Object { $_.Name -match '\.py[cw]?$|\.(rom|sms|sfc|smc|nes|fds|cpr)$|^firmware\.file$|^pouet-library\.json$|^assetc\.cab$|^pbr\.hps$' }
     if ($ImportFirmware) {
@@ -109,6 +119,7 @@ try {
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\sega_master_system")) { throw 'Master System library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_snes")) { throw 'SNES library was not initialized.' }
     if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\nintendo_nes")) { throw 'NES library was not initialized.' }
+    if (!(Test-Path -LiteralPath "$env:OWL_ARCADE_HOME\roms\apple_2")) { throw 'Apple II library was not initialized.' }
     @'
 package.path = "data/?.lua;" .. package.path
 local p = require("paths").new("data")
@@ -133,6 +144,14 @@ args = require("commands").build(p, "nintendo_nes", {"Probe PAL.nes"})
 assert(args[1] == p.root .. "/bin/emulators/punes/punes64.exe")
 assert(args[2] == "--portable" and args[3] == "--fullscreen" and args[4] == "yes")
 assert(args[#args - 2] == "--mode" and args[#args - 1] == "pal" and args[#args] == file)
+if require("harfang").IsFile(p.emulators .. "applewin/AppleWin-x64.exe") then
+    file = p.roms .. "apple_2/Probe.dsk"
+    native.write(file, "\1\x4c\1\8" .. string.rep("\0", 143356))
+    args = require("commands").build(p, "apple_2", {"Probe.dsk"})
+    assert(args[1] == p.root .. "/bin/emulators/applewin/AppleWin-x64.exe" and args[2] == "-f")
+    assert(args[7] == p.home .. "/applewin.ini" and args[#args] ~= file)
+    assert(native.read(args[#args]) == native.read(file))
+end
 '@ | Set-Content -LiteralPath "$work\test-cartridges.lua" -Encoding ASCII
     Invoke-TestProcess "$app\lua.exe" $app """$work\test-cartridges.lua"""
     $ini = "$env:OWL_ARCADE_HOME\owl-arcade.ini"
@@ -157,6 +176,7 @@ if ((Test-Path -LiteralPath "$app\OwlArcade.exe") -or !(Test-Path -LiteralPath "
     throw 'Uninstall failed or removed user files.'
 }
 if ((Get-Content -LiteralPath $ini -Raw) -ne $windowed) { throw 'User display settings were changed or lost.' }
+if (Test-Path -LiteralPath $appleExe) { throw 'Uninstall left the downloaded AppleWin executable.' }
 if ($ImportFirmware -and !(Test-Path -LiteralPath "$app\bin\emulators\winuae\roms\firmware.file")) {
     throw 'Uninstall removed imported firmware.'
 }

@@ -4,6 +4,7 @@ local paths = require("paths")
 local media = require("media")
 local commands = require("commands")
 local cartridge = require("cartridge")
+local apple2 = require("apple2")
 local M = {}
 
 -- Chassis measurements and projection method in documentation/lineup.md.
@@ -18,7 +19,7 @@ function M.machines()
 			x = -0.056, z = 0.330
 		},
 		{
-			name = "Apple //e", scene = "apple_2_e", folder = "apple_2",
+			name = "Apple //e", scene = "apple_2_e", folder = "apple_2", launcher = true,
 			width_mm = 384.3, mesh_mm = 487.9, scale = 0.787661,
 			x = -0.027, z = 0.055
 		},
@@ -146,6 +147,7 @@ function M.preflight(p, machines)
 		end
 	end
 	optional(p.xml)
+	optional(p.emulators .. "applewin/AppleWin-x64.exe")
 	optional(p.emulators .. "mame/mame.exe")
 	optional(p.emulators .. "punes/punes64.exe")
 	optional(p.emulators .. "punes/nes20db.xml")
@@ -222,6 +224,12 @@ local function local_entries(p, key)
 			local last = entries[#entries]
 			if key == "amiga" and last and same_set(last.filename[1], file) then
 				table.insert(last.filename, file)
+			elseif key == "apple_2" then
+				if last and apple2.pair(last.filename[1], file) then
+					last.filename[2] = file
+				elseif apple2.supports(file) then
+					table.insert(entries, {title = M.title(file), filename = {file}})
+				end
 			elseif not mode or cartridge.supports(mode, file) then
 				table.insert(entries, {title = M.title(file), filename = {file}})
 			end
@@ -240,7 +248,7 @@ function M.load(p, machines, manifest)
 			for _, entry in ipairs(manifest.platforms[key] or {}) do
 				local file = type(entry.filename) == "table" and entry.filename[1]
 				local path = paths.media_path(p.roms .. key, file)
-				local playable = not media.platforms[key].cartridge or entry.launchable
+				local playable = not media.requires_media(key) or entry.launchable
 				if playable and path and hg.IsFile(path) and type(entry.title) == "string" then
 					table.insert(entries, entry)
 					counts[key] = counts[key] + 1
